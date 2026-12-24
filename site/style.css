@@ -74,6 +74,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .row input[type="search"] { max-width: 380px; margin-left: auto; }
 .filters { flex-wrap: wrap; gap: 8px; }
 .fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolbar .fields select { max-width: 150px; }
 .switch { display: flex; margin-right: 6px; }
 .switch button:first-child { border-radius: 4px 0 0 4px; }
 .switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
@@ -107,6 +108,12 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .facts, .item-place { color: var(--ink-2); }
 .item-place .firm, .facts span:not(.unknown) { color: var(--ink); }
 .new { color: var(--copper); font-weight: 700; }
+/* the two facts worth finding while skimming get a box: pay and work mode */
+.facts .tag { padding: 0 6px; border: 1px solid var(--edge); border-radius: 4px; }
+.facts .pay { background: var(--wash); border-color: var(--green); font-weight: 650; }
+.facts { row-gap: 4px; }
+.facts .tag + .tag { margin-left: -8px; }
+.small { font-size: 13px; }
 .more { margin: 16px 24px 24px; }
 .closed { padding: 16px 24px; font-size: 14px; }
 .empty { padding: 32px 24px; display: grid; gap: 10px; }
@@ -175,6 +182,21 @@ body:not(.on-jobs) { background: var(--paper); }
 .trends { max-width: 1120px; margin: 0 auto; padding: 24px 24px 64px; }
 .lead { margin: 36px 0 12px; max-width: 24em; font-size: 32px; line-height: 1.2; font-weight: 680; font-stretch: 112%; text-wrap: pretty; }
 .trends > .muted { max-width: 70ch; }
+.trends > .muted + .muted { margin-top: 8px; }
+.windows { display: flex; margin-bottom: 14px; }
+.windows button { flex: 1; min-height: 44px; padding: 0 6px; border-radius: 0; margin-left: -1px; }
+.windows button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.windows button:last-child { border-radius: 0 4px 4px 0; }
+.windows button:hover { background: var(--wash); }
+.windows [aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 650; }
+.trends .empty { padding: 32px 0; }
+h3.second { margin-top: 24px; }
+.pay-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.pay-table th, .pay-table td { padding: 6px 0 6px 16px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.pay-table th[scope="row"] { text-align: left; padding-left: 0; }
+.pay-table thead th { font-weight: 600; }
+.pay-table .group th { padding: 18px 0 6px; text-align: left; font-weight: 650; }
+.pay-table + p { margin-top: 10px; }
 .question { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 16px 56px; margin-top: 56px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .question h2 { font-size: 21px; line-height: 1.25; font-weight: 680; font-stretch: 108%; margin-bottom: 8px; }
 .question .muted { font-size: 14px; }
@@ -240,7 +262,9 @@ svg text { fill: var(--ink-2); font-size: 13px; }
   .on-wide { display: none; }
   .toolbar:not(.open) .fields { display: none; }
   .fields { order: 4; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fields select { width: 100%; }
+  .fields select, .toolbar .fields select { width: 100%; max-width: none; }
+  .pay-table { font-size: 13px; }
+  .pay-table th, .pay-table td { padding-left: 8px; }
   .views { padding: 0 16px; justify-content: space-between; }
   .views button { min-height: 44px; }
   .sort { padding: 2px 8px 2px 16px; font-size: 14px; }
@@ -264,6 +288,8 @@ svg text { fill: var(--ink-2); font-size: 13px; }
   #data-button { margin-left: 0; }
   .trends { padding: 16px 16px 48px; }
   .trend-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .windows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .windows button, .windows button:first-child, .windows button:last-child { margin: 0; border-radius: 4px; }
   .lead { font-size: 25px; margin-top: 24px; }
   .question { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
   .hbar { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }

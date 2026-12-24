@@ -1,0 +1,15 @@
+{
+  "about": "VC job boards. kind 'a16z' is read directly, 'yc' finds hiring companies in the public yc-oss list. Boards with a 'blocked' reason are never requested: their companies are read from their own feeds in startups.json. To add a board, copy a line. Set 'blocked' to null only after you have checked its robots.txt and terms, and only for a kind listed in radar/boards.py.",
+  "boards": [
+    {"investor": "Y Combinator", "kind": "yc", "url": "https://yc-oss.github.io/api/companies/hiring.json", "page": "https://www.ycombinator.com/jobs", "blocked": null},
+    {"investor": "a16z", "kind": "a16z", "url": "https://jobs.a16z.com", "page": "https://jobs.a16z.com/jobs", "blocked": null},
+    {"investor": "Sequoia", "kind": "consider", "url": "https://jobs.sequoiacap.com", "page": "https://jobs.sequoiacap.com/jobs", "blocked": "Consider's terms forbid automated access without written permission"},
+    {"investor": "Peak XV", "kind": "consider", "url": "https://careers.peakxv.com", "page": "https://careers.peakxv.com/jobs", "blocked": "Consider's terms forbid automated access without written permission"},
+    {"investor": "Lightspeed", "kind": "consider", "url": "https://jobs.lsvp.com", "page": "https://jobs.lsvp.com/jobs", "blocked": "Consider's terms forbid automated access without written permission"},
+    {"investor": "Contrary", "kind": "consider", "url": "https://jobs.contrary.com", "page": "https://jobs.contrary.com/jobs", "blocked": "Consider's terms forbid automated access without written permission"},
+    {"investor": "Accel", "kind": "getro", "url": "https://jobs.accel.com", "page": "https://jobs.accel.com/jobs", "blocked": "Getro's terms forbid crawling and scraping"},
+    {"investor": "Khosla Ventures", "kind": "getro", "url": "https://jobs.khoslaventures.com", "page": "https://jobs.khoslaventures.com/jobs", "blocked": "Getro's terms forbid crawling and scraping"},
+    {"investor": "Antler", "kind": "getro", "url": "https://careers.antler.co", "page": "https://careers.antler.co/jobs", "blocked": "Getro's terms forbid crawling and scraping"},
+    {"investor": "Founders Fund", "kind": "none", "url": "https://foundersfund.com", "page": "https://foundersfund.com/portfolio/", "blocked": "It has no job board, only a portfolio list"}
+  ]
+}

@@ -1,23 +1,23 @@
 # Job Radar
 
-A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from employers' public job feeds, classifies them, and publishes a static page with a job list and market trends. GitHub Actions runs it every 6 hours and GitHub Pages hosts it, both free for a public repo.
+A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from the public job feeds of employers and VC-backed startups, classifies them, and publishes a static page with a job list and market trends. GitHub Actions runs it every 6 hours and GitHub Pages hosts it, both free for a public repo. FPGA, chip, trading and Singapore employers are checked on every run, the rest once a day. Workday employers have a slower run of their own, twice a day.
 
 ## Cost
 
 | Service | Needed? | Card, paid plan or trial? |
 |---|---|---|
 | GitHub Actions and Pages | Yes | No, for a public repo |
-| Greenhouse, Lever, Ashby and Workday feeds | Yes | No key and no account |
+| Greenhouse, Lever, Ashby, Workday and SuccessFactors feeds | Yes | No key and no account |
 | Aiven for PostgreSQL | Optional | No card and no time limit on the [free plan](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier), with 1 GB of storage. Aiven can power off idle databases, and a run every 6 hours should keep yours active |
 | Telegram bot | Optional | No |
-| Gemini API | Optional | Has a free tier. Choose a model marked "Free of charge" on the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) and don't link a billing account. Google may use free-tier prompts to improve its products. Only totals are sent, never job text |
+| Gemini API | Optional | Has a free tier, see the [pricing page](https://ai.google.dev/gemini-api/docs/pricing). Don't link a billing account. Google may use free-tier prompts to improve its products. The text of public job postings and the totals on the page are sent, and nothing about you except the one-line search goal in `radar/enrich.py` |
 | JSearch on RapidAPI | Optional | **Check before subscribing.** [RapidAPI's docs](https://docs.rapidapi.com/v2.0/docs/api-pricing) say APIs with paid tiers need a card even for the free plan. If it asks for one, leave `RAPIDAPI_KEY` blank |
 
 Everything works with all the keys blank. Skipped features are listed on the page: open the "company feeds" link at the bottom.
 
 ## Where the data lives
 
-- **With `DB_SERVICE_URI` set:** jobs, full Workday descriptions, daily snapshots, health and the JSearch counter are in Postgres, in the `job_radar` schema. The tables are created on the first run. The repo gets only `data/last_run.json`, and only from runs on GitHub.
+- **With `DB_SERVICE_URI` set:** jobs, full Workday descriptions, daily snapshots, the figures and overview of every run, health and the request counters are in Postgres, in the `job_radar` schema. The tables are created on the first run. The repo gets only `data/last_run.json`, and only from runs on GitHub.
 - **With it blank:** the same data is kept as JSON files in `data/`.
 
 The web page never connects to the database. Each run writes the page's data as static files. If the database can't be reached, the run stops with an error and the last published page stays up.
@@ -45,9 +45,14 @@ Then open http://localhost:8000.
 
 | Command | What it does |
 |---|---|
-| `python -m radar run` | Fetches everything, updates `data/` and builds `_site/` |
-| `python -m radar run --only greenhouse-imc` | Fetches only the companies you name |
-| `python -m radar run --no-workday --no-jsearch --no-notify --no-gemini` | Leaves out the parts you name |
+| `python -m radar run` | Fetches the companies that are due, updates `data/` and builds `_site/` |
+| `python -m radar run --all` | Fetches every company now |
+| `python -m radar run --only greenhouse-imc` | Fetches only the companies you name, due or not |
+| `python -m radar run --no-workday --no-jsearch --no-boards --no-notify --no-gemini` | Leaves out the parts you name |
+| `python -m radar run --workday-only` | Reads only the Workday employers, slowly |
+| `python -m radar run --force-overview` | Writes the market overview even when no job is new |
+| `python -m radar run --dry-run --only greenhouse-imc` | Uses temporary files in `.cache/dry-run`: no database and no alerts. It still makes real requests and replaces `_site/` |
+| `python -m radar telegram` | Checks the Telegram settings without sending a message, and prints the chat ids the bot can write to |
 | `python -m radar copy-to-db` | Copies existing JSON data into an empty database, once |
 | `python -m radar build` | Rebuilds the page from saved data, without the network |
 | `python -m radar check greenhouse imc` | Tests a company feed before you add it |
@@ -66,11 +71,11 @@ With the database, runs on your computer and on GitHub share the same data and J
    | `DB_SERVICE_URI` | Postgres storage |
    | `RAPIDAPI_KEY` | JSearch |
    | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Alerts for up to 10 new matching jobs per run |
-   | `GEMINI_API_KEY`, `GEMINI_MODEL` | A short summary of the statistics, once a week |
+   | `GEMINI_API_KEY` | Reading new postings and the market overviews, see [below](#how-gemini-is-used) |
 
 4. Go to **Actions > Job Radar > Run workflow** to start it straight away. Telegram alerts begin with the second run overall.
 
-For Telegram, open your bot and press **Start** first. A bot can't message you until you do.
+For Telegram, open your bot and press **Start** first. A bot can't message you until you do. Then run `python -m radar telegram`, which prints your chat id, and put that number in `TELEGRAM_CHAT_ID` in `.env` and in the GitHub secret. "HTTP 400 chat not found" means this number is wrong.
 
 The page address appears in the `deploy` step. Each run commits to `data/`, which also stops GitHub from disabling the schedule after 60 days without activity.
 
@@ -85,11 +90,71 @@ The page address appears in the `deploy` step. Each run commits to `data/`, whic
    | `jobs.eu.lever.co/SLUG` | `python -m radar check lever SLUG eu` |
    | `jobs.ashbyhq.com/SLUG` | `python -m radar check ashby SLUG` |
    | `TENANT.SERVER.myworkdayjobs.com/SITE` | `python -m radar check workday TENANT SERVER SITE` |
+   | `HOST/job/Some-Title/1234567/`, a SuccessFactors site | `python -m radar check successfactors HOST` |
+   | `HOST/BRAND/job/Some-Title/1234567/`, when you want one brand | `python -m radar check successfactors HOST BRAND` |
+   | `jobs.smartrecruiters.com/SLUG` | `python -m radar check smartrecruiters SLUG`, refused for now, see below |
 
 2. Check that the jobs it prints belong to the right company.
 3. Copy the line it prints into `config/companies.json` and set the name.
 
-If a board's locations don't name a country, add `"default_country": "JP"` with the right two-letter code.
+Optional settings for an entry:
+
+| Setting | Effect |
+|---|---|
+| `"group": "chips"`, `"trading"` or `"singapore"` | Checks the company on every run. Without a group it is checked once a day |
+| `"trends_only": true` | Counts its jobs in Market trends, but keeps them out of "Fits me" and Telegram alerts. They are still under "All jobs", marked "Trends only" |
+| `"investors": ["Y Combinator"]` | Marks the company as a startup and shows its investors |
+| `"company_type": "Enterprise"` | Sets the type directly. Without it, companies with investors are startups, the trading group is "HFT / Quant" and the rest are "Enterprise" |
+| `"default_country": "JP"` | The two-letter country to use when a job's location doesn't name one |
+| `"host": "wd3.myworkdaysite.com"` | For Workday sites that are not on `myworkdayjobs.com` |
+
+`config/companies_failed.json` lists boards that stopped working or couldn't be confirmed, with the reason. Nothing reads it. A board with 0 jobs is not a failure.
+
+## When companies are checked
+
+- **Every run:** companies in the groups under `schedule.every_run_groups` in `config/settings.json`.
+- **Once a day:** all others. Each run takes the quarter that has waited longest, so a late or missed run needs no fixing.
+- **Speed:** at most 4 hosts at a time and one request at a time to each. All of Workday counts as one host.
+- **Time limit:** after 40 minutes no new company is started. The ones left over go first next time.
+- **Workday:** its employers are left out of the main run and read by `.github/workflows/workday.yml` at 02:47 and 14:47 UTC, see [Workday limits](#workday-limits).
+- **Startups:** they count as "all others", so each is checked once a day.
+- **Descriptions:** Workday and SuccessFactors list jobs without their text. Each run opens a limited number of new jobs per company, only those with a relevant title, so a new company takes a few runs to fill in.
+
+## What sites allow
+
+Every request is checked against the site's `robots.txt` first. If it says no, nothing is fetched. If it can't be read, the company is tried again later.
+
+- **SuccessFactors:** read from `sitemap.xml` and the job pages it lists. Every site checked disallows `/services/`, so `/services/rss/job/` is not used.
+- **SmartRecruiters:** the [Posting API](https://developers.smartrecruiters.com/docs/posting-api) is documented, but the `robots.txt` on `api.smartrecruiters.com` allows only LinkedIn. The adapter is ready, but it is refused as long as that rule stands.
+- **Workday:** `robots.txt` names each career site, and an employer can disallow its own. DBS does.
+
+- **VC boards:** most forbid automated reading, see the next section.
+
+## Startups and VC boards
+
+`config/vc_boards.json` lists the boards. Only two may be read by a program:
+
+| Investor | What Job Radar does |
+|---|---|
+| a16z | Reads [jobs.a16z.com](https://jobs.a16z.com/jobs), whose `robots.txt` is open to everyone. Each company page shows its first 25 jobs. Its terms don't mention automated reading, but they do ask for consent before content is reused, so the page shows only an excerpt and a link |
+| Y Combinator | [ycombinator.com](https://www.ycombinator.com/jobs) forbids data mining and robots. The list of hiring companies comes from the public [yc-oss](https://github.com/yc-oss/api) list instead, which is unofficial |
+
+These are never requested. Open them by hand:
+
+| Investor | Job board | Why |
+|---|---|---|
+| Sequoia | https://jobs.sequoiacap.com/jobs | Runs on Consider, whose terms forbid automated access without written permission |
+| Peak XV | https://careers.peakxv.com/jobs | Consider |
+| Lightspeed | https://jobs.lsvp.com/jobs | Consider |
+| Contrary | https://jobs.contrary.com/jobs | Consider |
+| Accel | https://jobs.accel.com/jobs | Runs on Getro, whose terms forbid crawling and scraping |
+| Khosla Ventures | https://jobs.khoslaventures.com/jobs | Getro |
+| Antler | https://careers.antler.co/jobs | Getro |
+| Founders Fund | https://foundersfund.com/portfolio/ | It has no job board, only a portfolio list |
+
+Their startups are still covered where possible. The jobs on those boards come from each startup's own Ashby, Greenhouse or Lever board, and those are public. `config/startups.json` has the ones found through a link on the startup's own website, with the investors that list it. Each run looks at up to 40 more YC websites, so the list keeps growing. A startup without such a feed, or whose site doesn't link to it, is missing.
+
+To add a board of a kind that can be read, copy a line in `config/vc_boards.json`. Check its `robots.txt` and terms first. A new kind needs a reader in `radar/sources/`.
 
 ## Change filters and scoring
 
@@ -99,7 +164,11 @@ Edit `config/settings.json`:
 |---|---|
 | `for_me` | Which tracks, years and levels appear in the default view |
 | `score` | Points for region, visa support, track and experience. With the current values, matching jobs always rank APAC first, then the rest of the world, then India. A test checks this |
-| `workday.searches` | Search words sent to each Workday site |
+| `workday.searches` | Search words sent to each Workday site with more than `list_whole_board_up_to` jobs. Smaller sites are read in full |
+| `workday.own_run` | How slowly the Workday run asks, and when it gives up |
+| `gemini` | Models, request limits and how many postings go into one request |
+| `startups` | How many new startup websites and a16z company pages each run looks at |
+| `schedule` | Which groups are checked on every run, and how the rest are spread over the day |
 | `jsearch` | Countries, queries and request caps |
 | `close_after_missing_days` | Days a job can be missing from its feed before it closes |
 
@@ -113,69 +182,218 @@ If you change the rules in `radar/classify.py` or `radar/geo.py`, raise the numb
 - **Level:** from the title, then from the years. `Mid?` means the posting states neither.
 - **Visa:** "No" includes jobs open only to citizens or permanent residents. The matching sentence is shown in the open row.
 - **Contacts:** an email appears only if the posting prints one for applicants. LinkedIn links are plain searches that you open yourself.
+- **Work mode:** from the feed's own field when it has one, then the location and title, then the text. "Not stated" is a real answer and stays visible.
+- **Pay:** only when the posting states it. A range is kept as written, with a rough yearly amount in US dollars for sorting, using the European Central Bank rates saved in `config/fx.json`. Currencies without a rate there keep their pay but no dollar amount. Nothing is ever estimated.
 - **Closed jobs:** a job closes after 3 separate days of successful fetches without it. JSearch jobs show "Not seen recently" after 21 days instead.
 - **Deciding:** Save, Applied and Hide move a job out of "To decide" and open the next one. Each mark can be undone, and each has its own list.
 - **Keyboard:** with a job in the list selected, use the up and down arrows to move, then S to save, A for applied and H to hide.
 - **Your marks:** Saved, Applied and Hidden stay in your browser. Use "Export and backup" at the bottom of the page to move them, or to export the current list as CSV.
 
+## How Gemini is used
+
+Two models with separate free allowances. The limits in `config/settings.json` stay below Google's, each request is counted before it is sent, and the counters are saved because the daily limit spans several runs.
+
+| Model | Used for | Google's limit | Ours |
+|---|---|---|---|
+| Gemini 3.5 Flash Lite | Reads new postings, 12 per request: fit, a one-line summary, extra skills, and whatever the rules left open | 15 a minute, 500 a day | 10 a minute, 460 a day, 110 per run |
+| Gemini Helium | Writes the six market overviews in one request | 5 a minute, 20 a day | 1 per run, 16 a day |
+
+- Each posting is read once, unless its text changes. If the day's allowance runs out, the rest wait for the next run.
+- The rules decide first. A quote, pay range, skill or contact name from the model counts only if the same words stand in the posting.
+- The code computes every number. The overview is only written from them, when a run finds at least one new job. If Helium can't answer, Flash Lite writes it. If that fails too, the last overview stays with its date.
+
 ## Workday limits
 
-Workday's sites are behind Cloudflare, which sometimes answers automated requests with a bot challenge. Job Radar doesn't try to get around it. It sends one request every 3 seconds, reads each company at most once a day, and stops using Workday for that run after 3 challenges in a row. Those companies show as "waiting" and are tried first on the next run. No job is closed because of a failed fetch.
+Workday's sites are behind Cloudflare, which sometimes answers automated requests with a bot challenge. Job Radar doesn't try to get around it. Its Workday run sends one request every 12 seconds, waits 4 minutes when it is challenged, and stops after 6 challenges in a row. The employers it didn't reach show as "waiting" and are tried first next time. No job is closed because of a failed fetch.
 
-GitHub's servers may be challenged more often than a home connection. If Workday stays on "waiting" there, run `python -m radar run` on your computer now and then. With the database set, the next GitHub run publishes what it found.
+On 24 December 2026 Workday challenged both GitHub's servers and a home connection, before and after the pace was lowered. No Workday employer has been read successfully yet, so check those by hand until a run gets through. If your own connection works, run `python -m radar run --workday-only` on your computer: with the database set, the next GitHub run publishes what it found.
 
-## Companies without a usable feed
+## Companies to check by hand
 
-These employers hire hardware or embedded engineers in APAC, but I found no public Greenhouse, Lever, Ashby or Workday feed that worked. Check them by hand.
+**Automated access isn't allowed.** Their `robots.txt` rules out the feed.
 
-| Company | Careers page |
-|---|---|
-| AEM (Singapore) | https://www.aem.com.sg/careers |
-| Advanced Navigation (Australia) | https://www.advancednavigation.com/careers/ |
-| Advantest | https://www.advantest.com/careers/ |
-| Ambarella | https://www.ambarella.com/careers/ |
-| Arm | https://careers.arm.com/ |
-| ASML | https://www.asml.com/en/careers |
-| Blackmagic Design | https://www.blackmagicdesign.com/company/careers |
-| Celestica | https://careers.celestica.com/ |
-| Efinix | https://www.efinixinc.com/company-careers.html |
-| Fisher & Paykel Healthcare (New Zealand) | https://careers.fphcare.com/ |
-| Garmin | https://careers.garmin.com/ |
-| Infineon | https://jobs.infineon.com/careers |
-| MediaTek | https://careers.mediatek.com/ |
-| Novatek (Taiwan) | https://www.novatek.com.tw/en-global/ |
-| NXP | https://www.nxp.com/company/about-nxp/careers/career-areas:CAREER-AREAS |
-| Qualcomm | https://careers.qualcomm.com/careers |
-| Rambus | https://www.rambus.com/careers/ |
-| Realtek (Taiwan) | https://www.realtek.com/ |
-| Renesas | https://jobs.renesas.com/ |
-| Rohde & Schwarz | https://careers.rohde-schwarz.com/ |
-| Siemens EDA | https://jobs.siemens.com/careers |
-| Silentium Defence (Australia) | https://www.silentiumdefence.com.au/careers |
-| Skyworks | https://careers.skyworksinc.com/ |
-| Sony Semiconductor (Japan) | https://www.sony-semicon.com/en/index.html |
-| Synopsys | https://careers.synopsys.com/ |
-| Tait Communications (New Zealand) | https://www.taitcommunications.com/careers |
-| Teradyne | https://jobs.teradyne.com/ |
-| Texas Instruments | https://careers.ti.com/ |
+| Company | Careers page | Job system |
+|---|---|---|
+| Arista Networks | https://www.arista.com/en/careers | SmartRecruiters |
+| Canva | https://www.lifeatcanva.com/en/jobs/ | SmartRecruiters |
+| DBS | https://www.dbs.com/careers/default.page | Workday, disallowed in DBS's own `robots.txt` |
+| Etihad | https://careers.etihad.com/ | SmartRecruiters |
 
-These pages refused or timed out on an automated check, so open them in a browser to confirm the address:
+**On Workday, never read yet.** These are in `config/companies.json` like the other Workday employers, but no live request has confirmed their addresses.
 
 | Company | Careers page |
 |---|---|
-| AMD | https://careers.amd.com/ |
-| Arista Networks | https://www.arista.com/en/careers |
-| Citadel Securities | https://www.citadelsecurities.com/careers/ |
-| Keysight | https://jobs.keysight.com/ |
-| Lattice Semiconductor | https://careers-latticesemi.icims.com/jobs/search |
-| Liquid Instruments (Australia) | https://liquidinstruments.com/careers/ |
-| Susquehanna (SIG) | https://careers.sig.com/ |
-| TSMC | https://careers.tsmc.com/en_US/careers |
+| Commonwealth Bank | https://cba.wd3.myworkdayjobs.com/CommBank_Careers |
+| G-Research | https://gresearch.wd103.myworkdayjobs.com/G-Research |
+| Keppel | https://keppel.wd3.myworkdayjobs.com/KeppelCareers |
+| NTT | https://nttlimited.wd3.myworkdayjobs.com/NTT_Careers |
+| NTU Singapore | https://ntu.wd3.myworkdayjobs.com/Careers |
+| Rakuten | https://rakuten.wd1.myworkdayjobs.com/RakutenInc |
+| Telstra | https://telstra.wd3.myworkdayjobs.com/Telstra_Careers |
+| Tokyo Electron | https://tel.wd3.myworkdayjobs.com/TEL-Careers |
+| Tokyo Electron (Malaysia) | https://tel.wd3.myworkdayjobs.com/TMY_Career |
+| Tokyo Electron (Singapore) | https://tel.wd3.myworkdayjobs.com/TSI_Career |
+| Tokyo Electron (Taiwan) | https://tel.wd3.myworkdayjobs.com/TET_Career |
+| Toyota (North America) | https://toyota.wd503.myworkdayjobs.com/TMNA |
+| UOB | https://uobgroup.wd3.myworkdayjobs.com/UOBExternal |
+
+**No feed Job Radar can read.** They use a job system without an adapter here, or list jobs only on their own site.
+
+Singapore:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| AEM | https://aem.com.sg/careers/ | Own site |
+| DSO National Laboratories | https://join.dso.org.sg/ | x0pa |
+| PSA | https://psacareers.singaporepsa.com/ | PageUp |
+| Sea | https://career.sea.com/ | Own site |
+| Shopee | https://careers.shopee.sg/ | Own site |
+| SpeQtral | https://speqtralquantum.com/about | Own site |
+| Zero-Error Systems | https://zero-errorsystems.com/careers/ | Own site |
+
+Airlines:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Air New Zealand | https://careers.airnewzealand.co.nz/ | Attrax |
+| AirAsia | https://careers.airasia.com/ | Own site |
+| ANA | https://www.ana.co.jp/group/en/recruit/ | Own site |
+| Cathay Pacific | https://careers.cathaypacific.com/en/careers/jobs | Own site |
+| Emirates | https://www.emiratesgroupcareers.com/ | Avature |
+| Japan Airlines | https://www.job-jal.com/ | Own site |
+| Korean Air | https://koreanair.recruiter.co.kr/career/home | recruiter.co.kr |
+| Lufthansa Technik | https://www.lufthansa-technik.com/en/career | Own site |
+| Qantas | https://careers.qantas.com/ | Own site |
+| Qatar Airways | https://careers.qatarairways.com/global | Avature |
+
+FPGA and chips:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Achronix | https://www.achronix.com/company/careers | Own site |
+| Advantest | https://www.advantest.com/en/about/career-na/ | ADP and Moka |
+| Ambarella | https://www.ambarella.com/careers/ | Own site |
+| AMD | https://careers.amd.com/ | iCIMS |
+| Arm | https://careers.arm.com/ | iCIMS |
+| ASML, except Berlin | https://www.asml.com/en/careers | Own site |
+| Efinix | https://www.efinixinc.com/company-careers.html | By email |
+| Gowin | https://www.gowinsemi.com/en/about/career/ | Own site |
+| Infineon | https://jobs.infineon.com/careers | Eightfold |
+| Kioxia | https://www.kioxia.com/en-jp/job.html | Own site |
+| Lam Research | https://careers.lamresearch.com/careers | Eightfold |
+| MediaTek | https://careers.mediatek.com/ | Own site |
+| Novatek | https://www.novatek.com.tw/Recruit | 104.com.tw |
+| onsemi | https://www.onsemi.com/careers | Oracle |
+| Phison | https://www.phison.com/careers/hot-jobs/ | 104.com.tw |
+| QuickLogic | https://www.quicklogic.com/company/careers/ | Own site |
+| Rambus | https://www.rambus.com/careers/ | iCIMS |
+| Realtek | https://recruit.realtek.com/ | Own site |
+| Renesas | https://jobs.renesas.com/ | Not checked |
+| Siemens EDA | https://jobs.siemens.com/en_US/externaljobs | Avature |
+| Sony Semiconductor (Japan) | https://www.sony-semicon.com/en/index.html | No feed found. Sony's global Workday site is included |
+| Synopsys | https://careers.synopsys.com/ | Avature |
+| Teradyne | https://jobs.teradyne.com/ | Not checked |
+| Texas Instruments | https://careers.ti.com/ | Oracle |
+
+Test and electronics:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Aemulus | https://aemulus.com/career-opportunities/ | Own site |
+| Anritsu | https://www.anritsu.com/en-us/about-anritsu/employment/recruit-info-group-companies | Own site |
+| Blackmagic Design | https://www.blackmagicdesign.com/company/careers | Own site |
+| Canon | https://global.canon/en/ | No feed found |
+| Celestica | https://careers.celestica.com/ | Not checked |
+| Dyson | https://careers.dyson.com/ | Own site |
+| Fisher & Paykel Healthcare | https://careers.fphcare.com/ | Not checked |
+| Garmin | https://www.garmin.com/en-US/careers/job-listings/ | Own site |
+| NI / Emerson | https://www.emerson.com/en/corporate/careers | Oracle |
+| Panasonic (Japan) | https://recruit.jpn.panasonic.com/ | Own site |
+| Panasonic (North America) | https://careers.na.panasonic.com/ | Own site |
+| Rohde & Schwarz | https://jobs.rohde-schwarz.com/en_US/careers | Avature |
+| Tait Communications | https://www.taitcommunications.com/careers | Not checked |
+| Tektronix (Ralliant) | https://careers.ralliant.com/ | Eightfold |
+| ViTrox | https://jobs.vitrox.com/ | Own site |
+
+Telecom, defence and space:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Advanced Navigation | https://www.advancednavigation.com/careers/ | Not checked |
+| BAE Systems Australia | https://jobsearch.baesystems.com/ | Own site |
+| CEA Technologies | https://www.cea.com.au/careers/engineering/ | Own site |
+| Ericsson | https://jobs.ericsson.com/careers | Eightfold |
+| Fleet Space | https://fleetspace.careers.hibob.com/jobs | HiBob |
+| Gilmour Space | https://www.gspace.com/career | MyRecruitmentPlus |
+| Optus | https://careers.optus.com.au/ | Paradox |
+| Saab | https://www.saab.com/career/job-opportunities | Own site |
+| Saab Australia | https://www.saab.com/markets/australia/careers/job-opportunities | Own site |
+| Silentium Defence | https://www.silentiumdefence.com.au/careers | Employment Hero |
+
+Automotive:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Continental | https://jobs.continental.com/en/ | Own site |
+| Denso | https://careers.denso.com/ | Own site |
+| Honda (Japan) | https://www.honda-jobs.com/ | Own site |
+| Honda (US) | https://careers.honda.com/us/en | Phenom |
+| Hyundai | https://talent.hyundai.com/ | Own site |
+| Hyundai Mobis | https://careers.mobis.com/ | recruiter.co.kr |
+| Toyota (Japan) | https://global.toyota/en/ | No feed found. The North American site is on Workday, listed above |
+
+Trading and banks:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Goldman Sachs | https://higher.gs.com/ | Own site |
+| JPMorgan | https://www.jpmorganchase.com/careers | Oracle |
+| Macquarie | https://recruitment.macquarie.com/en_US/careers | Avature |
+| Squarepoint | https://www.squarepoint-capital.com/open-opportunities | Own site |
+
+Tech:
+
+| Company | Careers page | Job system |
+|---|---|---|
+| Amazon | https://www.amazon.jobs/en/ | Own site |
+| Apple | https://jobs.apple.com/ | Own site |
+| Atlassian | https://www.atlassian.com/company/careers/all-jobs | iCIMS |
+| ByteDance | https://joinbytedance.com/ | Own site |
+| Google | https://www.google.com/about/careers/applications/ | Own site |
+| Kakao | https://careers.kakao.com/jobs | Own site |
+| LY Corporation | https://www.lycorp.co.jp/en/recruit/career/ | Own site |
+| Mercari | https://careers.mercari.com/en/jobs/ | Workable |
+| Meta | https://www.metacareers.com/ | Own site |
+| Microsoft | https://careers.microsoft.com/ | Own site |
+| Naver | https://recruit.navercorp.com/ | Own site |
+| Traveloka | https://careers.traveloka.com/jobs | Moka |
+
+**Refused, blocked or didn't answer an automated check**, so their job system is unknown. Open them in a browser to confirm the address.
+
+| Company | Careers page | What happened |
+|---|---|---|
+| Citadel Securities | https://www.citadelsecurities.com/careers/ | Bot check |
+| Fujitsu | https://global.fujitsu/en-global/careers | Bot check |
+| Keysight | https://jobs.keysight.com/ | Refused |
+| Liquid Instruments | https://liquidinstruments.com/careers/ | Refused |
+| Malaysia Airlines | https://www.malaysiaairlines.com/my/en/about-us/join-us.html | Bot check |
+| NEC | https://www.nec.com/en/global/careers/index.html | Refused |
+| Nexperia | https://www.nexperia.com/careers | Refused |
+| Nokia | https://www.nokia.com/careers/ | Refused |
+| Scoot | https://www.flyscoot.com/en/careers | Refused |
+| SK hynix (Korea) | https://recruit.skhynix.com/ | No answer. The US board is included |
+| STMicroelectronics | https://www.st.com/content/st_com/en/about/careers.html | No answer |
+| Susquehanna (SIG) | https://careers.sig.com/ | No answer |
+| Synaptics | https://careers.synaptics.com/search/jobs | Bot check |
+| TSMC | https://careers.tsmc.com/en_US/careers | Bot check |
+| UBS | https://www.ubs.com/global/en/careers.html | Refused |
+
+Already covered by another entry: Airbus Defence and Space (Airbus), Juniper (HPE).
 
 ## Folders
 
 ```
-config/    companies, skills, scoring and limits
+config/    companies, startups, VC boards, failed boards, skills, exchange rates, scoring and limits
 radar/     Python code
 site/      the web page (design notes are in DESIGN.md)
 data/      last run, or all the data when there is no database (committed)

@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<title>ಶೋಧ</title>
+<title>śōdha</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -16,7 +16,7 @@
 </head>
 <body>
 <header class="top" id="top">
-  <h1>ಶೋಧ</h1>
+  <h1>śōdha</h1>
   <div class="tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="tab-jobs" aria-controls="jobs" aria-selected="true">Jobs</button>
     <button type="button" role="tab" id="tab-trends" aria-controls="trends" aria-selected="false" tabindex="-1"><span class="on-wide">Market trends</span><span class="on-phone">Trends</span></button>
@@ -38,14 +38,18 @@
           <button type="button" id="scope-fit" aria-pressed="true">Fits me</button><button type="button" id="scope-all" aria-pressed="false">All jobs</button>
         </div>
         <button type="button" id="only-new" class="quiet" aria-pressed="false" hidden></button>
+        <button type="button" id="only-paid" class="quiet" aria-pressed="false">Salary disclosed only</button>
         <button type="button" id="filters-button" class="quiet" aria-expanded="false" aria-controls="filters-main filters-more"></button>
         <div class="fields" id="filters-main">
           <select id="f-track" aria-label="Track"></select>
           <select id="f-years" aria-label="Most years of experience"></select>
+          <select id="f-mode" aria-label="Work mode"></select>
           <select id="f-visa" aria-label="Visa support"></select>
           <select id="f-country" aria-label="Country"></select>
         </div>
         <div class="fields" id="filters-more">
+          <select id="f-type" aria-label="Company type"></select>
+          <select id="f-investor" aria-label="Investor"></select>
           <select id="f-level" aria-label="Level"></select>
           <select id="f-skill" aria-label="Skill"></select>
           <select id="f-source" aria-label="Source"></select>
@@ -77,23 +81,34 @@
 
   <section id="trends" role="tabpanel" aria-labelledby="tab-trends" hidden>
     <div class="trends">
+      <div class="windows" id="windows" role="group" aria-label="Time window"></div>
       <div class="fields trend-filters">
         <select id="t-track" aria-label="Track"></select>
         <select id="t-region" aria-label="Region"></select>
         <select id="t-level" aria-label="Level"></select>
+        <select id="t-mode" aria-label="Work mode"></select>
+        <select id="t-type" aria-label="Company type"></select>
+        <button type="button" id="t-clear" class="quiet" hidden>Clear filters</button>
       </div>
-      <p id="lead" class="lead"></p>
+      <p id="lead" class="lead" role="status"></p>
+      <p id="t-history" class="muted"></p>
       <p id="t-note" class="muted"></p>
-      <section id="insight" class="question" hidden>
-        <h2>What stood out this week?</h2>
-        <div><p id="insight-text" class="insight"></p><p class="muted" id="insight-date"></p></div>
+      <section id="insight" class="question">
+        <div><h2>What stands out?</h2><p class="muted" id="insight-date"></p></div>
+        <p id="insight-text" class="insight"></p>
       </section>
+      <div id="t-empty" class="empty" hidden></div>
+      <div id="questions">
       <section class="question"><div><h2>What should I learn next?</h2><p id="learn"></p><ol id="learn-list" class="learn"></ol><p class="muted" id="gap-sub"></p></div><div id="gap-chart"></div></section>
       <section class="question"><div><h2>Which skills do they ask for?</h2><p class="muted" id="skills-sub"></p></div><div id="skills-chart"></div></section>
+      <section class="question"><div><h2>What do they pay?</h2><p class="muted" id="pay-sub"></p></div><div id="pay-table" class="scroll"></div></section>
+      <section class="question"><div><h2>Can I work remotely?</h2><p class="muted" id="mode-sub"></p></div><div id="mode-chart"></div></section>
+      <section class="question"><div><h2>Will they help me move?</h2><p class="muted" id="visa-sub"></p></div><div><h3>Visa support</h3><div id="visa-chart"></div><h3 class="second">Relocation help</h3><div id="relocation-chart"></div></div></section>
+      <section class="question"><div><h2>Startups or established employers?</h2><p class="muted" id="type-sub"></p></div><div><div id="type-chart"></div><div id="investor-part"><h3 class="second">Investors behind the startups</h3><div id="investor-chart"></div></div></div></section>
       <section class="question"><div><h2>How many years do they want?</h2><p class="muted" id="years-sub"></p></div><div id="years-chart"></div></section>
-      <section class="question"><div><h2>Will they support a visa?</h2><p class="muted" id="visa-sub"></p></div><div id="visa-chart"></div></section>
-      <section class="question"><div><h2>Who has the most open jobs?</h2><p class="muted" id="companies-sub"></p></div><div id="companies-chart"></div></section>
+      <section class="question"><div><h2>Who opened the most jobs?</h2><p class="muted" id="companies-sub"></p></div><div id="companies-chart"></div></section>
       <section class="question"><div><h2>Which cities are they in?</h2><p class="muted" id="cities-sub"></p></div><div id="cities-chart"></div></section>
+      </div>
       <section class="question"><div><h2>Is demand changing?</h2><p class="muted" id="history-sub"></p><label id="skill-pick" class="stack">Skill to follow <select id="t-skill"></select></label></div><div id="history"></div></section>
     </div>
   </section>

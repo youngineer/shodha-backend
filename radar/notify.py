@@ -1,10 +1,51 @@
-"""Telegram alerts and the weekly Gemini summary. Both optional."""
-import re
-from datetime import date
-
+"""Telegram alerts. Optional."""
 import requests
 
-from .util import iso, redact, secret
+from .util import redact, secret
+
+
+HINTS = {
+    "chat not found": "TELEGRAM_CHAT_ID is not a chat this bot can write to. Open the bot in Telegram, press Start, then run `python -m radar telegram` to see the right id",
+    "blocked by the user": "The bot is blocked in Telegram. Unblock it and press Start",
+    "Unauthorized": "TELEGRAM_BOT_TOKEN is wrong. Copy it again from @BotFather",
+}
+
+
+def _why(response):
+    """Telegram explains every refusal in words. Without them "HTTP 400" could mean anything."""
+    try:
+        reason = str(response.json().get("description") or "")[:120]
+    except (ValueError, AttributeError):
+        reason = ""
+    hint = next((h for sign, h in HINTS.items() if sign.lower() in reason.lower()), "")
+    return redact(". ".join(p for p in (f"HTTP {response.status_code}", reason, hint) if p))
+
+
+def telegram_check(timeout, get=requests.get):
+    """Whether alerts can arrive, without sending one. Returns lines to print."""
+    token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
+    if not token:
+        return ["TELEGRAM_BOT_TOKEN is not set."]
+
+    def ask(method, **params):
+        return get(f"https://api.telegram.org/bot{token}/{method}", params=params, timeout=timeout)
+
+    try:
+        me = ask("getMe")
+        if me.status_code != 200:
+            return [_why(me)]
+        lines = [f"Bot: @{me.json()['result'].get('username')}"]
+        found = ask("getChat", chat_id=chat) if chat else None
+        lines.append("TELEGRAM_CHAT_ID is not set." if found is None else "TELEGRAM_CHAT_ID works." if found.status_code == 200 else f"TELEGRAM_CHAT_ID does not work. {_why(found)}")
+        chats = {}
+        for update in ask("getUpdates").json().get("result") or []:
+            where = next((update[k]["chat"] for k in ("message", "channel_post", "my_chat_member") if k in update), None)
+            if where:
+                chats[where["id"]] = where.get("title") or where.get("first_name") or where.get("username") or ""
+        lines.append("Chats that wrote to the bot in the last day:" if chats else "Nobody wrote to the bot in the last day. Open it in Telegram, press Start and run this again.")
+        return lines + [f"  {i}  {name}" for i, name in chats.items()]
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        return [redact(f"Telegram did not answer: {type(exc).__name__}")]
 
 
 def telegram(jobs, settings, first_run, timeout, post=requests.post):
@@ -20,7 +61,8 @@ def telegram(jobs, settings, first_run, timeout, post=requests.post):
     for job in top:
         years = "years not stated" if job["min_years"] is None else f"{job['min_years']}+ years"
         place = ", ".join(p for p in (job["city"], job["country"]) if p) or "Location not stated"
-        lines.append(f"\n{job['score']} · {job['title'][:90]}\n{job['company'][:60]} · {place} · {years}\n{job['url']}")
+        extra = "".join(f" · {p}" for p in (job.get("work_mode") if job.get("work_mode") != "Unspecified" else None, job.get("salary_raw")) if p)
+        lines.append(f"\n{job['score']} · {job['title'][:90]}\n{job['company'][:60]} · {place} · {years}{extra}\n{job['url']}")
     if len(jobs) > len(top):
         lines.append(f"\n…and {len(jobs) - len(top)} more on the site.")
     try:
@@ -30,40 +72,6 @@ def telegram(jobs, settings, first_run, timeout, post=requests.post):
     except requests.RequestException as exc:
         return {"status": "failed", "note": type(exc).__name__}
     if response.status_code != 200:
-        return {"status": "failed", "note": f"HTTP {response.status_code}"}
+        return {"status": "failed", "note": _why(response)}
     return {"status": "ok", "note": f"sent {len(top)} jobs"}
 
-
-PROMPT = """You are summarising job-market statistics for an entry-level engineer in India who wants an FPGA/RTL or software job abroad, ideally in APAC.
-All numbers below were computed by code. Use only these numbers. Do not calculate new figures, do not guess causes, and say so when a sample is small.
-Write 120 to 180 words of plain text: no markdown, no headings. Cover what is in demand, how entry level differs from senior, visa support, and two concrete skills to learn next.
-
-{stats}"""
-
-
-def gemini(stats_text, saved, settings, now, timeout, post=requests.post):
-    """At most one request a week, counting failed ones. Returns (insights to save, health)."""
-    key, model = secret("GEMINI_API_KEY"), secret("GEMINI_MODEL")
-    if not key or not model:
-        return saved, {"status": "skipped", "note": "GEMINI_API_KEY or GEMINI_MODEL is not set"}
-    if not re.fullmatch(r"(?:models/)?[\w.-]+", model):
-        return saved, {"status": "failed", "note": "GEMINI_MODEL is not a valid model name"}
-    last = saved.get("last_attempt")
-    if last and (now.date() - date.fromisoformat(last[:10])).days < settings["gemini"]["days_between_calls"]:
-        return saved, {"status": saved.get("last_status", "ok"), "note": f"last call {last[:10]}, runs weekly"}
-    saved = {**saved, "last_attempt": iso(now)}
-    try:
-        response = post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model.removeprefix('models/')}:generateContent",
-            timeout=timeout, headers={"x-goog-api-key": key},
-            json={"contents": [{"role": "user", "parts": [{"text": PROMPT.format(stats=stats_text)}]}]})
-        if response.status_code != 200:
-            saved["last_status"] = "failed"
-            return saved, {"status": "failed", "note": f"HTTP {response.status_code}, next try in a week"}
-        parts = response.json()["candidates"][0]["content"]["parts"]
-        text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
-    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as exc:
-        saved["last_status"] = "failed"
-        return saved, {"status": "failed", "note": redact(type(exc).__name__) + ", next try in a week"}
-    saved.update(text=text[:3000], generated_at=iso(now), last_status="ok")
-    return saved, {"status": "ok", "note": "summary updated"}

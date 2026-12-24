@@ -7,7 +7,7 @@ from .util import ROOT, load_config
 
 # Raise the number when parsing or location rules change, so stored jobs are classified again.
 # Edits to config/skills.json are picked up through the checksum.
-CLASSIFIER_VERSION = f"7-{zlib.crc32((ROOT / 'config' / 'skills.json').read_bytes()):08x}"
+CLASSIFIER_VERSION = f"9-{zlib.crc32((ROOT / 'config' / 'skills.json').read_bytes()):08x}"
 
 TRACKS = ["FPGA/RTL", "ASIC/Verification", "Embedded/Firmware", "Software", "Other Relevant"]
 LEVELS = ["Intern", "Entry", "Mid", "Senior", "Staff+", "Manager"]
@@ -23,7 +23,7 @@ _NOT_A_JOB_FOR_US = _rx(
     r"\b(?:recruit(?:er|ing|ment)|talent (?:acquisition|partner)|sales|account (?:executive|manager|director)|marketing|counsel|attorney|"
     r"paralegal|accountant|accounting|payroll|buyer|procurement|sourcing|supply chain|logistics|warehouse|customer (?:success|care|service)|"
     r"product (?:manag\w+|market\w+|owner)|program manag\w+|project manag\w+|business (?:development|analyst|partner|manager)|"
-    r"administrative|assistant|receptionist|human resources|hr|people partner|facilities|janitor|electrician|welder|machinist|assembler|"
+    r"administrative|assistant(?! (?:vice president|manager|(?:principal |staff |senior )?engineer))|receptionist|human resources|hr|people partner|facilities|janitor|electrician|welder|machinist|assembler|"
     r"copywriter|graphic designer|ux|ui designer|product designer|interest form|talent (?:community|pool|network)|event|academy|"
     r"trader|trading operations|tax|treasury|audit(?:or)?|finance manager|nurse|physician|clinical|biolog\w+|chemist|"
     r"it (?:operations|support|manager|director|administrator|specialist|services)|information technology|construction|civil|hvac|plumb\w+|safety officer|security guard|teacher|instructor|"
@@ -392,6 +392,26 @@ def parse_visa(description):
     return ("Yes", yes[:320]) if yes else ("Not stated", None)
 
 
+_RELOCATION_NO = _rx(
+    r"\b(?:no|not|cannot|can['’]t|unable to|does not|do not|don['’]t|won['’]t|without)\b[^.]{0,60}\brelocation (?:assistance|support|packages?|benefits?|expenses|costs?)\b|"
+    r"\brelocation (?:assistance|support|packages?|benefits?|expenses|costs?)?\s?(?:\w+ ){0,3}(?:is|are|will)? ?(?:not|un)\s?(?:be )?(?:available|provided|offered|eligible|covered|included)\b")
+_RELOCATION_YES = _rx(
+    r"\brelocation (?:assistance|support|packages?|benefits?|bonus|allowance|stipend|expenses|reimbursement|help|costs? covered)\b|"
+    r"\b(?:we|company|will|can|do)\b[^.]{0,40}\b(?:offer|provide|support|assist|help|cover|sponsor)\w*\b[^.]{0,40}\brelocat\w+|\brelocation (?:is |and visa (?:\w+ )?)?(?:available|provided|offered|covered|supported)\b")
+
+
+def parse_relocation(description):
+    """Return ("Yes" | "No" | "Not stated", evidence sentence or None)."""
+    for sentence, _ in _sentences(description):
+        if "relocat" not in sentence.lower():
+            continue
+        if _RELOCATION_NO.search(sentence):
+            return "No", sentence[:240]
+        if _RELOCATION_YES.search(sentence) and not _VISA_QUESTION.search(sentence):
+            return "Yes", sentence[:240]
+    return "Not stated", None
+
+
 # ---------------------------------------------------------------- skills and contacts
 
 @lru_cache(maxsize=1)
@@ -485,8 +505,10 @@ def classify(title, description):
     years = parse_years(description)
     level, basis = classify_level(title, years["min"], description)
     visa, visa_evidence = parse_visa(description)
+    relocation, relocation_evidence = parse_relocation(description)
     return {
         "track": track,
+        "track_basis": "description" if track_from_title(title) == "maybe" else "title",
         "level": level,
         "level_basis": basis,
         "min_years": years["min"],
@@ -494,6 +516,8 @@ def classify(title, description):
         "years_evidence": years["evidence"],
         "visa": visa,
         "visa_evidence": visa_evidence,
+        "relocation": relocation,
+        "relocation_evidence": relocation_evidence,
         "skills": match_skills(title, description),
         "contact_email": find_contact_email(description),
     }

@@ -16,7 +16,7 @@ PLACES = {
     "CN": ("China", ["china", "chn", "prc"], ["shanghai", "beijing", "shenzhen", "suzhou", "hangzhou", "chengdu", "guangzhou", "wuhan", "nanjing", "xi'an", "xian", "xiamen", "dalian", "tianjin", "chongqing", "wuxi", "zhuhai", "hefei", "dongguan"]),
     "MO": ("Macau", ["macau", "macao"], []),
     "VN": ("Vietnam", ["vietnam", "viet nam", "vnm"], ["ho chi minh city", "ho chi minh", "hanoi", "ha noi", "da nang", "danang", "saigon"]),
-    "TH": ("Thailand", ["thailand", "tha"], ["bangkok", "chonburi", "ayutthaya", "chiang mai"]),
+    "TH": ("Thailand", ["thailand", "tha"], ["bangkok", "chonburi", "ayutthaya", "chiang mai", "samut prakan", "nakhon ratchasima"]),
     "PH": ("Philippines", ["philippines", "phl"], ["manila", "cavite", "makati", "taguig", "cebu", "quezon city", "laguna"]),
     "ID": ("Indonesia", ["indonesia", "idn"], ["jakarta", "batam", "bandung", "surabaya"]),
     "LK": ("Sri Lanka", ["sri lanka"], ["colombo"]),

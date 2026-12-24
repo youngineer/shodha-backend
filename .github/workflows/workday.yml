@@ -1,0 +1,64 @@
+# Workday limits how fast one caller may read, across all employers. This run asks one question every 12 seconds and waits
+# when it is told to, so it is kept apart from the main run. Both use the same group, so they never write at the same time.
+name: Workday employers
+
+on:
+  schedule:
+    - cron: "47 2,14 * * *" # twice a day, between the main runs
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: job-radar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      contents: write # commit data/
+      pages: read # configure-pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Collect, classify and build
+        env:
+          DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m radar run --workday-only
+      - name: Commit data
+        if: always() # with JSON storage, keeps the JSearch counter even when the run failed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Update job data"
+          git pull --rebase -q
+          git push -q
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

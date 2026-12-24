@@ -5,9 +5,12 @@
     "max_attempts": 4,
     "delay_seconds": {
       "myworkdayjobs.com": 3.0,
+      "jobs.a16z.com": 1.5,
       "default": 0.5
     },
-    "parallel_companies": 6,
+    "jitter": 0.4,
+    "parallel_hosts": 4,
+    "time_budget_minutes": 40,
     "challenge_wait_seconds": 45,
     "challenges_before_stopping": 3
   },
@@ -16,8 +19,27 @@
     "max_pages_per_search": 3,
     "max_new_descriptions_per_company": 40,
     "max_missing_checks_per_company": 10,
-    "hours_between_fetches": 20,
-    "time_budget_minutes": 40
+    "list_whole_board_up_to": 80,
+    "own_run": {
+      "delay_seconds": {"myworkdayjobs.com": 12.0, "default": 0.5},
+      "time_budget_minutes": 150,
+      "challenge_wait_seconds": 240,
+      "challenges_before_stopping": 6
+    }
+  },
+  "successfactors": {"max_new_descriptions_per_company": 60},
+  "smartrecruiters": {"max_new_descriptions_per_company": 60, "max_missing_checks_per_company": 10, "max_pages": 20},
+  "startups": {
+    "new_sites_per_run": 40,
+    "companies_per_run": 150,
+    "board_job_expires_days": 21
+  },
+  "schedule": {
+    "every_run_groups": ["chips", "trading", "singapore"],
+    "runs_per_day": 4,
+    "min_hours_every_run": 5,
+    "min_hours_daily": 20,
+    "smallest_batch": 10
   },
   "jsearch": {
     "daily_cap": 6,
@@ -46,5 +68,15 @@
     "level_cap": {"Intern": 6, "Senior": 5, "Staff+": 0, "Manager": 0}
   },
   "telegram": {"max_jobs_per_run": 10},
-  "gemini": {"days_between_calls": 7}
+  "gemini": {
+    "jobs": {
+      "model": "gemini-3.5-flash-lite", "thinking": "minimal", "attempts": 3,
+      "requests_per_minute": 10, "tokens_per_minute": 200000, "requests_per_day": 460, "requests_per_run": 110,
+      "jobs_per_request": 12, "characters_per_job": 6000
+    },
+    "overview": {
+      "model": "gemini-helium", "thinking": "low", "attempts": 1,
+      "requests_per_minute": 4, "tokens_per_minute": 200000, "requests_per_day": 16, "requests_per_run": 1
+    }
+  }
 }

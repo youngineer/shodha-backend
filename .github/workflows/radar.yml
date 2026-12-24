@@ -1,3 +1,4 @@
+# Every employer except Workday, which needs hours and has its own workflow: workday.yml
 name: Job Radar
 
 on:
@@ -14,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     permissions:
       contents: write # commit data/
       pages: read # configure-pages
@@ -35,8 +36,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-        run: python -m radar run
+        run: python -m radar run --no-workday
       - name: Commit data
         if: always() # with JSON storage, keeps the JSearch counter even when the run failed
         run: |
