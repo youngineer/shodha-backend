@@ -88,6 +88,7 @@ const investorText = (j) => (j.investor_tags || []).map((tag) => (tag === "Y Com
 let jobs = [];
 let byId = new Map();
 let scoreMax = {};
+let maxAge = 180; // older postings are not in "Fits me"
 let snapshots = [];
 let closedJobs = []; // only the fields the trends need
 let insights = {};
@@ -170,7 +171,7 @@ function sortedJobs() {
   return filteredJobs().sort((a, b) => {
     const x = value(a), y = value(b);
     if (x === undefined || y === undefined) return (x === undefined) - (y === undefined) || b.score - a.score; // unknown years last
-    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || b.score - a.score || (a.first_seen < b.first_seen ? 1 : -1);
+    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || b.score - a.score || b.opened - a.opened;
   });
 }
 
@@ -199,7 +200,7 @@ function facts(job) {
     el("span", { class: job.min_years === undefined ? "unknown" : "" }, yearsText(job)),
     job.visa === "Not stated" ? "" : el("span", {}, VISA_LABEL[job.visa]),
     job.trends_only ? el("span", { class: "unknown" }, "Trends only") : "",
-    job.stale ? el("span", { class: "unknown" }, "Not seen recently") : "");
+    job.unlisted ? el("span", { class: "unknown" }, "Probably closed") : job.old ? el("span", { class: "unknown" }, "Old posting") : "");
 }
 
 function listItem(job) {
@@ -228,7 +229,7 @@ function emptyMessage() {
   const others = filteredJobs({ all: true }).length;
   const showAll = others ? button(`Show ${plural(others, "job")} outside your fit`, () => { state.all = true; refresh(); }) : "";
   if (!narrowed()) return say("You have been through every job that fits you", "New ones arrive every 6 hours. Until then, look through what you saved.", button("Open saved jobs", () => { state.view = "saved"; refresh(); }), showAll);
-  return say(state.onlyNew && !others ? "Nothing new since your last visit" : "None of the jobs that fit you match", others ? "“Fits me” means FPGA or software roles asking for 2 years or less. Other jobs do match." : "Try fewer filters.", clear, showAll);
+  return say(state.onlyNew && !others ? "Nothing new since your last visit" : "None of the jobs that fit you match", others ? `“Fits me” means FPGA or software roles asking for 2 years or less and posted in the last ${maxAge} days. Other jobs do match.` : "Try fewer filters.", clear, showAll);
 }
 
 function pressed(id, on) { $(id).setAttribute("aria-pressed", String(on)); }
@@ -338,7 +339,8 @@ function renderReader() {
     el("header", { class: "job-head" },
       el("h2", { id: "job-title", tabIndex: -1 }, job.title),
       el("p", { class: "job-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${morePlaces(job)}`),
-      job.stale ? el("p", { class: "muted" }, "Not seen in recent searches. It may have closed.") : ""),
+      job.unlisted ? el("p", { class: "muted" }, "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it.")
+        : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : ""),
     known,
     job.fit ? el("p", { class: "muted small" }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.") : "",
     el("section", {}, el("h3", {}, `Why it scores ${job.score}`), scoreParts(job)),
@@ -647,12 +649,11 @@ function renderTrends() {
     onclick: () => { trendWindow = key; store.set("jr.window", key); renderTrends(); $("windows").children[i].focus(); } }, label)));
 
   const match = (j, skipLevel) => Object.entries(TREND_FIELDS).every(([name, key]) => !f[name] || (skipLevel && name === "level") || j[key] === f[name]);
-  const live = jobs.filter((j) => !j.stale);
-  const all = [...live, ...closedJobs];
+  const all = [...jobs, ...closedJobs];
   const start = now - days * DAY;
   const inside = (j) => j.opened >= start;
   const picked = all.filter((j) => inside(j) && match(j));
-  const openNow = live.filter((j) => match(j)).length;
+  const openNow = jobs.filter((j) => match(j)).length;
   const full = picked.filter((j) => j.desc_complete);
   const stated = full.filter((j) => j.min_years !== undefined).sort((a, b) => a.min_years - b.min_years);
   const visa = Object.fromEntries(VISAS.map((v) => [v, full.filter((j) => j.visa === v).length]));
@@ -940,6 +941,7 @@ async function start() {
   generatedAt = data.generated_at;
   now = Date.parse(generatedAt);
   scoreMax = data.score_max || {};
+  maxAge = data.max_age_days ?? maxAge;
   const whole = (j) => ({ ...j, countries: j.countries || [], skills: j.skills || [], investor_tags: j.investor_tags || [], work_mode: j.work_mode || "Unspecified", opened: Date.parse(j.opened_at || j.first_seen) });
   closedJobs = gone.map(whole);
   jobs = data.jobs.map(whole).map((j) => ({ ...j, text: [j.title, j.company, j.city, ...j.countries, ...j.skills, j.track, ...j.investor_tags].join(" ").toLowerCase() }));

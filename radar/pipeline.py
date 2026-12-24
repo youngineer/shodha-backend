@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from . import classify as c
 from . import boards, enrich, notify, pay, stats, trends, workmode
-from .dedupe import AGGREGATORS, merge, norm_company
+from .dedupe import AGGREGATORS, listing_keys, merge, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
@@ -320,7 +320,7 @@ def fetch_jsearch(storage, settings, now, enabled=True, texts=None):
             if record:
                 store.jobs[raw["ext_id"]] = record
         store.save(c.CLASSIFIER_VERSION)
-        entry["open_jobs"] = len(store.jobs)
+        entry["open_jobs"] = sum(not j.get("closed_at") for j in store.jobs.values())
     except Exception as exc:
         entry = {"status": "failed", "note": type(exc).__name__}
     quota = jsearch.Quota(state, settings["jsearch"]["daily_cap"], settings["jsearch"]["monthly_cap"], 0, lambda: None, now.date())
@@ -329,6 +329,18 @@ def fetch_jsearch(storage, settings, now, enabled=True, texts=None):
     entry["empty_searches"] = sorted(k for k, v in state.get("last_result_by_search", {}).items() if v["jobs"] == 0)
     log(f"{entry['status']:9}JSearch: {entry['used_today']} requests today, {entry['used_31_days']} in 31 days. {entry.get('note', '')}")
     return entry
+
+
+def close_unseen(storage, settings, now):
+    """Close JSearch jobs that no search has returned for a while. A search never lists every job, so one miss means nothing."""
+    store = CompanyStore(storage, "jsearch")
+    limit = (now.date() - timedelta(days=settings["jsearch"]["close_after_unseen_days"])).isoformat()
+    unseen = [j for j in store.jobs.values() if not j.get("closed_at") and j["last_seen"] < limit]
+    for job in unseen:
+        job["closed_at"] = iso(now)
+    if unseen:
+        store.save(store.skipped_version)
+    return len(unseen)
 
 
 def fetch_boards(storage, settings, now, companies, enabled=True):
@@ -404,30 +416,36 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
 
 
 def open_jobs(storage, settings, now):
-    """All open jobs, deduplicated and scored, best first. Jobs of employers no longer in the config are left out."""
+    """All open jobs, deduplicated and scored, best first and the newest first among equals.
+
+    Jobs of employers no longer in the config are left out, and so are copies on job boards of postings the employer has closed.
+    """
     companies = employers(storage)
     configured = {company_id(x) for x in companies} | set(AGGREGATORS)
     facts = {norm_company(x["name"]): company_facts(x) for x in companies}
     trends_ids = {company_id(x) for x in companies if x.get("trends_only")}
     trends_names = {norm_company(x["name"]) for x in companies if x.get("trends_only")}
     jobs = [j for j in storage.open_jobs() if j["id"].split(":", 1)[0] in configured]
-    stale = (now.date() - timedelta(days=settings["jsearch"]["not_seen_recently_days"])).isoformat()
-    merged = merge(jobs)
+    gone = set().union(*(listing_keys(j) for j in storage.closed_jobs(iso(now - timedelta(days=60))) if j["source"] not in AGGREGATORS))
+    merged = [j for j in merge(jobs) if j["source"] not in AGGREGATORS or not listing_keys(j) & gone]
+    oldest = iso(now - timedelta(days=settings["for_me"]["max_age_days"]))
     for job in merged:
         if not job.get("company_type"):  # JSearch does not know the employer, but we may
             job.update(facts.get(norm_company(job["company"]), {}))
         job["opened_at"] = trends.opened_at(job)
-        job["stale"] = job["source"] == "jsearch" and job["last_seen"] < stale
+        job["old"] = job["opened_at"] < oldest
+        job["unlisted"] = bool(job.get("missing_days"))  # not in the latest list, but not yet missing long enough to be closed
         # Read from the config on every run, so the flag also applies to jobs already saved and to JSearch copies.
         job["trends_only"] = job["id"].split(":", 1)[0] in trends_ids or job["source"] == "jsearch" and norm_company(job["company"]) in trends_names
-        job["for_me"] = not job["trends_only"] and c.is_for_me(job, settings)
+        job["for_me"] = not (job["trends_only"] or job["old"] or job["unlisted"]) and c.is_for_me(job, settings)
         job["points"] = c.score_points(job, settings)
         job["score"] = sum(job["points"].values())
-    return sorted(merged, key=lambda j: (-j["score"], j["first_seen"], j["id"]))
+    newest = sorted(sorted(merged, key=lambda j: j["id"]), key=lambda j: j["opened_at"], reverse=True)
+    return sorted(newest, key=lambda j: -j["score"])
 
 
 _TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years", "years_by_degree",
-                 "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "last_seen", "opened_at", "desc_complete", "stale", "trends_only", "for_me", "score", "points",
+                 "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "last_seen", "opened_at", "desc_complete", "old", "unlisted", "trends_only", "for_me", "score", "points",
                  "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", "fit")
 _DETAIL_FIELDS = ("excerpt", "locations", "visa_evidence", "years_evidence", "contact_email", "relocation_evidence", "summary", "fit_reason", "contact_name", "more_skills", "about",
                   "work_mode_basis")
@@ -451,7 +469,7 @@ def publish(storage, settings, now, jobs=None):
         group = job["id"].split(":", 1)[0]
         details.setdefault(group, {})[job["id"]] = {k: job[k] for k in _DETAIL_FIELDS if job.get(k)}
         table.append(compact(job))
-    save_json(out / "jobs.json", {"generated_at": iso(now), "score_max": c.score_max(settings), "jobs": table}, compact=True)
+    save_json(out / "jobs.json", {"generated_at": iso(now), "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"], "jobs": table}, compact=True)
     for group, items in details.items():
         save_json(out / "details" / f"{group}.json", items, compact=True)
     save_json(out / "history.json", stats.load_history(storage), compact=True)
@@ -501,6 +519,7 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
 
     timeout = (settings["http"]["timeout_connect"], 120)
     gemini = Gemini(settings["gemini"], storage, timeout)
+    close_unseen(storage, settings, now)
     jobs = open_jobs(storage, settings, now)
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:
@@ -509,10 +528,9 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
     else:
         features["enrichment"] = skipped
 
-    live = [j for j in jobs if not j["stale"]]
-    stats.save_snapshot(storage, live, now.date().isoformat())
+    stats.save_snapshot(storage, jobs, now.date().isoformat())
     closed = storage.closed_jobs(iso(now - timedelta(days=2 * trends.WINDOWS["yearly"])))
-    figures = trends.compute(live + closed, now, state["first_run_at"])
+    figures = trends.compute(jobs + closed, now, state["first_run_at"])
     added = sum(j["first_seen"] == iso(now) for j in jobs)
     insights = storage.load_doc("insights")
     if use_gemini:

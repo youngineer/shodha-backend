@@ -50,13 +50,14 @@
     "elsewhere_countries": ["DE", "NL", "GB", "IE", "US", "CA", "IN"],
     "fpga_query": "FPGA RTL engineer in {country}",
     "software_query": "software engineer in {country}",
-    "not_seen_recently_days": 21
+    "close_after_unseen_days": 21
   },
   "close_after_missing_days": 3,
   "excerpt_chars": 1200,
   "for_me": {
     "tracks": ["FPGA/RTL", "Software"],
     "max_years": 2,
+    "max_age_days": 180,
     "excluded_levels": ["Intern", "Senior", "Staff+", "Manager"]
   },
   "score": {

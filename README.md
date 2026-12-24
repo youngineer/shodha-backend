@@ -196,7 +196,7 @@ Edit `config/settings.json`:
 
 | Setting | Effect |
 |---|---|
-| `for_me` | Which tracks, years and levels appear in the default view |
+| `for_me` | Which tracks, years, levels and ages appear in the default view. `max_age_days` is the oldest posting it shows |
 | `score` | Points for region, visa support, track and experience. With the current values, matching jobs always rank APAC first, then the rest of the world, then India. A test checks this |
 | `workday.searches` | Search words sent to each Workday site with more than `list_whole_board_up_to` jobs. Smaller sites are read in full |
 | `workday.own_run` | How slowly the Workday run asks, and when it gives up |
@@ -218,10 +218,11 @@ If you change the rules in `radar/classify.py` or `radar/geo.py`, raise the numb
 - **Contacts:** an email appears only if the posting prints one for applicants. LinkedIn links are plain searches that you open yourself.
 - **Work mode:** from the feed's own field when it has one, then the location and title, then the text. "Not stated" is a real answer and stays visible.
 - **Pay:** only when the posting states it. A range is kept as written, with a rough yearly amount in US dollars for sorting, using the European Central Bank rates saved in `config/fx.json`. Currencies without a rate there keep their pay but no dollar amount. Nothing is ever estimated.
-- **Closed jobs:** a job closes after 3 separate days of successful fetches without it. JSearch jobs show "Not seen recently" after 21 days instead.
+- **Closed jobs:** a job closes after 3 separate days of successful fetches without it. From the first check without it, it is marked "Probably closed" and is out of "Fits me" and Telegram. JSearch jobs close when no search has returned them for 21 days. A copy on a job board disappears together with the employer's own posting.
+- **Old postings:** jobs posted more than 180 days ago are marked "Old posting" and left out of "Fits me" and Telegram. They stay under "All jobs" and in Market trends. Without a posting date, the day the job was first seen counts. Among jobs with the same score, the newest comes first.
 - **Deciding:** Save, Applied and Hide move a job out of "To decide" and open the next one. Each mark can be undone, and each has its own list.
 - **Keyboard:** with a job in the list selected, use the up and down arrows to move, then S to save, A for applied and H to hide.
-- **Your marks:** Saved, Applied and Hidden stay in your browser. Use "Export and backup" at the bottom of the page to move them, or to export the current list as CSV.
+- **Your marks:** Saved, Applied and Hidden are the same on every device you sign in on, see [Sign-in](#sign-in). Use "Export and backup" at the bottom of the page to keep a copy, or to export the current list as CSV.
 
 ## How Gemini is used
 

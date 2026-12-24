@@ -63,6 +63,11 @@ def _fold(kept, copy):
             kept[name] = copy[name]
 
 
+def listing_keys(job):
+    """What identifies one posting wherever it is listed."""
+    return _posting_ids(job["url"]) | ({norm_url(job["url"])} - {""})
+
+
 def merge(jobs):
     """Return the jobs with cross-source duplicates folded in.
 

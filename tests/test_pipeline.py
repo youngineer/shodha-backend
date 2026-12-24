@@ -15,7 +15,7 @@ BOARDS = [{"investor": "Sequoia", "kind": "consider", "url": "https://b.example"
 
 def raw(ext_id="1", title="FPGA Engineer", description="Requirements: 0-2 years of experience with VHDL. " * 6, **kw):
     return {"ext_id": ext_id, "title": title, "url": f"https://x.example/{ext_id}", "locations": ["Singapore"], "country_codes": [],
-            "posted_at": "2026-12-01", "description": description, **kw}
+            "posted_at": (NOW - timedelta(days=20)).date().isoformat(), "description": description, **kw}
 
 
 @pytest.fixture
@@ -116,3 +116,90 @@ def test_a_telegram_refusal_is_explained(monkeypatch):
     got = notify.telegram([job], SETTINGS, False, 5, lambda url, **kw: sent.append(kw["json"]["text"]) or Refusal())
     assert got["status"] == "failed" and "chat not found" in got["note"] and "press Start" in got["note"] and "abcdef" not in got["note"]
     assert "Remote · $1" in sent[0]
+
+
+def published(root):
+    return {j["id"]: j for j in json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]}
+
+
+def days_later(monkeypatch, days):
+    monkeypatch.setattr(pipeline, "now_utc", lambda: NOW + timedelta(days=days))
+
+
+def posted(days):
+    return (NOW - timedelta(days=days)).date().isoformat()
+
+
+def test_a_job_missing_once_leaves_the_default_view_at_once(world, monkeypatch):
+    feed, root = world
+    feed["good"] = [raw("1"), raw("2")]
+    pipeline.run()
+    feed["good"] = [raw("2")]
+    days_later(monkeypatch, 1)
+    pipeline.run()
+    jobs = published(root)
+    assert jobs["greenhouse-good:1"]["unlisted"] and "for_me" not in jobs["greenhouse-good:1"]
+    assert jobs["greenhouse-good:2"]["for_me"] and "unlisted" not in jobs["greenhouse-good:2"]
+    feed["good"] = [raw("1"), raw("2")]  # it was only a hiccup
+    days_later(monkeypatch, 2)
+    pipeline.run()
+    assert published(root)["greenhouse-good:1"]["for_me"]
+
+
+def test_a_failed_check_does_not_make_jobs_look_closed(world, monkeypatch):
+    feed, root = world
+    pipeline.run()
+    del feed["good"]
+    days_later(monkeypatch, 5)
+    pipeline.run()
+    assert published(root)["greenhouse-good:1"]["for_me"]
+
+
+def test_old_postings_are_listed_but_not_in_the_default_view(world):
+    feed, root = world
+    feed["good"] = [raw("new", posted_at=posted(3)), raw("edge", posted_at=posted(179)), raw("old", posted_at=posted(182)), raw("undated", posted_at=None)]
+    pipeline.run()
+    jobs = published(root)
+    assert {i.split(":")[1] for i, j in jobs.items() if j.get("for_me")} == {"new", "edge", "undated"}
+    assert {i.split(":")[1] for i, j in jobs.items() if j.get("old")} == {"old"}
+
+
+def test_newest_first_among_equal_scores(world):
+    feed, root = world
+    feed["good"] = [raw("a", posted_at=posted(90)), raw("b", posted_at=posted(2)), raw("c", posted_at=posted(30)), raw("d", posted_at=posted(1), title="Senior FPGA Engineer")]
+    pipeline.run()
+    assert [i.split(":")[1] for i in published(root)] == ["b", "c", "a", "d"]
+
+
+def jsearch_job(storage, ext_id, url, now):
+    store = pipeline.CompanyStore(storage, "jsearch")
+    record = pipeline.build_record(raw(ext_id, url=url, desc_complete=True), "Good", "jsearch", "jsearch", None, SETTINGS, now)
+    store.jobs[ext_id] = record
+    store.save(1)
+
+
+def test_jsearch_jobs_close_after_21_days_unseen(world, monkeypatch):
+    _, root = world
+    storage = pipeline.open_storage(pipeline.DATA, pipeline.CACHE)
+    jsearch_job(storage, "j1", "https://other.example/zz", NOW)
+    monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": type("Down", (), {"fetch": staticmethod(lambda *a: (_ for _ in ()).throw(RuntimeError()))})})
+    for day, listed in ((21, True), (22, False)):
+        days_later(monkeypatch, day)
+        pipeline.run()
+        assert ("jsearch:j1" in published(root)) == listed
+    assert [j["id"] for j in pipeline.open_storage(pipeline.DATA, pipeline.CACHE).closed_jobs(iso(NOW))] == ["jsearch:j1"]
+
+
+def test_a_board_copy_goes_together_with_the_employers_posting(world, monkeypatch):
+    feed, root = world
+    feed["good"] = [raw("1", url="https://boards.example/jobs/12345678"), raw("2")]
+    pipeline.run()
+    storage = pipeline.open_storage(pipeline.DATA, pipeline.CACHE)
+    jsearch_job(storage, "copy", "https://jobs.example/view?id=12345678", NOW + timedelta(days=3))
+    jsearch_job(storage, "other", "https://jobs.example/view?id=99999999", NOW + timedelta(days=3))
+    feed["good"] = [raw("2")]
+    for day in (1, 2, 3):
+        days_later(monkeypatch, day)
+        pipeline.run()
+    ids = set(published(root))
+    assert "greenhouse-good:1" not in ids and "jsearch:copy" not in ids
