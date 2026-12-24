@@ -13,13 +13,16 @@ always in the same place. Marking a job moves on to the next one, so the list wo
 | Copper | `#a8480f` | `#e58b4e` | only the Apply button and the word "New" |
 | Neutrals with a green cast | `#e9eeea`, `#fbfcfb`, `#15211c` | `#0d1310`, `#141c18`, `#e4ece7` | list, reader, text |
 
-Chart pair (checked for colour blindness and contrast): Entry `#0f8a5f` / `#3fa27c`, Senior `#c2571a` / `#d9773a`.
+Chart pair (checked for colour blindness and contrast): Entry and Mid `#0f8a5f` / `#3fa27c`, Senior `#c2571a` / `#d9773a`.
 
 **Type:** Archivo, self-hosted (SIL Open Font License). Its width axis gives wide titles and normal-width text from one file, and its figures line up in columns.
 
 **Rules**
 - Flat surfaces. Only things that float (dialog, message, chart tooltip) have a shadow.
-- One corner radius, 4px. No pills, badges or cards inside cards.
+- One corner radius, 4px. No pills or cards inside cards.
+- Two facts get a box in the list, pay and work mode, because they are asked for most when skimming. Square 4px corners, no colour coding. Only pay has a tint. Every other fact stays plain text.
+- The time window comes first in Market trends and is always visible. It works together with every filter.
+- A figure from little data says so next to it: how many days were collected, and the number of jobs behind each amount.
 - Say what is known in words ("Sponsors visa", "Years not stated") and quote the posting as evidence.
 - Chart titles are the question the chart answers.
 - Every empty state says why it is empty and what to do next.

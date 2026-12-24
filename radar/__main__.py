@@ -7,7 +7,9 @@ from dotenv import load_dotenv
 
 from .util import ROOT, load_config, now_utc
 
-USAGE = {"greenhouse": "slug", "lever": "slug [eu]", "ashby": "slug", "workday": "tenant server site"}
+USAGE = {"greenhouse": "slug", "lever": "slug [eu]", "ashby": "slug", "workday": "tenant server site",
+         "successfactors": "host [path]", "smartrecruiters": "slug"}
+KEYS = {"workday": ("tenant", "server", "site"), "successfactors": ("host", "path")}
 
 
 def check(source, parts):
@@ -17,13 +19,13 @@ def check(source, parts):
     from .sources import ADAPTERS
 
     settings = load_config("settings.json")
-    keys = ("tenant", "server", "site") if source == "workday" else ("slug", "instance")
+    keys = KEYS.get(source, ("slug", "instance"))
     company = {"name": "EDIT ME", "source": source, **dict(zip(keys, parts))}
     if len(parts) < (3 if source == "workday" else 1):
         sys.exit(f"usage: python -m radar check {source} {USAGE[source]}")
-    settings["workday"].update(searches=["FPGA"], max_pages_per_search=1)
+    settings["workday"].update(searches=["FPGA"], max_pages_per_search=1, list_whole_board_up_to=0)
     try:
-        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"]), settings.get(source))
+        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"], obey_robots=True), settings.get(source))
     except FetchError as exc:
         sys.exit(f"FAILED: {exc}")
     relevant = [j for j in jobs if track_from_title(j["title"])]
@@ -40,10 +42,16 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     run_cmd = commands.add_parser("run", help="fetch everything and build the site")
     run_cmd.add_argument("--only", nargs="+", metavar="ID", help="company ids, for example greenhouse-imc")
+    run_cmd.add_argument("--all", action="store_true", help="fetch every company now, not only the ones that are due")
     run_cmd.add_argument("--no-jsearch", action="store_true")
     run_cmd.add_argument("--no-workday", action="store_true")
     run_cmd.add_argument("--no-notify", action="store_true")
     run_cmd.add_argument("--no-gemini", action="store_true")
+    run_cmd.add_argument("--no-boards", action="store_true", help="skip the VC boards and the search for new startups")
+    run_cmd.add_argument("--workday-only", action="store_true", help="only Workday, slowly. It has its own workflow")
+    run_cmd.add_argument("--force-overview", action="store_true", help="write the market overview even when no job is new")
+    run_cmd.add_argument("--dry-run", action="store_true", help="use temporary files in .cache/dry-run: no database, no alerts")
+    commands.add_parser("telegram", help="check the Telegram settings without sending a message")
     commands.add_parser("copy-to-db", help="copy the JSON files in data/ into the database, once")
     commands.add_parser("build", help="rebuild _site from saved data, no network")
     check_cmd = commands.add_parser("check", help="test a company feed before adding it")
@@ -52,11 +60,15 @@ def main():
     args = parser.parse_args()
     if args.command == "check":
         return check(args.source, args.parts)
+    if args.command == "telegram":
+        from .notify import telegram_check
+        return print("\n".join(telegram_check(20)))
     from . import pipeline
     from .storage import JsonStorage, StorageError, copy_all, open_storage
     try:
         if args.command == "run":
-            return pipeline.run(args.only, not args.no_jsearch, not args.no_notify, not args.no_gemini, not args.no_workday)
+            return pipeline.run(args.only, not args.no_jsearch, not args.no_notify, not args.no_gemini, not args.no_workday, args.all,
+                                args.workday_only, not args.no_boards, args.force_overview, args.dry_run)
         storage = open_storage(pipeline.DATA, pipeline.CACHE)
         if args.command == "build":
             jobs = pipeline.publish(storage, load_config("settings.json"), now_utc())

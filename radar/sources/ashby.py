@@ -1,3 +1,6 @@
+from urllib.parse import quote
+
+from ..pay import NONE, make, period_of
 from ..util import html_to_text
 
 
@@ -8,8 +11,16 @@ def _place(address, fallback):
     return "; ".join(dict.fromkeys(p for p in (text, fallback) if p))
 
 
+def _pay(compensation):
+    for part in (compensation or {}).get("summaryComponents") or []:
+        if part.get("compensationType") == "Salary":
+            return make(part.get("minValue"), part.get("maxValue"), part.get("currencyCode"), period_of(part.get("interval")),
+                        compensation.get("scrapeableCompensationSalarySummary"))
+    return dict(NONE)
+
+
 def fetch(company, http, config=None):
-    data = http.get(f"https://api.ashbyhq.com/posting-api/job-board/{company['slug']}")
+    data = http.get(f"https://api.ashbyhq.com/posting-api/job-board/{quote(company['slug'])}?includeCompensation=true")
     jobs = []
     for item in data["jobs"]:
         if item.get("isListed") is False:
@@ -23,6 +34,8 @@ def fetch(company, http, config=None):
             "locations": [loc for loc in locations if loc],
             "country_codes": [],
             "posted_at": (item.get("publishedAt") or "")[:10] or None,
+            "work_mode": item.get("workplaceType") or ("remote" if item.get("isRemote") else None),
+            "salary": _pay(item.get("compensation")),
             "description": item.get("descriptionPlain") or html_to_text(item.get("descriptionHtml")),
         })
     return jobs, True

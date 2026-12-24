@@ -1,0 +1,12 @@
+{
+  "companies": [
+    {
+      "name": "Radix Trading",
+      "group": "trading",
+      "source": "greenhouse",
+      "slug": "radixtrading",
+      "checked": "2026-12-24",
+      "reason": "Greenhouse answers 404: there is no board at this address. Radix's site now links to radixexperienced and radixuniversity, which are in companies.json"
+    }
+  ]
+}

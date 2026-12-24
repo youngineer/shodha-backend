@@ -27,7 +27,7 @@ def storage(request, tmp_path):
         return st.JsonStorage(tmp_path / "data", tmp_path / "cache")
     s = request.getfixturevalue("postgres")
     s._loaded.clear()
-    s._run(lambda cur: cur.execute("truncate " + ", ".join(f"{s._schema}.{t}" for t in ("jobs", "companies", "descriptions", "documents", "snapshots"))))
+    s._run(lambda cur: cur.execute("truncate " + ", ".join(f"{s._schema}.{t}" for t in ("jobs", "companies", "descriptions", "documents", "snapshots", "trend_runs"))))
     return s
 
 
@@ -93,3 +93,21 @@ def test_reconnects_once_after_a_lost_connection(storage):
     storage._conn.close()
     storage.save_doc("state", {"n": 3})
     assert storage.load_doc("state") == {"n": 3}
+
+
+def test_closed_jobs_and_runs(storage):
+    storage.save_company("c", {"jobs": {"1": record(1), "2": record(2, closed="2026-12-01T00:00:00Z"), "3": record(3, closed="2026-11-01T00:00:00Z")}})
+    assert [j["id"] for j in storage.closed_jobs("2026-11-15T00:00:00Z")] == ["c:2"]
+    for at in ("2026-12-24T06:00:00Z", "2026-12-24T00:00:00Z", "2026-12-24T12:00:00Z"):
+        storage.save_run(at, {"at": at})
+    assert [r["at"][11:13] for r in storage.load_runs(2)] == ["06", "12"]
+
+
+def test_an_older_database_gets_the_new_columns(postgres):
+    postgres._loaded.clear()
+    postgres._run(lambda cur: cur.execute("; ".join(f"alter table {postgres._schema}.jobs drop column {c}" for c in ("work_mode", "salary_min", "investor_tags", "company_type"))), write=False)
+    postgres.save_company("old", {"jobs": {"1": record(1), "2": {**record(2), "work_mode": "Remote", "salary_min": 80.5, "investor_tags": ["a16z"], "company_type": "Startup / VC-Backed"}}})
+    again = st.PostgresStorage(os.environ["RADAR_TEST_DB_URI"], postgres._schema)
+    rows = again._query("select ext_id, work_mode, salary_min::float, investor_tags, company_type from {s}.jobs where company_id = 'old' order by 1")
+    again.close()
+    assert rows == [("1", None, None, None, None), ("2", "Remote", 80.5, ["a16z"], "Startup / VC-Backed")]

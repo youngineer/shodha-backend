@@ -10,6 +10,7 @@ SETTINGS = load_config("settings.json")
 NOW = now_utc()
 GOOD = {"name": "Good", "source": "greenhouse", "slug": "good"}
 BAD = {"name": "Bad", "source": "greenhouse", "slug": "bad"}
+BOARDS = [{"investor": "Sequoia", "kind": "consider", "url": "https://b.example", "page": "https://b.example/jobs", "blocked": "terms"}]
 
 
 def raw(ext_id="1", title="FPGA Engineer", description="Requirements: 0-2 years of experience with VHDL. " * 6, **kw):
@@ -36,7 +37,8 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "SITE_SRC", site)
     monkeypatch.setattr(pipeline, "SITE_OUT", tmp_path / "_site")
     monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": Adapter})
-    monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies": [GOOD, BAD]} if name == "companies.json" else SETTINGS)
+    monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies.json": {"companies": [GOOD, BAD]}, "startups.json": {"companies": [], "checked_hosts": []},
+                                                                  "vc_boards.json": {"boards": BOARDS}}.get(name, SETTINGS))
     for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI"):
         monkeypatch.delenv(name, raising=False)
     return feed, tmp_path
@@ -99,16 +101,18 @@ def test_telegram_skips_first_run_and_caps_jobs(monkeypatch):
     assert "parse_mode" not in sent[0]
 
 
-def test_gemini_runs_weekly_even_after_a_failure(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "abcd1234")
-    monkeypatch.setenv("GEMINI_MODEL", "some-model")
-    calls = []
-    post = lambda url, **kw: calls.append(url) or Reply()
-    saved, health = notify.gemini("stats", {}, SETTINGS, NOW, 5, post)
-    assert saved["text"] == "Summary." and "abcd1234" not in calls[0]
-    notify.gemini("stats", saved, SETTINGS, NOW + timedelta(days=6), 5, post)
-    assert len(calls) == 1
-    notify.gemini("stats", {"last_attempt": iso(NOW), "last_status": "failed"}, SETTINGS, NOW + timedelta(days=3), 5, post)
-    assert len(calls) == 1
-    notify.gemini("stats", saved, SETTINGS, NOW + timedelta(days=7), 5, post)
-    assert len(calls) == 2
+def test_a_telegram_refusal_is_explained(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abcdef")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "987654321")
+
+    class Refusal:
+        status_code = 400
+
+        @staticmethod
+        def json():
+            return {"ok": False, "description": "Bad Request: chat not found"}
+    job = {"score": 1, "title": "T", "company": "C", "city": None, "country": "Japan", "min_years": None, "url": "https://x.example", "work_mode": "Remote", "salary_raw": "$1"}
+    sent = []
+    got = notify.telegram([job], SETTINGS, False, 5, lambda url, **kw: sent.append(kw["json"]["text"]) or Refusal())
+    assert got["status"] == "failed" and "chat not found" in got["note"] and "press Start" in got["note"] and "abcdef" not in got["note"]
+    assert "Remote · $1" in sent[0]

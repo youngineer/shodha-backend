@@ -221,3 +221,10 @@ def test_score_points_add_up_and_stay_within_their_maximum():
             assert sum(points.values()) == score_job(job, SETTINGS)
             assert all(0 <= points[k] <= best[k] for k in best)
     assert sum(best.values()) == 100
+
+
+@pytest.mark.parametrize("title, relevant", [
+    ("Assistant Vice President, Full Stack Engineer", True), ("Assistant Principal Engineer (FPGA)", True), ("Assistant Manager, Software Engineering", True),
+    ("Research Assistant (Embedded Systems)", False), ("Executive Assistant to the VP Software", False)])
+def test_assistant_as_a_grade_and_as_a_role(title, relevant):
+    assert bool(track_from_title(title)) == relevant

@@ -35,6 +35,16 @@ class JsonStorage:
     def open_jobs(self):
         return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if not j.get("closed_at")]
 
+    def closed_jobs(self, since):
+        """Jobs closed at or after a time, for the trends."""
+        return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if (j.get("closed_at") or "") >= since]
+
+    def save_run(self, taken_at, value):
+        save_json(self.data / "runs" / f"{taken_at.replace(':', '')}.json", value, compact=True)
+
+    def load_runs(self, last):
+        return [load_json(p) for p in sorted((self.data / "runs").glob("*.json"))[-last:]]
+
     def load_doc(self, name):
         return load_json(self.data / f"{name}.json", {})
 
@@ -97,7 +107,19 @@ create table if not exists {s}.descriptions (
 );
 create table if not exists {s}.documents (name text primary key, value jsonb not null, updated_at timestamptz not null default now());
 create table if not exists {s}.snapshots (day date primary key, value jsonb not null);
-"""
+create table if not exists {s}.trend_runs (taken_at timestamptz primary key, value jsonb not null);
+""" + "".join(f"alter table {{s}}.jobs add column if not exists {name} {kind} generated always as ({value}) stored;\n" for name, kind, value in (
+    ("work_mode", "text", "record->>'work_mode'"),
+    ("remote_scope", "text", "record->>'remote_scope'"),
+    ("salary_raw", "text", "record->>'salary_raw'"),
+    ("salary_min", "numeric", "(record->>'salary_min')::numeric"),
+    ("salary_max", "numeric", "(record->>'salary_max')::numeric"),
+    ("salary_currency", "text", "record->>'salary_currency'"),
+    ("salary_period", "text", "record->>'salary_period'"),
+    ("salary_usd_annual_est", "numeric", "(record->>'salary_usd_annual_est')::numeric"),
+    ("company_type", "text", "record->>'company_type'"),
+    ("investor_tags", "jsonb", "record->'investor_tags'"),
+))
 
 
 class PostgresStorage:
@@ -186,6 +208,16 @@ class PostgresStorage:
     def open_jobs(self):
         return [r[0] for r in self._query("select record from {s}.jobs where closed_at is null order by company_id, ext_id")]
 
+    def closed_jobs(self, since):
+        return [r[0] for r in self._query("select record from {s}.jobs where closed_at >= %s order by company_id, ext_id", (since,))]
+
+    def save_run(self, taken_at, value):
+        self._run(lambda cur: cur.execute(
+            f"insert into {self._schema}.trend_runs values (%s, %s) on conflict (taken_at) do update set value = excluded.value", (taken_at, Jsonb(value))))
+
+    def load_runs(self, last):
+        return [r[0] for r in self._query("select value from (select taken_at, value from {s}.trend_runs order by taken_at desc limit %s) x order by taken_at", (last,))]
+
     def load_doc(self, name):
         rows = self._query("select value from {s}.documents where name = %s", (name,))
         return rows[0][0] if rows else {}
@@ -237,11 +269,13 @@ def copy_all(source, target):
         descriptions = source.load_descriptions(cid)
         if descriptions:
             target.save_descriptions(cid, descriptions)
-    for name in ("health", "state", "insights", "jsearch_usage"):
+    for name in ("health", "state", "insights", "jsearch_usage", "llm_usage", "startup_feeds", "boards"):
         value = source.load_doc(name)
         if value:
             target.save_doc(name, value)
     days = source.snapshot_days()
     for day, value in zip(days, source.load_snapshots(days)):
         target.save_snapshot(day, value)
+    for value in source.load_runs(100_000):
+        target.save_run(value["at"], value)
     return len(source.company_ids()), jobs, len(days)

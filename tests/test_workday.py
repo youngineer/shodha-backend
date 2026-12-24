@@ -44,13 +44,16 @@ class FakeHttp:
     def stopped(self, url):
         return self.is_stopped
 
+    def require_allowed(self, url):
+        pass
+
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
     global STORAGE
     STORAGE = JsonStorage(tmp_path / "data", tmp_path / "cache")
     s = copy.deepcopy(load_config("settings.json"))
-    s["workday"].update(searches=["FPGA"], max_pages_per_search=3, max_new_descriptions_per_company=5)
+    s["workday"].update(searches=["FPGA"], max_pages_per_search=3, max_new_descriptions_per_company=5, list_whole_board_up_to=0)
     return s
 
 

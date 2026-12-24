@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 import requests
 
 from ..geo import country_name
+from ..pay import make, period_of
 from ..util import html_to_text, redact
 
 HOST = "jsearch.p.rapidapi.com"
@@ -114,6 +115,8 @@ def _raw_job(item):
         "country_codes": [item["job_country"]] if item.get("job_country") else [],
         "posted_at": (item.get("job_posted_at_datetime_utc") or "")[:10] or None,
         "description": description,
+        "work_mode": "remote" if item.get("job_is_remote") else None,
+        "salary": make(item.get("job_min_salary"), item.get("job_max_salary"), item.get("job_salary_currency"), period_of(item.get("job_salary_period"))),
         "desc_complete": len(description) >= 500 and not description.endswith(("...", "…")),
     }
 

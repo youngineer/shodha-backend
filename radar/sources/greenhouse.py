@@ -1,8 +1,34 @@
+import re
+
+from ..pay import NONE, make, period_of
 from ..util import html_to_text
+from ..workmode import normalise
+
+_MODE_FIELD = re.compile(r"work ?place|location type|work (?:mode|model|type|arrangement|location type)|remote|hybrid", re.I)
+
+
+def _work_mode(metadata):
+    """Some employers fill in a custom field for it."""
+    for field in metadata or []:
+        value = field.get("value")
+        if _MODE_FIELD.search(field.get("name") or "") and (mode := normalise(value[0] if isinstance(value, list) and value else value)):
+            return mode
+    return None
+
+
+def _pay(ranges):
+    """The first range. Employers with several list one for each place or level."""
+    for item in ranges or []:
+        low, high = (item.get(k) and item[k] / 100 for k in ("min_cents", "max_cents"))
+        period = period_of(f"{item.get('title') or ''} {html_to_text(item.get('blurb'))[:200]}") or ("yearly" if (high or low or 0) >= 20_000 else "hourly" if (high or low or 0) < 500 else None)
+        pay = make(low, high, item.get("currency_type"), period)
+        if pay["salary_raw"]:
+            return pay
+    return dict(NONE)
 
 
 def fetch(company, http, config=None):
-    data = http.get(f"https://boards-api.greenhouse.io/v1/boards/{company['slug']}/jobs?content=true")
+    data = http.get(f"https://boards-api.greenhouse.io/v1/boards/{company['slug']}/jobs?content=true&pay_transparency=true")
     jobs = []
     for item in data["jobs"]:
         location = (item.get("location") or {}).get("name") or ""
@@ -17,5 +43,7 @@ def fetch(company, http, config=None):
             "country_codes": [],
             "posted_at": (item.get("first_published") or item.get("updated_at") or "")[:10] or None,
             "description": html_to_text(item.get("content")),
+            "work_mode": _work_mode(item.get("metadata")),
+            "salary": _pay(item.get("pay_input_ranges")),
         })
     return jobs, True

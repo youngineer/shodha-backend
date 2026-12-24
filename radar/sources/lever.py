@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from ..pay import make, period_of
 from ..util import html_to_text
 
 HOSTS = {"global": "api.lever.co", "eu": "api.eu.lever.co"}
@@ -17,6 +18,7 @@ def fetch(company, http, config=None):
             parts.append(f"{section.get('text') or ''}:\n{html_to_text(section.get('content'))}")
         parts.append(item.get("additionalPlain") or html_to_text(item.get("additional")))
         created = item.get("createdAt")
+        pay = item.get("salaryRange") or {}
         jobs.append({
             "ext_id": item["id"],
             "title": (item.get("text") or "").strip(),
@@ -25,5 +27,7 @@ def fetch(company, http, config=None):
             "country_codes": [item["country"]] if item.get("country") else [],
             "posted_at": datetime.fromtimestamp(created / 1000, timezone.utc).strftime("%Y-%m-%d") if created else None,
             "description": "\n".join(p for p in parts if p),
+            "work_mode": item.get("workplaceType"),
+            "salary": make(pay.get("min"), pay.get("max"), pay.get("currency"), period_of(pay.get("interval"))),
         })
     return jobs, True
