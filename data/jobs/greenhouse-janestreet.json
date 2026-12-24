@@ -1,0 +1,2535 @@
+{
+ "jobs": {
+  "4274288002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're always hiring software engineers for all of our offices. Technology is at the core of how we approach our work, and engineers are intimately involved in every area of the business.\nWe are big believers in functional programming and use OCaml, a statically typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street’s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\nWe also believe in the value of open source software, using it in our daily work and releasing over a million lines of our own code as open source.\nAbout You\nTop-notch programming skills\nDeep experience with—and love for—technology. There's no specific checklist; we use software to approach a variety of problems, so we're interested in everything from machine learning to systems administration to programming language design\nStrong interpersonal skills. Software engineering at Jane Street is highly collaborative, and we are looking for people who can work effectively in small, close-knit teams\nWe don’t expect you to have experience with functional programming, OCaml, Python,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:4274288002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2019-05-06",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c345ea02",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/4274288002?gh_jid=4274288002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4274814002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're always hiring software engineers for all of our offices. Technology is at the core of how we approach our work, and engineers are intimately involved in every area of the business.\nWe are big believers in functional programming and use OCaml, a statically typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street’s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\nWe also believe in the value of open source software, using it in our daily work and releasing over a million lines of our own code as open source.\nAbout You\nTop-notch programming skills\nDeep experience with—and love for—technology. There's no specific checklist; we use software to approach a variety of problems, so we're interested in everything from machine learning to systems administration to programming language design\nStrong interpersonal skills. Software engineering at Jane Street is highly collaborative, and we are looking for people who can work effectively in small, close-knit teams\nWe don’t expect you to have experience with functional programming, OCaml, Python,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:4274814002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2019-05-02",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0975d3bb",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/4274814002?gh_jid=4274814002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4276248002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nLinux Engineers work with the critical infrastructure underlying the rest of the firm’s technology. Members of this group are hard-working Systems Engineers, Administrators and Programmers, tasked with maintaining and improving the platform that powers Jane Street's production trading systems. Our mix of in-house and open source software allows you to investigate and innovate at every level. On any given day, you could be debugging kernel performance, developing management tools, or resolving production issues in real time. Diving into tricky systems problems is our specialty.\nDeployment automation, scalable configuration management, and obsessive monitoring are the focus of some of our ongoing projects. We automate as much of our work as we can, but not because we are lazy. We find that automation reduces our error rate and overall workload - plus, we think it's fun.\nWorking in our group provides opportunities for involvement with almost every other facet of the company. We work directly with colleagues in Trading, Technology, and Operations to build and maintain systems with a firm-wide scope. Using feedback from other groups and our custom monitoring tools,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:4276248002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2019-05-02",
+   "region": "Other",
+   "skills": [
+    "Shell/Bash",
+    "C",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0d0b81ae",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/4276248002?gh_jid=4276248002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4756741002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're always hiring software engineers for all of our offices. Technology is at the core of how we approach our work, and engineers are intimately involved in every area of the business.\nWe are big believers in functional programming and use OCaml, a statically typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street’s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\nWe also believe in the value of open source software, using it in our daily work and releasing over a million lines of our own code as open source.\nAbout You\nTop-notch programming skills\nDeep experience with—and love for—technology. There's no specific checklist; we use software to approach a variety of problems, so we're interested in everything from machine learning to systems administration to programming language design\nStrong interpersonal skills. Software engineering at Jane Street is highly collaborative, and we are looking for people who can work effectively in small, close-knit teams\nWe don’t expect you to have experience with functional programming, OCaml, Python,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:4756741002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2020-06-08",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2df260ee",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/4756741002?gh_jid=4756741002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5372886002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nLinux Engineers work with the critical infrastructure underlying the rest of the firm’s technology. Members of this group are hard-working Systems Engineers, Administrators and Programmers, tasked with maintaining and improving the platform that powers Jane Street's production trading systems. Our mix of in-house and open source software allows you to investigate and innovate at every level. On any given day, you could be debugging kernel performance, developing management tools, or resolving production issues in real time. Diving into tricky systems problems is our specialty.\nDeployment automation, scalable configuration management, and obsessive monitoring are the focus of some of our ongoing projects. We automate as much of our work as we can, but not because we are lazy. We find that automation reduces our error rate and overall workload - plus, we think it's fun.\nWorking in our group provides opportunities for involvement with almost every other facet of the company. We work directly with colleagues in Trading, Technology, and Operations to build and maintain systems with a firm-wide scope. Using feedback from other groups and our custom monitoring tools,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:5372886002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2021-07-08",
+   "region": "Other",
+   "skills": [
+    "Shell/Bash",
+    "C",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "eb7916fa",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/5372886002?gh_jid=5372886002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5548184002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nLinux Engineers work with the critical infrastructure underlying the rest of the firm’s technology. Members of this group are hard-working Systems Engineers, Administrators and Programmers, tasked with maintaining and improving the platform that powers Jane Street's production trading systems. Our mix of in-house and open source software allows you to investigate and innovate at every level. On any given day, you could be debugging kernel performance, developing management tools, or resolving production issues in real time. Diving into tricky systems problems is our specialty.\nDeployment automation, scalable configuration management, and obsessive monitoring are the focus of some of our ongoing projects. We automate as much of our work as we can, but not because we are lazy. We find that automation reduces our error rate and overall workload - plus, we think it's fun.\nWorking in our group provides opportunities for involvement with almost every other facet of the company. We work directly with colleagues in Trading, Technology, and Operations to build and maintain systems with a firm-wide scope. Using feedback from other groups and our custom monitoring tools,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:5548184002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2021-09-16",
+   "region": "APAC",
+   "skills": [
+    "Shell/Bash",
+    "C",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "fbb0f943",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/5548184002?gh_jid=5548184002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5701269002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "About the Position\nLinux Engineers work with the critical infrastructure underlying the rest of the firm’s technology. Members of this group are hard-working Systems Engineers, Administrators and Programmers, tasked with maintaining and improving the platform that powers Jane Street's production trading systems. Our mix of in-house and open source software allows you to investigate and innovate at every level. On any given day, you could be debugging kernel performance, developing management tools, or resolving production issues in real time. Diving into tricky systems problems is our specialty.\nDeployment automation, scalable configuration management, and obsessive monitoring are the focus of some of our ongoing projects. We automate as much of our work as we can, but not because we are lazy. We find that automation reduces our error rate and overall workload - plus, we think it's fun.\nWorking in our group provides opportunities for involvement with almost every other facet of the company. We work directly with colleagues in Trading, Technology, and Operations to build and maintain systems with a firm-wide scope. Using feedback from other groups and our custom monitoring tools,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:5701269002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2021-11-16",
+   "region": "APAC",
+   "skills": [
+    "Shell/Bash",
+    "C",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "04f8671c",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/5701269002?gh_jid=5701269002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5791948002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're always hiring software engineers for all of our offices. Technology is at the core of how we approach our work, and engineers are intimately involved in every area of the business.\nWe are big believers in functional programming and use OCaml, a statically typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street’s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\nWe also believe in the value of open source software, using it in our daily work and releasing over a million lines of our own code as open source.\nAbout You\nTop-notch programming skills\nDeep experience with—and love for—technology. There's no specific checklist; we use software to approach a variety of problems, so we're interested in everything from machine learning to systems administration to programming language design\nStrong interpersonal skills. Software engineering at Jane Street is highly collaborative, and we are looking for people who can work effectively in small, close-knit teams\nWe don’t expect you to have experience with functional programming, OCaml, Python,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:5791948002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2021-12-29",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "05ae83cd",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/5791948002?gh_jid=5791948002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6184529002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "We’re looking for a software engineer who is passionate about front-end development, user-interface design, and typed functional programming. You would take part in the design and implementation of our next-generation of browser-based tools for operating our trading infrastructure.\nWe’re building for expert users, which means we want to maintain a high UX bar, and at the same time create tools that are flexible and powerful enough to satisfy the needs of deeply engaged users.\nBeyond working on the individual tools, we want someone who can find opportunities to create libraries and abstractions that capture common interaction idioms, and to sharpen our development practices and firm-wide approach to UI development.\nWe’re looking to add someone with a particular mix of skills and experience:\nA strong background in web technologies, including browser fundamentals like CSS and the DOM, and an understanding of the principles of UI frameworks like Vue, Angular, React, and Flutter.\nPractical experience building sophisticated UIs in the browser. We’re looking for someone who loves the detailed polishing that’s needed to build elegant and highly usable UIs.\nAn interest in and appreciation…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:6184529002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-06-24",
+   "region": "Other",
+   "skills": [
+    "TypeScript",
+    "React"
+   ],
+   "source": "greenhouse",
+   "text_hash": "32ed47ae",
+   "title": "Front End Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/6184529002?gh_jid=6184529002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6236002002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "We’re looking for a software engineer who is passionate about front-end development, user-interface design, and typed functional programming. You would take part in the design and implementation of our next-generation of browser-based tools for operating our trading infrastructure.\nWe’re building for expert users, which means we want to maintain a high UX bar, and at the same time create tools that are flexible and powerful enough to satisfy the needs of deeply engaged users.\nBeyond working on the individual tools, we want someone who can find opportunities to create libraries and abstractions that capture common interaction idioms, and to sharpen our development practices and firm-wide approach to UI development.\nWe’re looking to add someone with a particular mix of skills and experience:\nA strong background in web technologies, including browser fundamentals like CSS and the DOM, and an understanding of the principles of UI frameworks like Vue, Angular, React, and Flutter\nPractical experience building sophisticated UIs in the browser. We’re looking for someone who loves the detailed polishing that’s needed to build elegant and highly usable UIs\nAn interest in and appreciation…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:6236002002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-06-27",
+   "region": "Other",
+   "skills": [
+    "TypeScript",
+    "React"
+   ],
+   "source": "greenhouse",
+   "text_hash": "bf80a140",
+   "title": "Front End Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/6236002002?gh_jid=6236002002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6240319002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for an experienced Network Engineer to join our Network Security team to help us to run, scale and continuously improve our network security infrastructure through hands-on operations, design, and implementation. The ideal candidate would have strong networking fundamentals and experience with security appliances such as firewalls and proxy to join our Network Security team.\nJane Street’s numerous distributed systems are built on an agile, reliable, multi-vendor network infrastructure that supports all traffic profiles, from trading to internet connectivity. Supporting such a large multi-function network requires advanced tooling for monitoring and automation.\nStrong communication and interpersonal skills will be needed to collaborate with colleagues across the firm globally. You will find and resolve issues, plan and execute deployments, and improve systems where possible. In this role, we’ll look to leverage your advanced networking skills and security knowledge to:\nWork closely with Network Engineering on design and deployment of security perimeter and adjacent network infrastructure\nEffectively manage and continuously evolve network…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:6240319002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": 7,
+   "missing_days": [],
+   "posted_at": "2022-06-30",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0edb0b84",
+   "title": "Network Security Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/6240319002?gh_jid=6240319002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "7+ years of experience operating and deploying network infrastructure"
+  },
+  "6485460002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "We are looking for a Research Engineer with robust experience in machine learning and strong mathematical foundations to join our growing ML team and to help drive the direction of our ML platform.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. Our ML team is full of people with a shared love for the craft of software engineering, and for designing APIs and systems that are delightful to use.\nWe’ll rely on your in-depth knowledge of the ML ecosystem and understanding of varying approaches - whether it’s neural networks, random forests, gradient-boosted trees, or sophisticated ensemble methods - to aid decision-making so we apply the right tool for the problem at hand. Your work will also focus on enhancing research workflows to tighten our feedback cycles. Successful ML Research Engineers will be able to understand the mechanics behind various modeling techniques, while also being able to break down the mathematics behind them. We’re looking for people who can be a true bridge…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:6485460002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-11-18",
+   "region": "Other",
+   "skills": [
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b0cba8d4",
+   "title": "Machine Learning Research Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/6485460002?gh_jid=6485460002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6558007002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for a Data Engineer to turn messy, real-world datasets into reliable inputs for research and trading. Jane Street depends on data from a wide variety of sources to understand markets and the global economy—think world news, decades of weather patterns, deidentified credit card spending, or packet captures of stock exchange market data feeds. Clean, well-structured data is the difference between noise and a profitable trading signal.\nYou'll work closely with trading desks to identify Jane Street's data needs, evaluate datasets, and build pipelines that ingest and transform external data. You'll figure out what data means and how best to represent it. We build our own tools and software when needed, so you'll also help shape the systems you use every day.\nThis is a collaborative role, but you'll own your work from end to end. It requires a mix of engineering, data analysis, and product sense. You'll develop deep expertise in your data domains and use that understanding to decide what's worth building next.\nAbout You\nHave strong programming skills in any language (Python a plus); you write clear, correct, and maintainable code\nProficient with SQL or…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:6558007002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2023-01-09",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3cf0e930",
+   "title": "Data Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/6558007002?gh_jid=6558007002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6802323002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "We are looking for a Research Engineer with robust experience in machine learning and strong mathematical foundations to join our growing ML team and to help drive the direction of our ML platform.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. Our ML team is full of people with a shared love for the craft of software engineering, and for designing APIs and systems that are delightful to use.\nWe’ll rely on your in-depth knowledge of the ML ecosystem and understanding of varying approaches - whether it’s neural networks, random forests, gradient-boosted trees or sophisticated ensemble methods - to aid decision-making so we apply the right tool for the problem at hand. Your work will also focus on enhancing research workflows to tighten our feedback cycles. Successful ML Research Engineers will be able to understand the mechanics behind various modelling techniques, while also being able to break down the mathematics behind them. We’re looking for people who can be a true bridge…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:6802323002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2023-06-13",
+   "region": "APAC",
+   "skills": [
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "8082fcf7",
+   "title": "Machine Learning Research Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/6802323002?gh_jid=6802323002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7229633002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for a Data Engineer to turn messy, real-world datasets into reliable inputs for research and trading. Jane Street depends on data from a wide variety of sources to understand markets and the global economy—think world news, decades of weather patterns, deidentified credit card spending, or packet captures of stock exchange market data feeds. Clean, well-structured data is the difference between noise and a profitable trading signal.\nYou'll work closely with trading desks to identify Jane Street's data needs, evaluate datasets, and build pipelines that ingest and transform external data. You'll figure out what data means and how best to represent it. We build our own tools and software when needed, so you'll also help shape the systems you use every day.\nThis is a collaborative role, but you'll own your work from end to end. It requires a mix of engineering, data analysis, and product sense. You'll develop deep expertise in your data domains and use that understanding to decide what's worth building next.\nAbout You\nHave strong programming skills in any language (Python a plus); you write clear, correct, and maintainable code\nProficient with SQL or…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7229633002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-02-15",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0734ac4e",
+   "title": "Data Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7229633002?gh_jid=7229633002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7437779002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "We are looking for a Research Engineer with robust experience in machine learning and strong mathematical foundations to join our growing ML team and to help drive the direction of our ML platform.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. Our ML team is full of people with a shared love for the craft of software engineering, and for designing APIs and systems that are delightful to use.\nWe’ll rely on your in-depth knowledge of the ML ecosystem and understanding of varying approaches - whether it’s neural networks, random forests, gradient-boosted trees or sophisticated ensemble methods - to aid decision-making so we apply the right tool for the problem at hand. Your work will also focus on enhancing research workflows to tighten our feedback cycles. Successful ML Research Engineers will be able to understand the mechanics behind various modelling techniques, while also being able to break down the mathematics behind them. We’re looking for people who can be a true bridge…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7437779002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-05-20",
+   "region": "Other",
+   "skills": [
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6f6ee9b5",
+   "title": "Machine Learning Research Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7437779002?gh_jid=7437779002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7449077002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "We are looking for an engineer with experience in low-level systems programming and optimization to join our growing ML team.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction.\nYour part here is optimizing the performance of our models – both training and inference. We care about efficient large-scale training, low-latency inference in real-time systems, and high-throughput inference in research. Part of this is improving straightforward CUDA, but the interesting part needs a whole-systems approach, including storage systems, networking, and host- and GPU-level considerations. Zooming in, we also want to ensure our platform makes sense even at the lowest level – is all that throughput actually goodput? Does loading that vector from the L2 cache really take that long?\nIf you’ve never thought about a career in finance, you’re in good company. Many of us were in the same position before working here. If you have a curious mind and a passion for solving interesting problems, we have a…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7449077002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-05-20",
+   "region": "Other",
+   "skills": [
+    "Low latency",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1d1b0d2d",
+   "title": "Machine Learning Performance Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7449077002?gh_jid=7449077002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7449190002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "We are looking for an engineer with experience in low-level systems programming and optimisation to join our growing ML team.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction.\nYour part here is optimising the performance of our models – both training and inference. We care about efficient large-scale training, low-latency inference in real-time systems and high-throughput inference in research. Part of this is improving straightforward CUDA, but the interesting part needs a whole-systems approach, including storage systems, networking and host- and GPU-level considerations. Zooming in, we also want to ensure our platform makes sense even at the lowest level – is all that throughput actually goodput? Does loading that vector from the L2 cache really take that long?\nIf you’ve never thought about a career in finance, you’re in good company. Many of us were in the same position before working here. If you have a curious mind and a passion for solving interesting problems, we have a feeling…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7449190002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-05-20",
+   "region": "APAC",
+   "skills": [
+    "Low latency",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3acbd02d",
+   "title": "Machine Learning Performance Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7449190002?gh_jid=7449190002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7449252002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "We are looking for an engineer with experience in low-level systems programming and optimisation to join our growing ML team.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction.\nYour part here is optimising the performance of our models – both training and inference. We care about efficient large-scale training, low-latency inference in real-time systems and high-throughput inference in research. Part of this is improving straightforward CUDA, but the interesting part needs a whole-systems approach, including storage systems, networking and host- and GPU-level considerations. Zooming in, we also want to ensure our platform makes sense even at the lowest level – is all that throughput actually goodput? Does loading that vector from the L2 cache really take that long?\nIf you’ve never thought about a career in finance, you’re in good company. Many of us were in the same position before working here. If you have a curious mind and a passion for solving interesting problems, we have a feeling…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7449252002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-05-20",
+   "region": "Other",
+   "skills": [
+    "Low latency",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a4ec5e1d",
+   "title": "Machine Learning Performance Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7449252002?gh_jid=7449252002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7604415002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to hire a programmer-who-writes, or a writer-who-codes.\nHere are the kinds of things we’d like to have this person work on:\nDocumentation. We’ve always believed that developers should spend time and effort documenting their own code, but at the same time, a great writer with a feel for the technology can raise the level of quality in a way that few developers can. Establishing a culture of great docs is especially important as we grow.\nBuilding tools that support documentation. So much documentation is auto-generated by our systems, whether as error messages, logs, automated emails, or library docstrings. Getting your hands dirty hacking on documentation-adjacent tools will help not just to a first order, but will also make your other writing more effective.\nTraining material. We have a ton of programs that new and experienced hires go through, ranging from an OCaml Bootcamp to Dev Teach-ins that expose students to interesting technical problems from around the company. Part of the job is to make these better and mint more of them where valuable.\nWriting longer pieces. We need more tutorials and overviews on a variety of topics. We have an…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7604415002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-09-05",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "69a89878",
+   "title": "Software Engineer / Writer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7604415002?gh_jid=7604415002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7642886002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a passionate Cybersecurity Engineer to our Hong Kong or Singapore office to help protect Jane Street’s employees, data and infrastructure from the wilds of the internet. Our Cybersecurity Engineers are responsible for developing and using monitoring tools to guard the firm, as well as handling incident response and remediation when a threat is found.\nOur team considers itself to be tapped into the developments happening within the broader cybersecurity space, and able to tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day. In this role, you’ll carefully consider the context of our decisions as we think about the trade-offs we’re making in our approach to resolving cybersecurity issues.\nWe’ll expect you to apply a methodical approach to performing unstructured investigations to locate and repair the source of a security issue. While there will be an element of operational coverage, your time will also be spent on projects to improve our detection capabilities, automation and efficiencies, as well as performing threat hunts, allowing you to grow your skill set and impact.\nYou…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7642886002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-09-17",
+   "region": "APAC",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "0087036a",
+   "title": "Cybersecurity Engineer - Detection and Response",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7642886002?gh_jid=7642886002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7642974002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a passionate Cybersecurity Engineer to our Hong Kong or Singapore office to help protect Jane Street’s employees, data and infrastructure from the wilds of the internet. Our cybersecurity engineers are responsible for developing and using monitoring tools to guard the firm, as well as handling incident response and remediation when a threat is found.\nOur team considers itself to be tapped into the developments happening within the broader cybersecurity space, and able to tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day. In this role, you’ll carefully consider the context of our decisions as we think about the trade-offs we’re making in our approach to resolving cybersecurity issues.\nWe’ll expect you to apply a methodical approach to performing unstructured investigations to locate and repair the source of a security issue. While there will be an element of operational coverage, your time will also be spent on projects to improve our detection capabilities, automation and efficiencies, as well as performing threat hunts, allowing you to grow your skill set and impact.\nYou…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7642974002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-09-23",
+   "region": "APAC",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "c8ffeb42",
+   "title": "Cybersecurity Engineer - Detection and Response",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7642974002?gh_jid=7642974002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7668113002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for a Data Engineer to turn messy, real-world datasets into reliable inputs for research and trading. Jane Street depends on data from a wide variety of sources to understand markets and the global economy—think world news, decades of weather patterns, deidentified credit card spending, or packet captures of stock exchange market data feeds. Clean, well-structured data is the difference between noise and a profitable trading signal.\nYou'll work closely with trading desks to identify Jane Street's data needs, evaluate datasets, and build pipelines that ingest and transform external data. You'll figure out what data means and how best to represent it. We build our own tools and software when needed, so you'll also help shape the systems you use every day.\nThis is a collaborative role, but you'll own your work from end to end. It requires a mix of engineering, data analysis, and product sense. You'll develop deep expertise in your data domains and use that understanding to decide what's worth building next.\nAbout You\nHave strong programming skills in any language (Python a plus); you write clear, correct, and maintainable code\nProficient with SQL or…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7668113002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-10-03",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a72f44af",
+   "title": "Data Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7668113002?gh_jid=7668113002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7988179002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for a hands-on Cybersecurity Engineer to join our Cybersecurity team to strengthen the security posture of our applications, data, infrastructure, and processes.\nThe role combines both hands-on technical expertise to uncover and remediate vulnerabilities and people skills to partner with various teams across the firm, guide teams to analyze the security implications of design decisions and guide them to build security into their applications from the ground up.\nThe role will leverage your hands-on offensive background to identify threats and require you to dive deep into the technical details and help build tailored security solutions and develop creative approaches to complex challenges. This role will require practical threat modeling skills and the ability to translate security principles into concrete architectural improvements.\nThe role also involves having conversations with system owners who understand their applications but may not recognize potential exploits, partnering with them to identify and help resolve vulnerabilities, and balancing tradeoffs between security controls and business requirements.\nAs a member of the Cybersecurity…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7988179002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-05-13",
+   "region": "Other",
+   "skills": [
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "62059a45",
+   "title": "Cybersecurity Engineer - Threat Modelling",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7988179002?gh_jid=7988179002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7998232002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for a hands-on Cybersecurity Engineer to join our Cybersecurity team to strengthen the security posture of our applications, data, infrastructure, and processes.\nThe role combines both hands-on technical expertise to uncover and remediate vulnerabilities and people skills to partner with various teams across the firm, guide teams to analyze the security implications of design decisions and guide them to build security into their applications from the ground up.\nThe role will leverage your hands-on offensive background to identify threats and require you to dive deep into the technical details and help build tailored security solutions and develop creative approaches to complex challenges. This role will require practical threat modeling skills and the ability to translate security principles into concrete architectural improvements.\nThe role also involves having conversations with system owners who understand their applications but may not recognize potential exploits, partnering with them to identify and help resolve vulnerabilities, and balancing tradeoffs between security controls and business requirements.\nAs a member of the Cybersecurity…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:7998232002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-05-15",
+   "region": "APAC",
+   "skills": [
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6bc8f141",
+   "title": "Cybersecurity Engineer - Threat Modelling",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/7998232002?gh_jid=7998232002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8057310002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a full-time, passionate Cybersecurity Engineer to our London office to help protect our company's people, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers work on firm-wide defenses, provide expertise and advice to other groups, lead employee cybersecurity awareness efforts, and handle some of the event analysis and incident response responsibilities of the firm. We're looking for someone who has a strong technical foundation, who is not afraid to build something themselves, who brings good taste to solving security problems, and who can reason about and explain the “why” behind security practices.\nAbout You\nHave strong scripting or programming, and surrounding practices: You have an interest and ability to automate in a real programming language, ability and desire to manage your code and configs in version control, and knowledge of your editor (we don't care which editor, though)\nA measured responder: Not everyone should be locking their entire lives down in the name of security. You can discuss trade-offs when it comes to cybersecurity, think about context, and understand what threat modeling is\nYou…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8057310002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-21",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "497c42de",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8057310002?gh_jid=8057310002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8057314002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a full-time, passionate Cybersecurity Engineer to our Singapore office to help protect our company's people, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers work on firm-wide defenses, provide expertise and advice to other groups, lead employee cybersecurity awareness efforts, and handle some of the event analysis and incident response responsibilities of the firm. We're looking for someone who has a strong technical foundation, who is not afraid to build something themselves, who brings good taste to solving security problems, and who can reason about and explain the “why” behind security practices.\nAbout You\nHave strong scripting or programming, and surrounding practices: You have an interest and ability to automate in a real programming language, ability and desire to manage your code and configs in version control, and knowledge of your editor (we don't care which editor, though)\nA measured responder: Not everyone should be locking their entire lives down in the name of security. You can discuss trade-offs when it comes to cybersecurity, think about context, and understand what threat modeling is\nYou…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8057314002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-21",
+   "region": "APAC",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "7806b55e",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8057314002?gh_jid=8057314002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8155302002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for an IT Security Engineer with a strong Windows engineering background and practical exposure to modern platform security controls to join a global team dedicated to securing Jane Street’s IT platforms. In this role, you will help secure our internal IT and remote working platforms through a combination of hands-on technical work, consultancy, and security influence to the wider IT team.\nThe ideal candidate will demonstrate strong judgment and discerning taste in prioritizing potentially complex and extensive remediation efforts. We’ll lean on you to suggest where to focus our mitigation efforts, and to provide both technical advice and decision making on behalf of the group where needed. This role will encompass a range of responsibilities, including:\nProactively proposing, designing, testing, implementing, and documenting strategic security controls\nCoordinating and delivering security solutions across our IT platforms while identifying opportunities to further automate intelligent workflows\nBuilding security controls that scale, investigating emerging threats, developing new security tooling, and driving vulnerability management…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8155302002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-09-05",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "0b19ac02",
+   "title": "IT Security Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8155302002?gh_jid=8155302002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8213653002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking to hire an experienced ASIC Engineer to help us design, test and deploy advanced hardware designs. As part of our Ultra Low Latency team, you’ll have the opportunity to collaborate with people in areas across the firm, including trading, networking and research infrastructure. We are looking for someone who can contribute to all of our projects and be happy to work on both FPGA-based and ASIC-based technologies.\nWe’re big believers in the ability of tools to improve the productivity, reliability and day-to-day joy of hardware engineering. That’s why we created Hardcaml, a hardware development toolchain embedded in OCaml. We don’t expect you to know OCaml (we’ll teach you here), but we are looking for hardware engineers who are excited about the advantages that better tools can bring, and are willing to try new things as a result.\nAbout You\n4+ years of practical experience in RTL design and verification, with a significant focus on ASIC design verification.\nExperience verifying ASIC designs using either Synopsys or Cadence tools.\nExperience applying software engineering techniques to improve the hardware design process and programming in…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8213653002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2025-10-29",
+   "region": "Other",
+   "skills": [
+    "Formal verification",
+    "Python",
+    "C++",
+    "Java",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "abe2d745",
+   "title": "ASIC Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8213653002?gh_jid=8213653002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "4+ years of practical experience in RTL design and verification, with a significant focus on ASIC design verification."
+  },
+  "8220940002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for an Infrastructure Security Engineer with a strong cross platform engineering background and practical exposure to modern platform security controls to help our global team secure Jane Street’s IT platforms. In this role, you’ll need strong judgement and discerning taste to prioritise potentially complex and extensive remediation efforts. You'll help decide where we focus our resources, providing technical advice and making decisions on behalf of the group where needed. We're looking for builders: people who spend their time writing code and automation (e.g. PowerShell modules, Python) and integrating security products via their APIs, rather than primarily configuring and operating the tools themselves.\nIn this role, you will proactively propose, design, test, implement and document strategic security controls. You will coordinate and deliver security solutions across our IT platforms while identifying opportunities to further automate intelligent workflows. You will help secure internal IT and remote working platforms through a combination of hands-on technical work, consultancy and security influence to the wider IT team. This role will…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8220940002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-10-23",
+   "region": "Other",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9f7cffab",
+   "title": "IT Infrastructure Security Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8220940002?gh_jid=8220940002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8233259002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe are looking to hire an experienced ASIC Engineer to help us design, test and deploy advanced hardware designs. As part of our Ultra Low Latency team, you’ll have the opportunity to collaborate with people in areas across the firm, including trading, networking and research infrastructure. We are looking for someone who can contribute to all of our projects and be happy to work on both FPGA-based and ASIC-based technologies.\nWe’re big believers in the ability of tools to improve the productivity, reliability and day-to-day joy of hardware engineering. That’s why we created Hardcaml, a hardware development toolchain embedded in OCaml. We don’t expect you to know OCaml (we’ll teach you here), but we are looking for hardware engineers who are excited about the advantages that better tools can bring, and are willing to try new things as a result.\nAbout you\n4+ years of practical experience in RTL design and verification, with a significant focus on ASIC design verification.\nExperience verifying ASIC designs using either Synopsys or Cadence tools.\nExperience applying software engineering techniques to improve the hardware design process and programming in…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8233259002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2025-10-29",
+   "region": "Other",
+   "skills": [
+    "Formal verification",
+    "C++",
+    "Rust",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "11c4e99e",
+   "title": "ASIC Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8233259002?gh_jid=8233259002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "4+ years of practical experience in RTL design and verification, with a significant focus on ASIC design verification."
+  },
+  "8428218002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for an enthusiastic, motivated, and technically curious individual—with an IT operations focus—to join Jane Street’s IT Security team, and contribute to securing our firm's IT computing platforms and identities. This will involve technical hands-on work, creative problem-solving, and collaboration across teams.\nAdditional responsibilities of this role will include:\nDeploying, documenting, and implementing security controls at scale\nActing as a key component to our Vulnerability Management program to ensure we’re detecting and mitigating vulnerabilities\nProviding guidance and support to the broader IT department and IT Operations team as security incidents arise\nDeveloping both technical and non-technical solutions in collaboration with engineering teams to address security concerns\nContributing to the development of our team’s operational playbooks and procedures\nWe’re looking for someone who loves collaborating alongside others, enjoys triaging complex problems, and is able to delegate and escalate tasks effectively. This role is anything but siloed—you will be a key communicator, translating complex technical issues for various audiences while…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8428218002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-02-19",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "d8634a05",
+   "title": "Security Operations Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8428218002?gh_jid=8428218002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Have 5-7 years of experience as a security or operations engineer, with a technical background rooted in Windows"
+  },
+  "8512072002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe are looking to hire an ASIC Physical Design Engineer, who is also experienced reading and writing RTL (preferably Verilog or SystemVerilog) to help us design, test and deploy advanced hardware. As part of our Ultra Low Latency team, you'll have the opportunity to collaborate with people in areas across the firm, including trading, networking and research infrastructure.\nThis isn't a traditional PD role. We're a small team where everyone works across the chip design process, and we expect our PD engineers to lead with physical design expertise but think like chip designers. You should be comfortable owning a PD flow end-to-end, but also able to read and write RTL and reason about design decisions that cross the front-end/back-end boundary.\nIf you've spent your career exclusively in PD, this probably isn't the right fit—but if you've worked across the stack, either because you started as an RTL designer and moved into PD, or because you were on a smaller team where you had to wear multiple hats, we'd love to talk.\nWe're big believers in the ability of tools to improve the productivity, reliability and day-to-day joy of hardware engineering. That's why we…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8512072002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-04-17",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "STA",
+    "Place and route",
+    "Python",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "28b42a29",
+   "title": "ASIC Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8512072002?gh_jid=8512072002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "You have 8+ years hands-on experience building and running modern physical design flows (e.g., floorplanning, place and route, timing closure, physical verification, power analysis)"
+  },
+  "8515327002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a full-time, passionate Cybersecurity Engineer to our New York office to help protect our company's people, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers work on firm-wide defenses, provide expertise and advice to other groups, lead employee cybersecurity awareness efforts, and handle some of the event analysis and incident response responsibilities of the firm. We're looking for someone who has a strong technical foundation, who is not afraid to build something themselves, who brings good taste to solving security problems, and who can reason about and explain the “why” behind security practices.\nAbout You\nHave strong scripting or programming, and surrounding practices: You have an interest and ability to automate in a real programming language, ability and desire to manage your code and configs in version control, and knowledge of your editor (we don't care which editor, though)\nA measured responder: Not everyone should be locking their entire lives down in the name of security. You can discuss trade-offs when it comes to cybersecurity, think about context, and understand what threat modeling is\nYou…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8515327002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-20",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "32939978",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8515327002?gh_jid=8515327002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8516108002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a full-time, passionate Cybersecurity Engineer to our Hong Kong office to help protect our company's people, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers work on firm-wide defenses, provide expertise and advice to other groups, lead employee cybersecurity awareness efforts, and handle some of the event analysis and incident response responsibilities of the firm. We're looking for someone who has a strong technical foundation, who is not afraid to build something themselves, who brings good taste to solving security problems, and who can reason about and explain the “why” behind security practices.\nAbout You\nHave strong scripting or programming, and surrounding practices: You have an interest and ability to automate in a real programming language, ability and desire to manage your code and configs in version control, and knowledge of your editor (we don't care which editor, though)\nA measured responder: Not everyone should be locking their entire lives down in the name of security. You can discuss trade-offs when it comes to cybersecurity, think about context, and understand what threat modeling is\nYou…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8516108002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-22",
+   "region": "APAC",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "4da17e52",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8516108002?gh_jid=8516108002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8531243002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking to hire an ASIC Physical Design Engineer, who is also experienced reading and writing RTL (preferably Verilog or SystemVerilog) to help us design, test and deploy advanced hardware. As part of our Ultra Low Latency team, you'll have the opportunity to collaborate with people in areas across the firm, including trading, networking and research infrastructure.\nThis isn't a traditional PD role. We're a small team where everyone works across the chip design process, and we expect our PD engineers to lead with physical design expertise but think like chip designers. You should be comfortable owning a PD flow end-to-end, but also able to read and write RTL and reason about design decisions that cross the front-end/back-end boundary.\nIf you've spent your career exclusively in PD, this probably isn't the right fit— but if you've worked across the stack, either because you started as an RTL designer and moved into PD, or because you were on a smaller team where you had to wear multiple hats, we'd love to talk.\nWe're big believers in the ability of tools to improve the productivity, reliability, and day-to-day joy of hardware engineering. That's why we…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8531243002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-04-30",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "STA",
+    "Place and route",
+    "Python",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c8ea4909",
+   "title": "ASIC Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8531243002?gh_jid=8531243002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "You have 8+ years hands-on experience building and running modern physical design flows (e.g., floor planning, place and route, timing closure, physical verification, power analysis)"
+  },
+  "8589868002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you are paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Software Engineering intern, you'll learn how we use OCaml (our primary development language) in our day-to-day work, and gain exposure to the libraries and tools that are foundational to our internal systems. Some teams also use Python, so depending on the project, you might do some work with Python as well.\nDuring the internship, you'll be closely mentored by full-time software engineers. Mentors design intern projects based on their team's current needs and are heavily invested in helping interns build maintainable, high-quality software that is intended to reach production. The projects you will work on are as varied and diverse as those full-timers work on, covering a wide range of problems, from high-performance trading systems to programming language design and everything in between.\nIf you’d like to learn more, you can read about our interview and team…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8589868002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5329fa7a",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8589868002?gh_jid=8589868002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8594336002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for an experienced software engineer to work on code generation in the OxCaml compiler, which is open source. OxCaml is Jane Street’s variant of the OCaml language, equipped with powerful features for high-performance and parallel programming, with data race freedom guarantees.\nThis role involves the full cycle of identifying new optimisations, coding, testing, benchmarking and deployment. There will be the opportunity to work across a wide variety of intermediate representations, including CPS, SSA and maybe even Sea of Nodes. This role will also allow you to interact with many different groups and exceptional individuals across Jane Street worldwide.\nAbout You\nThe ideal candidate will be super productive: fast at writing correct code, willing to use AI assistance to get changes to production faster and experienced with debuggers (e.g., lldb, gdb) and low-level Linux tools. Having knowledge of x86-64 and AArch64 architectures at the assembly language and architectural level is a plus.\nWe are happy to consider candidates with experience on any compiler toolchain, although knowledge of LLVM would be useful. No knowledge of the OCaml or OxCaml…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8594336002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-06-26",
+   "region": "Other",
+   "skills": [
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "71bfbee7",
+   "title": "Compiler Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8594336002?gh_jid=8594336002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8594541002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe’re looking for Software Engineers who want to help us design and build the systems and tools that run the firm. You’ll find Software Engineers in all parts of Jane Street, solving real problems in critical areas ranging from trading desks to our accounting team, as well as building foundational infrastructure, whether that means implementing network monitoring or risk models.\nWe are big believers in functional programming and, using OCaml, a statically -typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street’s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\nBeyond our own environment, we also recognize the value of open source software, leveraging it in our daily work and releasing over a million lines of our own code as open source. We’re also always looking for ways to expand open source projects, and provide ongoing support to things like Mercurial, the OCaml compiler, and the OPAM package manager. That said, we’re interested in talented engineers with experience in any language—most of us came in with little to no practical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8594541002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-06",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b78b1ba2",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8594541002?gh_jid=8594541002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8596349002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking for an experienced software engineer to work on code generation in the OxCaml compiler, which is open source. OxCaml is Jane Street’s variant of the OCaml language, equipped with powerful features for high-performance and parallel programming, with data race freedom guarantees.\nThis role involves the full cycle of identifying new optimizations, coding, testing, benchmarking, and deployment. There will be the opportunity to work across a wide variety of intermediate representations, including CPS, SSA, and maybe even Sea of Nodes. This role will also allow you to interact with many different groups and exceptional individuals across Jane Street worldwide.\nAbout You\nThe ideal candidate will be super productive: fast at writing correct code, willing to use AI assistance to get changes to production faster, and experienced with debuggers (e.g., lldb, gdb) and low-level Linux tools. Having knowledge of x86-64 and AArch64 architectures at the assembly language and architectural level is a plus.\nWe are happy to consider candidates with experience on any compiler toolchain, although knowledge of LLVM would be useful. No knowledge of the OCaml or OxCaml…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8596349002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-06-17",
+   "region": "Other",
+   "skills": [
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "44b59a99",
+   "title": "Compiler Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8596349002?gh_jid=8596349002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8596433002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for a Cybersecurity Engineer to help us mature our vulnerability management program. You'll join our Cybersecurity team, a skilled group of programmers and security experts dedicated to keeping the firm safe.\nVulnerability management is the focus of this role, but it doesn't tell the whole story—we want a well-rounded engineer whose knowledge spans the different facets of cybersecurity, because that broader perspective is what lets you reason well about real risk and where to spend effort.\nVulnerability management is a well-established part of how we keep the firm safe, and as we grow, we're continuing to invest in it, with a particular focus on automation and on scaling the program to keep pace with an expanding environment.\nThis is a hands-on, build-heavy role. We want someone with a strong technical foundation who isn't afraid to build something themselves, who has good judgment about what actually matters, and who can explain the \"why\" behind a risk and its mitigation. Manual triage doesn't scale at our size, so you'll lean on automation, including AI tooling paired with good judgment, knowing where it helps and when we need a human in the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8596433002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-06-17",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "ba078861",
+   "title": "Cybersecurity Engineer - Vulnerability Management",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8596433002?gh_jid=8596433002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8599644002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you are paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Software Engineering intern, you’ll learn how we use OCaml (our primary development language) in our day to day work, and gain exposure to the libraries and tools that are foundational to our internal systems. Some teams also use Python, so depending on the project, you might do some work with Python as well.\nDuring the internship, you'll be closely mentored by full-time software engineers. Mentors design intern projects based on their team's current needs and are heavily invested in helping interns build maintainable, high-quality software that is intended to reach production. The projects you will work on are as varied and diverse as those full-timers work on, covering a wide range of problems, from high performance trading systems to programming language design and everything in between.\nIf you’d like to learn more, you can read about our interview and team…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8599644002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-06",
+   "region": "Other",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9e78bee7",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8599644002?gh_jid=8599644002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8611307002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goals are to give you a real sense of what it's like to work at Jane Street as a Machine Learning Engineer while also providing a truly unparalleled educational experience. You'll be paired with full-time employees who act as mentors, collaborating with you on real-world ML projects we actually need done. Many classes and activities are shared with our Software Engineering interns, while others focus specifically on machine learning applications and techniques.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-changing trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. If you’d like to learn more, you can have a look at our Machine Learning page.\nDuring the program, you’ll work on projects mentored closely by the full-time employees who designed them. Some projects consider big-picture questions that we’re still trying to figure out, while others involve building something new. You will get access to our growing GPU cluster containing thousands of H100/H200/B200s and gain an understanding of the differences between…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8611307002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-06",
+   "region": "Other",
+   "skills": [
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "8128f7a6",
+   "title": "Machine Learning Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8611307002?gh_jid=8611307002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8613910002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking to add a passionate Cybersecurity Engineer to our New York office to help protect Jane Street’s employees, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers are responsible for developing and using monitoring tools to guard the firm, as well as handling incident response and remediation when a threat is found.\nOur Cybersecurity team is a skilled group of programmers and security experts who are dedicated to keeping the firm safe. We consider ourselves to be tapped into developments in the broader cybersecurity space, and can tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day. In this role, you’ll carefully consider the context of our decisions as we think about the tradeoffs we’re making in our approach to resolving cybersecurity issues. We’ll expect you to apply a methodical approach to performing unstructured investigations to locate and repair the source of a security issue.\nYou will also act as an ambassador of best practices to the rest of the firm. Team members understand and practice good personal cybersecurity hygiene, and are able to talk…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8613910002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-06",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "a1e825d7",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8613910002?gh_jid=8613910002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8617298002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you are paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Software Engineering intern, you’ll learn how we use OCaml (our primary development language) in our day to day work, and gain exposure to the libraries and tools that are foundational to our internal systems. Some teams also use Python, so depending on the project, you might do some work with Python as well.\nDuring the internship, you'll be closely mentored by full-time software engineers. Mentors design intern projects based on their team's current needs and are heavily invested in helping interns build maintainable, high-quality software that is intended to reach production. The projects you will work on are as varied and diverse as those full-timers work on, covering a wide range of problems, from high performance trading systems to programming language design and everything in between.\nIf you’d like to learn more, you can read about our interview and team…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8617298002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-09",
+   "region": "APAC",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d5aba284",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8617298002?gh_jid=8617298002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8625946002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you'll be paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Linux Engineering intern, you'll work side by side with full-timers to learn how we build and maintain the critical infrastructure underlying our firm's technology, including our production trading systems. Our work is hugely varied, both in the technical areas we work on and the ways we work. However, a consistent theme is that we typically work closer to the operating system layer, and sometimes dive as deep as the firmware or physical hardware layer. On any given day, we might be chasing a performance issue from the application layer all the way to the hardware, fixing a kernel bug, responding to an overheating datacenter in real time, analyzing data to improve the predictiveness of our monitoring systems, or building robust automation to tackle a previously manual workflow. Our purposeful blending of in-house and open source software allows us to investigate…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8625946002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-21",
+   "region": "APAC",
+   "skills": [
+    "TCP/IP",
+    "Computer architecture",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7b38c261",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8625946002?gh_jid=8625946002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8626146002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you'll be paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Linux Engineering intern, you'll work side by side with full-timers to learn how we build and maintain the critical infrastructure underlying our firm's technology, including our production trading systems. Our work is hugely varied, both in the technical areas we work on and the ways we work. However, a consistent theme is that we typically work closer to the operating system layer, and sometimes dive as deep as the firmware or physical hardware layer. On any given day, we might be chasing a performance issue from the application layer all the way to the hardware, fixing a kernel bug, responding to an overheating datacenter in real time, analyzing data to improve the predictiveness of our monitoring systems, or building robust automation to tackle a previously manual workflow. Our purposeful blending of in-house and open source software allows us to investigate…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8626146002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "Computer architecture",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "18f938f8",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8626146002?gh_jid=8626146002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8626260002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you'll be paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Linux Engineering intern, you'll work side by side with full-timers to learn how we build and maintain the critical infrastructure underlying our firm's technology, including our production trading systems. Our work is hugely varied, both in the technical areas we work on and the ways we work. However, a consistent theme is that we typically work closer to the operating system layer, and sometimes dive as deep as the firmware or physical hardware layer. On any given day, we might be chasing a performance issue from the application layer all the way to the hardware, fixing a kernel bug, responding to an overheating datacenter in real time, analyzing data to improve the predictiveness of our monitoring systems, or building robust automation to tackle a previously manual workflow. Our purposeful blending of in-house and open source software allows us to investigate…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8626260002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-15",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "Computer architecture",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7755dc05",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8626260002?gh_jid=8626260002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8631973002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it’s like to work at Jane Street full time. Over the course of your internship, you will explore ways to approach and solve exciting problems within your field of interest through fun and challenging classes, interactive sessions, and group discussions — and then you will have the chance to put those lessons to practical use.\nAs a Data Engineering intern, you'll learn how we turn messy, real-world data into reliable foundations for research and trading. You'll write Python, SQL, and OCaml; use open-source tools and proprietary software; and work with a mix of structured and unstructured data (think world news, decades of weather patterns, deidentified credit card spending, or packet captures of stock exchange market data feeds).\nDuring the internship you'll take on two real projects. You'll get your hands on an unfamiliar dataset, figure out what it actually contains, dig into parts that don't make sense, and explain your findings. You'll write code to ingest and transform data and to monitor its quality. You'll be mentored by full-time Data Engineers and learn about business context from data users, but the projects…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8631973002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-13",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c96eb3a5",
+   "title": "Data Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8631973002?gh_jid=8631973002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8632392002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you are paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nAs a Software Engineering intern, you’ll learn how we use OCaml (our primary development language) in our day to day work, and gain exposure to the libraries and tools that are foundational to our internal systems. Some teams also use Python, so depending on the project, you might do some work with Python as well.\nDuring the internship, you'll be closely mentored by full-time software engineers. Mentors design intern projects based on their team's current needs and are heavily invested in helping interns build maintainable, high-quality software that is intended to reach production. The projects you will work on are as varied and diverse as those full-timers work on, covering a wide range of problems, from high performance trading systems to programming language design and everything in between.\nOur internship in the Singapore office runs for 12 weeks, from mid May to…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8632392002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-21",
+   "region": "APAC",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0e0e8f53",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8632392002?gh_jid=8632392002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8632723002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you'll be paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nWe’re looking for passionate and inquisitive students interested in security and technology to join us in our New York office for a Cybersecurity internship. Our Cybersecurity Engineers are responsible for being on the front lines of guarding the firm from cyber threats through investigations and incident response, as well as building tools and automation to streamline, automate, and enhance workflows, and grow our capabilities.\nOur Cybersecurity team is a skilled group of programmers and security experts who are dedicated to keeping the firm safe. We consider ourselves to be tapped into developments in the broader cybersecurity space, and we can tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day work.\nWhile wearing the hat of an investigator, you’ll be investigating alerts, digging through activity…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8632723002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-15",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "4b1162c4",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8632723002?gh_jid=8632723002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8635672002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for Linux Engineers to join the team that maintains the critical infrastructure underlying the rest of Jane Street's technology. It's a broad role, and no two Linux Engineers look exactly alike. Our work spans on-prem and cloud infrastructure, every major pillar (compute, storage, networking), and every layer of the stack from the physical hardware to workload orchestration. You should expect to work in some (but not necessarily all) of these areas, and to go genuinely deep in a few.\nThat might mean:\nBuilding the in-house tools and systems that make up our platform, or integrating mainstream (often open-source) technologies so they feel native to our infrastructure\nActing as one of the firm's Linux experts, and teaching other engineers specialist skills like systems debugging\nAutomating our own work, because it makes us faster and more reliable (and we think it's fun)\nDiagnosing and resolving production issues in real time, often under time pressure\nCarrying out scheduled changes to the platform, like upgrades, migrations, capacity changes, and rollouts, planned meticulously and executed carefully\nThe problem space runs from the physical to the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8635672002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-22",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "Linux",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "19320f86",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8635672002?gh_jid=8635672002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8637960002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for Software Engineers who want to help us design and build the systems and tools that run the firm. You'll find Software Engineers in all parts of Jane Street, solving real problems in critical areas ranging from trading desks to our accounting team, as well as building foundational infrastructure, whether that means implementing network monitoring or risk models.\nWe are big believers in functional programming and, using OCaml, a statically -typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street's research and trading work, acting as the go-to language for data analysis, visualisation, and machine learning.\nBeyond our own environment, we also recognise the value of open source software, leveraging it in our daily work and releasing over a million lines of our own code as open source. We're also always looking for ways to expand open source projects, and provide ongoing support to things like Mercurial, the OCaml compiler, and the OPAM package manager. That said, we're interested in talented engineers with experience in any language—most of us came in with little to no practical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8637960002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-31",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "66f89998",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8637960002?gh_jid=8637960002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8643171002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for Linux Engineers to join the team that maintains the critical infrastructure underlying the rest of Jane Street's technology. It's a broad role, and no two Linux Engineers look exactly alike. Our work spans on-prem and cloud infrastructure, every major pillar (compute, storage, networking), and every layer of the stack from the physical hardware to workload orchestration. You should expect to work in some (but not necessarily all) of these areas, and to go genuinely deep in a few.\nThat might mean:\nBuilding the in-house tools and systems that make up our platform, or integrating mainstream (often open-source) technologies so they feel native to our infrastructure\nActing as one of the firm's Linux experts, and teaching other engineers specialist skills like systems debugging\nAutomating our own work, because it makes us faster and more reliable (and we think it's fun)\nDiagnosing and resolving production issues in real time, often under time pressure\nCarrying out scheduled changes to the platform, like upgrades, migrations, capacity changes, and rollouts, planned meticulously and executed carefully\nThe problem space runs from the physical to the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8643171002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-22",
+   "region": "APAC",
+   "skills": [
+    "Computer architecture",
+    "Linux",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "417ee3a1",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8643171002?gh_jid=8643171002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8646746002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for Software Engineers who want to help us design and build the systems and tools that run the firm. You'll find Software Engineers in all parts of Jane Street, solving real problems in critical areas ranging from trading desks to our accounting team, as well as building foundational infrastructure, whether that means implementing network monitoring or risk models.\nWe are big believers in functional programming and, using OCaml, a statically -typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street's research and trading work, acting as the go-to language for data analysis, visualisation, and machine learning.\nBeyond our own environment, we also recognise the value of open source software, leveraging it in our daily work and releasing over a million lines of our own code as open source. We're also always looking for ways to expand open source projects, and provide ongoing support to things like Mercurial, the OCaml compiler, and the OPAM package manager. That said, we're interested in talented engineers with experience in any language—most of us came in with little to no practical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8646746002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-31",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d003eeef",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8646746002?gh_jid=8646746002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8646893002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking to hire engineers with experience in both software and hardware design to help us build our FPGA or ASIC-based applications.\nWe're big believers in the ability of tools to make programming faster, more pleasant, and more reliable. We apply these same principles to our hardware engineering work, and we’re looking for people who are interested in using programming language technology to improve the process of designing, testing, and validating hardware designs. The hardware team at Jane Street works on both FPGA and ASIC designs. We use Hardcaml, an OCaml library for succinctly describing hardware in RTL. Hardcaml is tightly integrated into our development environment, so you’ll also gain lots of exposure to the libraries and tools that are foundational to our internal systems. No previous knowledge of Hardcaml is required.\nIn this role, you’ll work on the ground-up design and implementation of new FPGA or ASIC applications, and help extend and refine the high-level design and testing tools that we use internally. Your day-to-day work will predominantly involve OCaml & Hardcaml, for both RTL design and testing/integration, but you can also expect…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8646893002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-24",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "VHDL",
+    "Vivado",
+    "Quartus",
+    "Place and route",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "66d2fa16",
+   "title": "Hardware Engineer (FPGA/ASIC)",
+   "track": "FPGA/RTL",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8646893002?gh_jid=8646893002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8647260002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe’re looking for Software Engineers who want to help us design and build the systems and tools that run the firm. You’ll find Software Engineers in all parts of Jane Street, solving real problems in critical areas ranging from trading desks to our accounting team, as well as building foundational infrastructure, whether that means implementing network monitoring or risk models.\nWe are big believers in functional programming and, using OCaml, a statically -typed functional programming language, as our primary tool. More recently, Python has become a vital part of Jane Street’s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\nBeyond our own environment, we also recognize the value of open source software, leveraging it in our daily work and releasing over a million lines of our own code as open source. We’re also always looking for ways to expand open source projects, and provide ongoing support to things like Mercurial, the OCaml compiler, and the OPAM package manager. That said, we’re interested in talented engineers with experience in any language—most of us came in with little to no practical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8647260002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-07",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "698c7e0d",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8647260002?gh_jid=8647260002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8648474002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goals are to give you a real sense of what it's like to work at Jane Street as a Machine Learning Engineer while also providing a truly unparalleled educational experience. You'll be paired with full-time employees who act as mentors, collaborating with you on real-world ML projects we actually need done. Many classes and activities are shared with our Software Engineering interns, while others focus specifically on machine learning applications and techniques.\nMachine learning is a critical pillar of Jane Street's global business. Our ever-changing trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. If you’d like to learn more, you can have a look at our Machine Learning page.\nDuring the programme, you'll work on projects mentored closely by the full-time employees who designed them. Some projects consider big-picture questions that we're still trying to figure out, while others involve building something new. You will get access to our growing GPU cluster containing thousands of H100/H200/B200s and gain an understanding of the differences between…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8648474002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0ec0595a",
+   "title": "Machine Learning Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8648474002?gh_jid=8648474002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8651286002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe're looking for Linux Engineers to join the team that maintains the critical infrastructure underlying the rest of Jane Street's technology. It's a broad role, and no two Linux Engineers look exactly alike. Our work spans on-prem and cloud infrastructure, every major pillar (compute, storage, networking), and every layer of the stack from the physical hardware to workload orchestration. You should expect to work in some (but not necessarily all) of these areas, and to go genuinely deep in a few.\nThat might mean:\nBuilding the in-house tools and systems that make up our platform, or integrating mainstream (often open-source) technologies so they feel native to our infrastructure\nActing as one of the firm's Linux experts, and teaching other engineers specialist skills like systems debugging\nAutomating our own work, because it makes us faster and more reliable (and we think it's fun)\nDiagnosing and resolving production issues in real time, often under time pressure\nCarrying out scheduled changes to the platform, like upgrades, migrations, capacity changes, and rollouts, planned meticulously and executed carefully\nThe problem space runs from the physical to the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8651286002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "Linux",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7803c33c",
+   "title": "Linux Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8651286002?gh_jid=8651286002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8651323002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you are paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nIn this internship, you'll learn how we use tools to make programming faster, more pleasant, and more reliable. We apply these same principles to our hardware engineering work, and we're looking for people who are interested in using programming language technology to improve the process of designing, testing, and validating hardware designs. We use Hardcaml, an OCaml library for succinctly describing hardware in RTL. Hardcaml is tightly integrated into our development environment, so you'll also gain lots of exposure to the libraries and tools that are foundational to our internal systems. No previous knowledge of Hardcaml is required.\nThe hardware team at Jane Street works on both FPGA and ASIC designs. Depending on your background and experience, we'll craft a project that gives you exposure to our shared Hardcaml tech stack, as well as targeting an FPGA or ASIC…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8651323002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "VHDL",
+    "Vivado",
+    "Quartus",
+    "Place and route"
+   ],
+   "source": "greenhouse",
+   "text_hash": "38342ffa",
+   "title": "Hardware Engineer (FPGA/ASIC)",
+   "track": "FPGA/RTL",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8651323002?gh_jid=8651323002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8651405002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the Position\nWe are looking to hire engineers with experience in both software and hardware design to help us build our FPGA or ASIC-based applications.\nWe're big believers in the ability of tools to make programming faster, more pleasant, and more reliable. We apply these same principles to our hardware engineering work, and we’re looking for people who are interested in using programming language technology to improve the process of designing, testing, and validating hardware designs. The hardware team at Jane Street works on both FPGA and ASIC designs. We use Hardcaml, an OCaml library for succinctly describing hardware in RTL. Hardcaml is tightly integrated into our development environment, so you’ll also gain lots of exposure to the libraries and tools that are foundational to our internal systems. No previous knowledge of Hardcaml is required.\nIn this role, you’ll work on the ground-up design and implementation of new FPGA or ASIC applications, and help extend and refine the high-level design and testing tools that we use internally. Your day-to-day work will predominantly involve OCaml & Hardcaml, for both RTL design and testing/integration, but you can also expect…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8651405002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "VHDL",
+    "Vivado",
+    "Quartus",
+    "Place and route",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c0096492",
+   "title": "Hardware Engineer (FPGA/ASIC)",
+   "track": "FPGA/RTL",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8651405002?gh_jid=8651405002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8810604002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the position\nOur goal is to give you a real sense of what it's like to work at Jane Street full time while also providing a truly unparalleled educational experience. As an intern, you'll be paired with full-time employees who act as mentors, collaborating with you on real-world projects we actually need done.\nWe’re looking for passionate and inquisitive students interested in security and technology to join us in our Hong Kong office for a Cybersecurity internship. Our Cybersecurity Engineers are responsible for being on the front lines of guarding the firm from cyber threats through investigations and incident response, as well as building tools and automation to streamline, automate, and enhance workflows, and grow our capabilities.\nOur Cybersecurity team is a skilled group of programmers and security experts who are dedicated to keeping the firm safe. We consider ourselves to be tapped into developments in the broader cybersecurity space, and we can tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day work.\nWhile wearing the hat of an investigator, you’ll be investigating alerts, digging through activity…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8810604002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-16",
+   "region": "APAC",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "3dde3a4f",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8810604002?gh_jid=8810604002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8842129002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe're looking to add a passionate Cybersecurity Engineer to our Hong Kong office to help protect Jane Street’s employees, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers are responsible for developing and using monitoring tools to guard the firm, as well as handling incident response and remediation when a threat is found.\nOur Cybersecurity team is a skilled group of programmers and security experts who are dedicated to keeping the firm safe. We consider ourselves to be tapped into developments in the broader cybersecurity space, and can tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day. In this role, you’ll carefully consider the context of our decisions as we think about the tradeoffs we’re making in our approach to resolving cybersecurity issues. We’ll expect you to apply a methodical approach to performing unstructured investigations to locate and repair the source of a security issue.\nYou will also act as an ambassador of best practices to the rest of the firm. Team members understand and practice good personal cybersecurity hygiene, and are able to talk…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8842129002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong, Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-27",
+   "region": "APAC",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "0e379ff3",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8842129002?gh_jid=8842129002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8842136002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe're looking to add a passionate Cybersecurity Engineer to our London office to help protect Jane Street’s employees, data, and infrastructure from the wilds of the internet. Our Cybersecurity Engineers are responsible for developing and using monitoring tools to guard the firm, as well as handling incident response and remediation when a threat is found.\nOur Cybersecurity team is a skilled group of programmers and security experts who are dedicated to keeping the firm safe. We consider ourselves to be tapped into developments in the broader cybersecurity space, and can tell the difference between the latest cool hack by security researchers and what actually matters in our day-to-day. In this role, you’ll carefully consider the context of our decisions as we think about the tradeoffs we’re making in our approach to resolving cybersecurity issues. We’ll expect you to apply a methodical approach to performing unstructured investigations to locate and repair the source of a security issue.\nYou will also act as an ambassador of best practices to the rest of the firm. Team members understand and practice good personal cybersecurity hygiene, and are able to talk to…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8842136002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-27",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "1b149336",
+   "title": "Cybersecurity Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8842136002?gh_jid=8842136002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8857690002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe are looking for an enthusiastic, motivated and technologically curious individual with a Windows security focus to join Jane Street's IT Security team. Our team is dedicated to securing the firm's Windows and macOS computing platforms, which you will contribute to through a combination of technical hands-on work, cross-team collaboration and creative problem-solving. Responsibilities of this role will include:\nDeploying, documenting and supporting our security controls at scale\nActing as a key contributor to our vulnerability management programme, ensuring vulnerabilities are rigorously detected and mitigated\nProviding security guidance and support to the broader IT department as well as our IT Operations Team as security incidents arise\nDeveloping both technical and non-technical solutions in collaboration with engineering teams that address security concerns\nContributing to the development of our team’s operational playbooks, procedures, guidelines and technical security standards\nWe’re looking for someone who fully enjoys working with and being around people, takes pleasure in triaging complex problems and is able to delegate and escalate tasks…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8857690002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-05",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "d8a7b9dc",
+   "title": "IT Security Operations Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8857690002?gh_jid=8857690002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Have 5+ years of experience as a security or operations engineer, with a technical background rooted in Windows"
+  },
+  "8922042002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe’re looking for compiler engineers to join a new ML Compilers Team at Jane Street.\nMachine learning is a critical pillar of our global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. Our ML team is full of people with a shared love for the craft of software engineering, and for designing APIs and systems that are delightful to use.\nML compilers let us quickly turn research ideas and novel architectures into high-throughput training jobs and low-latency inference. To get the most out of our hardware resources and enable rapid model development and deployment, we are working to understand and improve the current ML compiler technologies and explore where it makes sense to build our own solutions. In this role, you would shape the development of our compiler stack.\nIf you’ve never thought about a career in finance, you’re in good company. Many of us were in the same position before working here. If you have a curious mind and a passion for solving interesting problems, we have a feeling you’ll fit right in.\nAbout you\nThe ideal…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8922042002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-03",
+   "region": "Other",
+   "skills": [
+    "Formal verification",
+    "Low latency",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c3bcf428",
+   "title": "Machine Learning Compiler Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8922042002?gh_jid=8922042002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8927588002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jane Street",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "About the position\nWe’re looking for compiler engineers to join a new ML Compilers Team at Jane Street.\nMachine learning is a critical pillar of our global business. Our ever-evolving trading environment serves as a unique, rapid-feedback platform for ML experimentation, allowing us to incorporate new ideas with relatively little friction. Our ML team is full of people with a shared love for the craft of software engineering, and for designing APIs and systems that are delightful to use.\nML compilers let us quickly turn research ideas and novel architectures into high-throughput training jobs and low-latency inference. To get the most out of our hardware resources and enable rapid model development and deployment, we are working to understand and improve the current ML compiler technologies and explore where it makes sense to build our own solutions. In this role, you would shape the development of our compiler stack.\nIf you’ve never thought about a career in finance, you’re in good company. Many of us were in the same position before working here. If you have a curious mind and a passion for solving interesting problems, we have a feeling you’ll fit right in.\nAbout you\nThe ideal…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-janestreet:8927588002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-03",
+   "region": "Other",
+   "skills": [
+    "Formal verification",
+    "Low latency",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c826d22b",
+   "title": "Machine Learning Compiler Engineer",
+   "track": "Software",
+   "url": "https://www.janestreet.com/join-jane-street/apply/8927588002?gh_jid=8927588002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

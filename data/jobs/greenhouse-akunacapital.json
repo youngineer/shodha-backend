@@ -1,0 +1,373 @@
+{
+ "jobs": {
+  "6690496": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "About Akuna\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions and automation. We specialise in providing liquidity as an options market maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully we design and implement our own low latency technologies, trading strategies and mathematical models. At Akuna we have a flat structure, where the best idea wins.\nOur Founding Partners, including Andrew Killion, first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Shanghai, Sydney, Singapore and London.\nWhat you’ll do as Junior Developer on the C++ Team at Akuna:\nAkuna is looking for Junior C++ Developers to join our development team and contribute to building our proprietary trading systems. Our engineers use modern technologies and development approaches while owning the end to end delivery of projects. In this role you will:\nWork on a range of…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:6690496",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": 0,
+   "missing_days": [],
+   "posted_at": "2025-03-11",
+   "region": "APAC",
+   "skills": [
+    "C++",
+    "Distributed systems",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b386a05e",
+   "title": "Junior Developer - C++",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/6690496/?gh_jid=6690496",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "0-2 years' experience, must be graduating by Jul 2027 or prior"
+  },
+  "7496397": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions, and automation. We specialize in providing liquidity as an options market maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully, we design and implement our own low latency technologies, trading strategies, and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London and Singapore.\nWhat you’ll do as a Software Engineer at Akuna:\nAkuna is looking for motivated self-starters to join our growing engineering team and contribute to the build-out of our proprietary options market-making trading platform. You will focus on analysis, design, implementation, testing and delivery of Akuna’s trading system using the latest technologies. Successful candidates will work closely with an industry-leading team of options…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:7496397",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Chicago, IL"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-01-02",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Linux",
+    "Distributed systems",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6bf1c95d",
+   "title": "Software Engineer - C++",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/7496397/?gh_jid=7496397",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of experience developing performant, scalable applications in modern C++ (and at least 2 years with C++ 20 or 23; template metaprogramming a plus)"
+  },
+  "7496408": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions, and automation. We specialize in providing liquidity as an options market maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully, we design and implement our own low latency technologies, trading strategies, and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London and Singapore.\nWhat you’ll do as a Software Engineer on the Trading Strategies Team at Akuna:\nAkuna is looking for Software Engineers who are excited to apply their skills to low latency trading. Working directly with Traders and Researchers, you will focus on analysis, design, implementation, testing and delivery of Akuna’s strategies to the market. Your goal is to develop software that incorporates vast amounts of data to drive sophisticated,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:7496408",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Chicago, IL"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-01-02",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Distributed systems",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6a475d05",
+   "title": "Software Engineer - C++, Trading Strategies",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/7496408/?gh_jid=7496408",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of experience developing performant, scalable applications in modern C++20 and beyond"
+  },
+  "7496411": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions, and automation. We specialize in providing liquidity as an options market maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully, we design and implement our own low latency technologies, trading strategies, and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London and Singapore.\nWhat you’ll do as a Software Engineer on the Data Engineering team at Akuna:\nWe are a data-driven organization, leveraging our data as a key competitive advantage essential to our success. The Akuna Data Engineering team is composed of world-class talent responsible for designing, building, and maintaining the systems, applications, and infrastructure needed to collect, store, process, manage, and query Akuna’s data assets. The…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:7496411",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Chicago, IL"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-01-02",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Java",
+    "Kafka",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "051a9047",
+   "title": "Software Engineer - Data Engineering",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/7496411/?gh_jid=7496411",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of professional experience developing software applications"
+  },
+  "8016687": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions and automation. We specialize in providing liquidity as an options market-maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully we design and implement our own low latency technologies, trading strategies and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London, and Singapore.\nWhat you’ll do as a Junior Quantitative Developer & Junior Quantitative Strategist at Akuna:\nAkuna’s Quant team creates trading strategies scientifically by combining its quantitative expertise with sophisticated understanding of derivatives and financial markets. The team is looking to add both Junior Quant Developers and Junior Quant Strategists who will make a direct and measurable impact on our trading decisions and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:8016687",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Chicago, IL "
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-13",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "Python",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a0b1f5b4",
+   "title": "Junior Quantitative Developer & Strategist",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/8016687/?gh_jid=8016687",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8258666": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions, and automation. We specialize in providing liquidity as an options market maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully, we design and implement our own low latency technologies, trading strategies, and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London and Singapore.\nWhat you’ll do as an Engineering Manager - Full-Stack Web at Akuna:\nWe’re seeking a hands-on Engineering Manager to lead a team of Web developers responsible for the firm’s core trading interface used by options market makers. The applications that you and your team build will aid traders and quant researchers in understanding market conditions, assessing risk and managing automated components in our system. Performance is key and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:8258666",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Chicago, IL"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-10-30",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "TypeScript",
+    "React",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "8c5416d7",
+   "title": "Engineering Manager - Full-Stack Web",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/8258666/?gh_jid=8258666",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of professional web development experience"
+  },
+  "8330722": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "About Akuna\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions and automation. We specialise in providing liquidity as an options market maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully we design and implement our own low latency technologies, trading strategies and mathematical models. At Akuna we have a flat structure, where the best idea wins.\nOur Founding Partners, including Andrew Killion, first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Shanghai, Sydney, Singapore and London.\nWhat you’ll do as a Quantitative Developer on the Quant Trading & Research team at Akuna:\nAkuna’s Quantitative Trading and Research team creates trading strategies scientifically by combining its quantitative expertise with sophisticated understanding of derivatives and financial markets. The team is looking to add Quantitative Developers who will…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:8330722",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-10-29",
+   "region": "APAC",
+   "skills": [
+    "Computer architecture",
+    "C++",
+    "Multithreading",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f28ffa12",
+   "title": "Quantitative Developer",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/8330722/?gh_jid=8330722",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of experience developing performant, scalable applications in modern C++"
+  },
+  "8359204": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data driven solutions, and automation. We specialize in providing liquidity as an options market-maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully, we design and implement our own low latency technologies, trading strategies, and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London, and Singapore.\nWhat you’ll do as a Software Engineer – Python, Post Trade at Akuna:\nAkuna Capital is looking for an experienced hands-on engineer to join our growing development team and enhance our global Post Trade system. The Post Trade development team designs and operates the global Middle Office, Compliance, Risk, and Trade Enrichment systems. The team maintains the systems used to reconcile trades, satisfy regulations, manage risk, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:8359204",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Chicago, IL"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-11-17",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "React",
+    "SQL",
+    "Distributed systems",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "551db4e8",
+   "title": "Software Engineer - Python, Post Trade",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/8359204/?gh_jid=8359204",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "2+ years working with Python in a professional environment"
+  },
+  "8403931": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Akuna Capital",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About Akuna:\nAkuna Capital is an innovative trading firm with a strong focus on collaboration, cutting-edge technology, data-driven solutions, and automation. We specialize in providing liquidity as an options market-maker – meaning we are committed to providing competitive quotes that we are willing to both buy and sell. To do this successfully, we design and implement our own low-latency technologies, trading strategies, and mathematical models.\nOur Founding Partners first conceptualized Akuna in their hometown of Sydney. They opened the firm’s first office in 2011 in the heart of the derivatives industry and the options capital of the world – Chicago. Today, Akuna is proud to operate from additional offices in Sydney, Shanghai, London, and Singapore.\nWhat you’ll do as a Software Engineer - Python, Agentic Systems at Akuna:\nAI agents at Akuna write code, conduct research, and perform first-response triage. You will join the engineers building the agentic platform behind them: the harnesses, tools, containers, and connectors that let agents achieve real results on hard problems.\nIn this role, you will:\nArchitect, build, and tune Akuna’s internal coding harness and agent…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-akunacapital:8403931",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Chicago, IL"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-12-16",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Kubernetes",
+    "Cloud",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "82a10199",
+   "title": "Software Engineer - Python, Agentic Systems",
+   "track": "Software",
+   "url": "https://www.akunacapital.com/careers/job/8403931/?gh_jid=8403931",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "2+ years working in a professional environment"
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

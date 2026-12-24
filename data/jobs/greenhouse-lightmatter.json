@@ -1,0 +1,1382 @@
+{
+ "jobs": {
+  "4418732008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this Role\nJoin a cutting-edge team at the forefront of silicon photonics and high-speed transceiver design! As a member of the analog team, you’ll collaborate with our architects and engineers to develop innovative high-speed analog transceiver solutions for next-generation optical and wireline communication systems.\n* We are currently hiring for multiple levels for this…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:4418732008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2025-04-29",
+   "region": "Other",
+   "skills": [
+    "SerDes",
+    "Computer architecture"
+   ],
+   "source": "greenhouse",
+   "text_hash": "15ed7505",
+   "title": "Analog IC Design Engineer, High-Speed",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/4418732008?gh_jid=4418732008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "MS with 6+ years of industry experience, OR Ph.D. with 3+ years of industry experience"
+  },
+  "4418733008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this Role\nJoin a cutting-edge team at the forefront of silicon photonics and high-speed transceiver design! As a member of the analog team, you’ll collaborate with our architects and engineers to develop innovative high speed analog transceiver solutions for next-generation optical and wireline communication systems.\n* We are currently hiring for multiple levels for this…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:4418733008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2025-03-24",
+   "region": "Other",
+   "skills": [
+    "SerDes",
+    "Computer architecture"
+   ],
+   "source": "greenhouse",
+   "text_hash": "20eb936b",
+   "title": "Analog IC Design Engineer, High-Speed",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/4418733008?gh_jid=4418733008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "MS with 6+ years of industry experience, OR Ph.D. with 3+ years of industry experience with a focus on optical or wireline transceiver design"
+  },
+  "4971293008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this role\nWe are hiring a Physical Design Timing Engineer to help drive backend digital execution for some of the leading photonics based interconnect solutions. You will work alongside a team of world-class scientists and engineers in defining how the system will be optimized and trailblaze problems that are new to the industry. If your passion is innovation, solving…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:4971293008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2025-11-03",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Place and route",
+    "DFT",
+    "Tcl",
+    "Perl",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5711da9e",
+   "title": "Sr. Staff Physical Design Timing Engineer (STA)",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/4971293008?gh_jid=4971293008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12 years of Physical Design experience, with a minimum of 5 years hands-on experience in ASIC STA and timing constraints development, timing closure with Cadence or Synopsys tools"
+  },
+  "4971294008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this role\nWe are hiring a Physical Design Timing Engineer to help drive backend digital execution for some of the leading photonics based interconnect solutions. You will work alongside a team of world-class scientists and engineers in defining how the system will be optimized and trailblaze problems that are new to the industry. If your passion is innovation, solving…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:4971294008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2025-11-03",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Place and route",
+    "DFT",
+    "Tcl",
+    "Perl",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "61cb9585",
+   "title": "Sr. Staff Physical Design Timing Engineer (STA)",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/4971294008?gh_jid=4971294008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12 years of Physical Design experience, with a minimum of 5 years hands-on experience in ASIC STA and timing constraints development, timing closure with Cadence or Synopsys tools"
+  },
+  "5010709008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a Photonics Systems Engineer to join our photonics team. In this role, you will develop integrated and highly scalable solutions for silicon photonics AI communications and computation. You will work closely with cross-disciplinary engineering teams both internally and across our ecosystem of manufacturing partners to assess the technical feasibility of product…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5010709008",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Boston, MA; Mountain View, CA"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2025-12-04",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "44bf6934",
+   "title": "Photonics Systems Circuit Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5010709008?gh_jid=5010709008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "A minimum of 3 years of experience in photonic devices, photonic integrated circuits, and semiconductor physics"
+  },
+  "5057578008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are seeking a highly skilled Senior Physical Design Engineer to work on the implementation of complex digital blocks. In this role, you will leverage your expertise in advanced process nodes (3nm) to drive timing closure, power integrity, and physical verification for high-performance ASICs. Beyond standard digital flows, you will have the unique opportunity to work…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5057578008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-01-06",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Tcl",
+    "Shell/Bash",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f0836dbb",
+   "title": "Sr. Staff Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5057578008?gh_jid=5057578008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12+ years of industry experience working as a Physical Design Engineer"
+  },
+  "5099034008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this role\nWe are hiring a Physical Design Timing Engineer to help drive backend digital execution for some of the leading photonics based interconnect solutions. You will work alongside a team of world-class scientists and engineers in defining how the system will be optimized and trailblaze problems that are new to the industry. If your passion is innovation, solving…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5099034008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-06-09",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Place and route",
+    "DFT",
+    "Tcl",
+    "Perl",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "50fb5bfc",
+   "title": "Sr. Staff Physical Design Timing Engineer (STA)",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5099034008?gh_jid=5099034008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12 years of Physical Design experience, with a minimum of 5 years hands-on experience in ASIC STA and timing constraints development, timing closure with Cadence or Synopsys tools"
+  },
+  "5204151008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a Sr. Staff Photonics Systems Engineer to join our photonics team. In this role, you will develop integrated and highly scalable solutions for silicon photonics AI communications and computation. You will work closely with cross-disciplinary engineering teams both internally and across our ecosystem of manufacturing partners to assess the technical feasibility of…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5204151008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-04-28",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "5dc0b576",
+   "title": "Sr. Staff Photonics Systems Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5204151008?gh_jid=5204151008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "A minimum of 8 years of experience in photonic devices, photonic integrated circuits, and semiconductor physics"
+  },
+  "5216367008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a talented software engineer to help us build the next generation of photonic AI processors and interconnects. In this role, you will be responsible for developing and extending the device software and firmware stack for Photonic Compute and Photonic interconnect products. You will collaborate with other software teams and hardware systems teams to develop…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5216367008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA; Mountain View, CA"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2026-07-15",
+   "region": "Other",
+   "skills": [
+    "Device drivers",
+    "Lab equipment",
+    "Python",
+    "C++",
+    "Linux",
+    "Git"
+   ],
+   "source": "greenhouse",
+   "text_hash": "80b42359",
+   "title": "Staff Embedded Software Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5216367008?gh_jid=5216367008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 8,
+    "master": 6
+   },
+   "years_evidence": "BS and 8+ years of experience, or MS and 6+ years of experience."
+  },
+  "5303113008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nIn this role, you will design, develop, and build photonic test systems that are critical to the characterization and validation of our products. You will collaborate closely with device, hardware, software, and digital and analog design teams to support the end-to-end development, validation, and qualification of photonic systems and their key components.\nJoin a tight-knit…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5303113008",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-09",
+   "region": "Other",
+   "skills": [
+    "PCB design",
+    "MATLAB",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "afa1fbb9",
+   "title": "Photonics Hardware Validation Engineer",
+   "track": "Other Relevant",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5303113008?gh_jid=5303113008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5356568008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are seeking a Staff Hardware Test & Bring-Up Engineer to lead development of automated system-level tests from hardware bring up through mass production ramp. You will work closely with cross-functional teams to transition these technologies into high-volume manufacturing. We are looking for an engineer with a strong background in delivering test solutions for…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5356568008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-07-16",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "I2C/SPI/UART",
+    "Lab equipment",
+    "Python",
+    "C",
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c8b82df9",
+   "title": "Staff Hardware Test & Bring-Up Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5356568008?gh_jid=5356568008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Bachelor’s in Electrical Engineering, Computer Engineering, or a related technical discipline with 8+ years of hands-on experience in physical hardware bring-up, PCBA functional testing, and custom ATE loadboard/socket integration for ASICs"
+  },
+  "5370436008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are seeking a highly skilled Senior Physical Design Engineer to work on the implementation of complex digital blocks. In this role, you will leverage your expertise in advanced process nodes (3nm) to drive timing closure, power integrity, and physical verification for high-performance ASICs. Beyond standard digital flows, you will have the unique opportunity to work…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5370436008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-07-24",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Tcl",
+    "Shell/Bash",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d0b1a14d",
+   "title": "Sr. Staff Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5370436008?gh_jid=5370436008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12+ years of industry experience working as a Physical Design Engineer"
+  },
+  "5370437008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are seeking a highly skilled Senior Physical Design Engineer to work on the implementation of complex digital blocks. In this role, you will leverage your expertise in advanced process nodes (3nm) to drive timing closure, power integrity, and physical verification for high-performance ASICs. Beyond standard digital flows, you will have the unique opportunity to work…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5370437008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-07-24",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Tcl",
+    "Shell/Bash",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "4e7213d5",
+   "title": "Sr. Staff Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5370437008?gh_jid=5370437008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12+ years of industry experience working as a Physical Design Engineer"
+  },
+  "5374689008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this Role\nWe are hiring a Staff Photonics Design and Layout Engineer to join our rapidly growing team. In this role, you will be working closely with photonics, product, architecture, analog, digital and packaging teams to floorplan, design and layout block- and chip-scale photonic circuits. You will be tasked with supporting photonic products throughout their entire…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5374689008",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA; Mountain View, CA"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-08-03",
+   "region": "Other",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7ef4b8ae",
+   "title": "Staff Photonics Design and Layout Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5374689008?gh_jid=5374689008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "MS + 10 years or PhD + 3 years of industry experience in Electrical Engineering, Physics, Photonics, or related discipline"
+  },
+  "5382115008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout This Role\nLightmatter is looking for a Package Layout Design Engineer to drive the next generation products from concept to development. You will be part of the Signal Integrity, Power Integrity and Packaging team, tasked with delivering substrate layouts that support the package architecture from concept, through design optimization and completion, meeting stringent…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5382115008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-08-19",
+   "region": "Other",
+   "skills": [
+    "PCB design",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "dadbf24f",
+   "title": "Package Layout Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5382115008?gh_jid=5382115008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 5,
+    "master": 5
+   },
+   "years_evidence": "B.S. or M.S. degree in Electrical Engineering or similar discipline with at least 5 years of relevant experience"
+  },
+  "5382130008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout This Role\nLightmatter is looking for a Power Integrity engineer to drive the next generation products from concept to development. You will be part of the Signal Integrity, Power Integrity and Packaging team, tasked with influencing the package and system architecture, design, and analysis through lab bring-up to meet the product's power integrity requirements. This…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5382130008",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-08-19",
+   "region": "Other",
+   "skills": [
+    "Lab equipment",
+    "PCB design",
+    "MATLAB",
+    "Tcl",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1bb86280",
+   "title": "Power Integrity Engineer",
+   "track": "Other Relevant",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5382130008?gh_jid=5382130008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of experience in power delivery and power integrity analysis for high performance CPUs and compute SoCs."
+  },
+  "5382139008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout This Role\nWe are looking for a Signal Integrity engineer to drive the next generation products from concept to development. You will be part of the Signal Integrity, Power Integrity and Packaging team, tasked with influencing the package and system architecture, design, and analysis through lab bring-up to meet the product's signal integrity requirements. This position…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5382139008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-08-19",
+   "region": "Other",
+   "skills": [
+    "PCIe",
+    "SerDes",
+    "I2C/SPI/UART",
+    "Lab equipment",
+    "PCB design",
+    "Python",
+    "JavaScript"
+   ],
+   "source": "greenhouse",
+   "text_hash": "14d31f5c",
+   "title": "Signal Integrity Engineer",
+   "track": "Other Relevant",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5382139008?gh_jid=5382139008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 5,
+    "master": 5
+   },
+   "years_evidence": "B.S. or M.S. degree in Electrical Engineering or relevant field with a minimum of 5 years of related experience."
+  },
+  "5386967008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a Mixed-Signal Validation Engineer to partner with the internal engineering team at Lightmatter to deliver groundbreaking products to market. In this role, you will require a solid understanding of Lightmatter products, mixed-signal digital architecture, process technology, chip design, and clear communication skills.\nIn this role, you will be validating the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5386967008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 7,
+   "missing_days": [],
+   "posted_at": "2026-08-17",
+   "region": "Other",
+   "skills": [
+    "SerDes",
+    "DSP",
+    "MATLAB",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d9adeb47",
+   "title": "Mixed-Signal Validation Engineer",
+   "track": "Other Relevant",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5386967008?gh_jid=5386967008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "MS in Electrical Engineering or a related field with 7+ years of relevant experience."
+  },
+  "5408439008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe're looking for a hands-on Photonics engineer to lead verification and characterization of high-speed electro-optic links across multiple silicon and system programs. You'll work at the bench alongside the EOE team owning modeling methodology, measurement standards, and serving as the escalation point for the toughest signal integrity and link-performance problems in the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5408439008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Boston, MA; Mountain View, CA"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-10-22",
+   "region": "Other",
+   "skills": [
+    "SerDes",
+    "PCB design",
+    "MATLAB",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0962e1e9",
+   "title": "Electro-Optic Link Hardware Engineer",
+   "track": "Other Relevant",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5408439008?gh_jid=5408439008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 10,
+    "master": 8
+   },
+   "years_evidence": "MS/PhD in EE, Photonics, Physics (8+ yrs) or BS/MS (10+ yrs)"
+  },
+  "5408441008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe're looking for a hands-on Photonics engineer to lead verification and characterization of high-speed electro-optic links across multiple silicon and system programs. You'll work at the bench alongside the EOE team owning modeling methodology, measurement standards, and serving as the escalation point for the toughest signal integrity and link-performance problems in the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5408441008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-09-24",
+   "region": "Other",
+   "skills": [
+    "SerDes",
+    "PCB design",
+    "MATLAB",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1965faff",
+   "title": "Electro-Optic Link Hardware Engineer",
+   "track": "Other Relevant",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5408441008?gh_jid=5408441008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 10,
+    "master": 8
+   },
+   "years_evidence": "MS/PhD in EE, Photonics, Physics (8+ yrs) or BS/MS (10+ yrs)"
+  },
+  "5468924008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this job\nLightmatter’s Architecture team defines how light and electronics work together inside Passage, our photonic interconnect for AI infrastructure. We set the specifications that our photonics, analog, digital, and firmware teams build to. As an intern, you’ll take on a real architecture question: model a photonic device or its electronic control system, quantify…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5468924008",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA; Mountain View, CA"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-11",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "MATLAB",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "db20b4c1",
+   "title": "Chip Architecture Intern – Summer 2027",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5468924008?gh_jid=5468924008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5472071008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a Digital Design Engineer to help develop an ASIC for the next-generation artificial intelligence computing architecture alongside a team of world-class scientists and engineers. If your passion is innovation, solving challenging technical problems, and doing impactful work, you should join our team and help build the world's first optical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5472071008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-11-06",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "DFT",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "PCIe",
+    "SerDes",
+    "Tcl",
+    "Perl",
+    "Shell/Bash",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1239162b",
+   "title": "Sr/Staff Digital Design Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5472071008?gh_jid=5472071008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of experience in ASIC design or a similar high-speed chip design with multiple successful tape outs"
+  },
+  "5474684008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this job\nAre you ready to do meaningful internship work on technology that is changing how AI systems are built? We are hiring an intern for our Design Verification team at Lightmatter! Our optical interconnect architectures leverage the unique properties of light to enable fast and efficient inference and training engines. You’ll learn how to use UVM to co-verify…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5474684008",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-24",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Formal verification",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "Python",
+    "C",
+    "C++",
+    "Git"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7bd958d2",
+   "title": "Design Verification, Intern Summer 2027",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5474684008?gh_jid=5474684008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5474727008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a Digital Design Engineer to help develop an ASIC for the next-generation artificial intelligence computing architecture alongside a team of world-class scientists and engineers. If your passion is innovation, solving challenging technical problems, and doing impactful work, you should join our team and help build the world's first optical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5474727008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-11-06",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "DFT",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "PCIe",
+    "SerDes",
+    "Tcl",
+    "Perl",
+    "Shell/Bash",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f2294d2c",
+   "title": "Sr/Staff Digital Design Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5474727008?gh_jid=5474727008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of experience in ASIC design or a similar high-speed chip design with multiple successful tape outs"
+  },
+  "5474736008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nWe are hiring a Digital Design Engineer to help develop an ASIC for the next-generation artificial intelligence computing architecture alongside a team of world-class scientists and engineers. If your passion is innovation, solving challenging technical problems, and doing impactful work, you should join our team and help build the world's first optical…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5474736008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-11-06",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "DFT",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "PCIe",
+    "SerDes",
+    "Tcl",
+    "Perl",
+    "Shell/Bash",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a5e3d6a0",
+   "title": "Sr/Staff Digital Design Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5474736008?gh_jid=5474736008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of experience in ASIC design or a similar high-speed chip design with multiple successful tape outs"
+  },
+  "5481668008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this job\nThis team is responsible for defining and implementing the flow and methodology for the digital physical design of Lightmatter’s chips. We interface with multiple teams and utilize industry best practices to develop flows and methodologies which enable the physical design team to design and implement chips, while optimizing power, performance, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5481668008",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-13",
+   "region": "Other",
+   "skills": [
+    "Place and route",
+    "Tcl",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "8cee5c9f",
+   "title": "Physical Design, Intern (Summer 2027)",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5481668008?gh_jid=5481668008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5485386008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAs a Design Verification Engineer at Lightmatter, you will find yourself at the heart of a dynamic, interdisciplinary team. Your role will involve close collaboration with our digital design experts, using UVM testbench techniques to rigorously verify their designs. Your responsibilities will include working alongside photonic and analog designers, gaining a deep understanding…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5485386008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-11-20",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Formal verification",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "Emulation",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "96394ff9",
+   "title": "Staff/Sr. Staff Design Verification Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5485386008?gh_jid=5485386008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 8 years of design verification and SystemVerilog experience"
+  },
+  "5485388008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAs a Design Verification Engineer at Lightmatter, you will find yourself at the heart of a dynamic, interdisciplinary team. Your role will involve close collaboration with our digital design experts, using UVM testbench techniques to rigorously verify their designs. Your responsibilities will include working alongside photonic and analog designers, gaining a deep understanding…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5485388008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-11-20",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Formal verification",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "Emulation",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b3d5778f",
+   "title": "Staff/Sr. Staff Design Verification Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5485388008?gh_jid=5485388008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 8 years of design verification and SystemVerilog experience"
+  },
+  "5485389008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAs a Design Verification Engineer at Lightmatter, you will find yourself at the heart of a dynamic, interdisciplinary team. Your role will involve close collaboration with our digital design experts, using UVM testbench techniques to rigorously verify their designs. Your responsibilities will include working alongside photonic and analog designers, gaining a deep understanding…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5485389008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-11-20",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Formal verification",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "Emulation",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b2af86a3",
+   "title": "Staff/Sr. Staff Design Verification Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5485389008?gh_jid=5485389008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 8 years of design verification and SystemVerilog experience"
+  },
+  "5490101008": {
+   "city": "Mountain View",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this Role\nThe Product Engineer role is pivotal to Lightmatter’s mission, sitting at the center of product delivery and operational excellence. This position offers a unique opportunity for end-to-end ownership, where you will define the product engineering landscape from the ground up and drive the strategic direction for our hardware portfolio. You will collaborate with…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5490101008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Mountain View, CA"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-11-20",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "SerDes",
+    "Shell/Bash",
+    "Python",
+    "C",
+    "Java",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0675da43",
+   "title": "Staff/ Sr. Staff Product Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5490101008?gh_jid=5490101008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "A minimum of 5+ years experience in semiconductor industry as a product engineer, with a cumulative of 12 years of relative industry experience"
+  },
+  "5491548008": {
+   "city": "Toronto",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "Canada"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this Role\nThe Product Engineer role is pivotal to Lightmatter’s mission, sitting at the center of product delivery and operational excellence. This position offers a unique opportunity for end-to-end ownership, where you will define the product engineering landscape from the ground up and drive the strategic direction for our hardware portfolio. You will collaborate with…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5491548008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Toronto, ON"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-11-20",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "SerDes",
+    "Shell/Bash",
+    "Python",
+    "C",
+    "Java",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b409a131",
+   "title": "Staff/ Sr. Staff Product Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5491548008?gh_jid=5491548008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "A minimum of 5+ years experience in semiconductor industry as a product engineer, with a cumulative of 12 years of relative industry experience"
+  },
+  "5492833008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this Role\nThe Product Engineer role is pivotal to Lightmatter’s mission, sitting at the center of product delivery and operational excellence. This position offers a unique opportunity for end-to-end ownership, where you will define the product engineering landscape from the ground up and drive the strategic direction for our hardware portfolio. You will collaborate with…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5492833008",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-11-23",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "SerDes",
+    "Shell/Bash",
+    "Python",
+    "C",
+    "Java",
+    "SQL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c2437c65",
+   "title": "Staff/ Sr. Staff Product Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5492833008?gh_jid=5492833008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "A minimum of 5+ years experience in semiconductor industry as a product engineer, with a cumulative of 12 years of relative industry experience"
+  },
+  "5493962008": {
+   "city": "Boston",
+   "closed_at": null,
+   "company": "Lightmatter",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Lightmatter is leading the revolution in AI data center infrastructure, enabling the next giant leaps in human progress. The company invented the world’s first 3D-stacked photonics engine, Passage™, capable of connecting thousands to millions of processors at the speed of light in extreme-scale data centers for the most advanced AI and HPC workloads.\nLightmatter raised $400 million in its Series D round, reaching a valuation of $4.4 billion. We will continue to accelerate the development of data center photonics and grow every department at Lightmatter!\nIf you're passionate about tackling complex challenges, making an impact, and being an expert in your craft, join our team of brilliant scientists, engineers, and accomplished industry leaders.\nLightmatter is (re)inventing the future of computing with light!\nAbout this job\nAre you ready to do meaningful internship work on technology that is changing how AI systems are built? We are hiring an intern for our Design Verification team at Lightmatter! Our optical interconnect architectures leverage the unique properties of light to enable fast and efficient inference and training engines. You’ll learn how to use UVM to co-verify…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-lightmatter:5493962008",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Boston, MA"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-24",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Formal verification",
+    "ModelSim/Questa",
+    "VCS/Xcelium",
+    "Python",
+    "C",
+    "C++",
+    "Git"
+   ],
+   "source": "greenhouse",
+   "text_hash": "eeed9bca",
+   "title": "Design Verification, Intern Summer 2027",
+   "track": "ASIC/Verification",
+   "url": "https://boards.greenhouse.io/lightmatter/jobs/5493962008?gh_jid=5493962008",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

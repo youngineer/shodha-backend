@@ -1,0 +1,551 @@
+{
+ "jobs": {
+  "6993714": {
+   "city": null,
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for Senior C++ Software Engineers to join our growing team in Hong Kong. Software Engineers at Flow Traders provide us with our competitive edge, equipping Researchers and Traders with the information and capabilities that they need to make sound business decisions. C++ plays a critical role in our event-driven trading systems, which are designed to reliably handle vast amounts of data at ultra-low latencies.\nAs a C++ Engineer, you will build systems used to analyze and trade tens of thousands of products across hundreds of global trading venues every day. Working closely with Technologists, Quantitative Researchers, and Traders, you’ll guide the development of our in-house trading technology and optimize it to achieve market-leading performance and reliability. Our proprietary trading platform includes everything from venue connectivity (feed handlers and ordering gateways) to trading engines to shared platforms that enable us to work quickly and efficiently - we are proud of our open and collaborative culture, so you’ll have plenty of opportunity to find what fits you best.\nTeamwork is one of our most important firm values, and end users are never more…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:6993714",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2025-06-26",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Rust",
+    "TypeScript",
+    "Multithreading"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7514d4e7",
+   "title": "Senior Software Engineer, C++",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/6993714",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years post-graduation professional C++ software development experience in the trading/ financial services industry"
+  },
+  "7064123": {
+   "city": null,
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for a Python Engineer to join our growing Trading Automation team in Hong Kong. This is a unique opportunity to join a leading proprietary trading firm with an entrepreneurial and innovative culture at the heart of its business. We value quick-witted, creative minds and challenge them to make full use of their capacities.\nAs a member of Trading Automation team, you will work within our technology landscape on creating direct impact for our core business through the development of applications that enhances data frameworks, streamline workflows, facilitate efficiency, and unlock growth prospects. In this role, you will be responsible for developing applications, services, and pipelines that deliver value through automation. Your actions will directly contribute to the performance of the company. You will also get the opportunity to interact and work closely with the global Trading Automation team and different departments to gain a well-rounded knowledge of start-to-end trading landscape, how they function and integrate within our ecosystem.\nWhat You Will Do\nCollaborate with various local and global stakeholders to deliver solutions for trading and other…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:7064123",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2025-07-17",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Go",
+    "Kafka",
+    "Linux",
+    "Docker",
+    "Kubernetes",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "436206cc",
+   "title": "Python Engineer, Trading Automation",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/7064123",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years working experience in software development with front-office & financial markets experience preferred"
+  },
+  "8027267": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for a Senior C++ Software Engineer to lead the next-generation architecture of the market data and execution platforms that power our fully systematic trading. We don't treat market data as plumbing - for us it's a source of alpha, where feed handling, order book construction, and a deep understanding of exchange microstructure are themselves a competitive edge. We're looking for a senior individual contributor who has lived this philosophy in a proprietary or systematic trading environment and can squeeze every nanosecond out of the path from wire to strategy.\nAs a senior individual contributor, you'll help set the technical direction for the Core Platform that underpins quantitative research, pricing, strategy development, and execution across hundreds of venues - and drive its global rollout across our Market Data, Quant Research, Pricing, and Strategies groups. You'll work in a tight, iterative loop with quants and technical traders, applying deep expertise in modern C++, OS internals, CPU and memory architecture, lock-free concurrency, and low-latency networking to push our systems toward state-of-the-art performance, robustness, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8027267",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "New York"
+   ],
+   "min_years": 7,
+   "missing_days": [],
+   "posted_at": "2026-07-09",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c1f787ff",
+   "title": "Senior Software Engineer, C++ (Market Data)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8027267",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "7+ years of post‑graduation professional C++ software development experience."
+  },
+  "8027268": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for Senior C++ Software Engineers to join our growing team in New York or Chicago. Software Engineers at Flow Traders provide us with our competitive edge, equipping Researchers and Traders with the information and capabilities that they need to make sound business decisions. C++ plays a critical role in our event-driven trading systems, which are designed to reliably handle vast amounts of data at ultra-low latencies.\nAs a C++ Engineer, you will build systems used to analyze and trade tens of thousands of products across hundreds of global trading venues every day. Working closely with Technologists, Quantitative Researchers, and Traders, you’ll guide the development of our in-house trading technology and optimize it to achieve market-leading performance and reliability. Our proprietary trading platform includes everything from venue connectivity (feed handlers and ordering gateways) to trading engines to shared platforms that enable us to work quickly and efficiently - we are proud of our open and collaborative culture, so you’ll have plenty of opportunity to find what fits you best.\nTeamwork is one of our most important firm values, and end users are…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8027268",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "New York"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-07-09",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Rust",
+    "TypeScript",
+    "Multithreading"
+   ],
+   "source": "greenhouse",
+   "text_hash": "dfec37cf",
+   "title": "Senior Software Engineer, C++",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8027268",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years post-graduation professional C++ software development experience (proprietary trading industry preferred)"
+  },
+  "8052794": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for a Senior C++ Software Engineer to lead the next-generation architecture of the market data and execution platforms that power our fully systematic trading. We don't treat market data as plumbing - for us it's a source of alpha, where feed handling, order book construction, and a deep understanding of exchange microstructure are themselves a competitive edge. We're looking for a senior individual contributor who has lived this philosophy in a proprietary or systematic trading environment and can squeeze every nanosecond out of the path from wire to strategy.\nAs a senior individual contributor, you'll help set the technical direction for the Core Platform that underpins quantitative research, pricing, strategy development, and execution across hundreds of venues - and drive its global rollout across our Market Data, Quant Research, Pricing, and Strategies groups. You'll work in a tight, iterative loop with quants and technical traders, applying deep expertise in modern C++, OS internals, CPU and memory architecture, lock-free concurrency, and low-latency networking to push our systems toward state-of-the-art performance, robustness, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8052794",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Chicago"
+   ],
+   "min_years": 7,
+   "missing_days": [],
+   "posted_at": "2026-07-09",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "cf6e60e6",
+   "title": "Senior Software Engineer, C++ (Market Data)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8052794",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "7+ years of post‑graduation professional C++ software development experience."
+  },
+  "8052796": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for Senior C++ Software Engineers to join our growing team in New York or Chicago. Software Engineers at Flow Traders provide us with our competitive edge, equipping Researchers and Traders with the information and capabilities that they need to make sound business decisions. C++ plays a critical role in our event-driven trading systems, which are designed to reliably handle vast amounts of data at ultra-low latencies.\nAs a C++ Engineer, you will build systems used to analyze and trade tens of thousands of products across hundreds of global trading venues every day. Working closely with Technologists, Quantitative Researchers, and Traders, you’ll guide the development of our in-house trading technology and optimize it to achieve market-leading performance and reliability. Our proprietary trading platform includes everything from venue connectivity (feed handlers and ordering gateways) to trading engines to shared platforms that enable us to work quickly and efficiently - we are proud of our open and collaborative culture, so you’ll have plenty of opportunity to find what fits you best.\nTeamwork is one of our most important firm values, and end users are…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8052796",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Chicago"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-07-09",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Rust",
+    "TypeScript",
+    "Multithreading"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2463df23",
+   "title": "Senior Software Engineer, C++",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8052796",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years post-graduation professional C++ software development experience (proprietary trading industry preferred)"
+  },
+  "8120460": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for a Software Engineer (Trading Automation) to join our Technology department in our New York office. As a member of Trading Automation team, you will develop applications that support our core business by improving data frameworks, automating workflows, and creating opportunities for greater efficiency and growth.\nIn this role, you will be responsible for developing applications, services, mentoring team members and managing stakeholders. Your actions will directly contribute to the performance of the company. You will also get the opportunity to interact and work closely with the global Trading Automation team and different departments to gain a well-rounded knowledge of start-to-end trading landscape, how they function and integrate within our ecosystem.\nWhat you will do\nDevelop workflow automation processes aligned with business needs\nDesign, create, and maintain data pipelines and data-intensive applications\nWrite automated test cases, ensuring that they cover major edge cases\nThoroughly document your work, including technical/design specifications and operational guides\nDeploy software applications to production using continuous integration and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8120460",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-08-12",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL",
+    "Kafka",
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Docker",
+    "Kubernetes",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9593d582",
+   "title": "Software Engineer (Trading Automation)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8120460",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of professional working experience"
+  },
+  "8195974": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "About the role\nInfrastructure Platform Engineer runs the trading system infrastructure Flow Traders trades on: the global Linux fleet — trading servers, workstations and VDIs — and the multi-cloud and distributed-systems estate that sits alongside it. We also build and run the self-service infrastructure platform the rest of Technology depends on.\nWe are hiring two engineers into this team. This is a hands-on engineering role: most of your time goes on writing Terraform, building CI workflows and guardrails, automating toil out of the Linux fleet, and operating what you build. A lot of the shared tooling does not exist yet, and building it is the job rather than a side effect of it. The environment is trading-critical and runs across both on-premise infrastructure and public cloud, and you will work on both sides of that line rather than specialising in one.\nTo be clear about the shape of the seat: this is build-and-operate rather than architecture, strategy or management. There is architecture in it, but the bulk of the work is hands-on and there are no direct reports. A solid Linux foundation is essential across the whole role — it underpins both sides of the estate, and the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8195974",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-09-18",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Go",
+    "Kafka",
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Terraform",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "731d8b23",
+   "title": "Infrastructure Platform Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8195974",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Typically 5+ years in infrastructure, platform or systems engineering."
+  },
+  "8212740": {
+   "city": null,
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Flow Traders Hong Kong is looking for a Senior C++ Software Engineer to lead the next-generation architecture of the market data and execution platforms that power our fully systematic trading. We don't treat market data as plumbing - for us it's a source of alpha, where feed handling, order book construction, and a deep understanding of exchange microstructure are themselves a competitive edge. We're looking for a senior individual contributor who has lived this philosophy in a proprietary or systematic trading environment and can squeeze every nanosecond out of the path from wire to strategy.\nAs a senior individual contributor, you'll be working on the Core Platform that underpins quantitative research, pricing, strategy development, and execution across hundreds of venues. You'll work in a tight, iterative loop with quants and technical traders, applying deep expertise in modern C++, OS internals, CPU and memory architecture, lock-free concurrency, and low-latency networking to push our systems toward state-of-the-art performance, robustness, and observability.\nWhat you will do:\nDesign and implement high‑performance components for market data ingestion, normalization, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8212740",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-09-17",
+   "region": "APAC",
+   "skills": [
+    "C++",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a84f1f5a",
+   "title": "Senior Software Engineer, C++ (Market Data)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8212740",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of post‑graduation professional C++ software development experience."
+  },
+  "8288641": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for a Core Data Engineer to own the end-to-end lifecycle of our most fundamental data products, including our Security Master; our reconciled ETF Compositions; high-resolution historical market data; and records of our trades, orders, quotes, and inquiries. High-quality data is the cornerstone of Flow Traders' strategic direction - beyond reducing complexity and BAU for stakeholders across the organization, quality data is a key requirement for our growth of quantitative trading styles.\nSpecifically, you will craft and execute the blueprint for these products, leveraging our Data Platform to build and monitor automated pipelines which ensure that users across the organization have reliable data at their fingertips when they need it. Further, you will become an expert in these data sets, leveraging that knowledge to optimize our use of the data we have and explore new sources for additional value. Finally, you will constantly collaborate with teams across the organization to ensure that our in-house systems are designed with data in mind, streamline additional data-related workflows, and work with stakeholders to maximize the value they extract from our…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8288641",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-23",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL",
+    "Kafka",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "152c02f1",
+   "title": "Core Data Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8288641",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Over 5 years experience working in data engineering"
+  },
+  "8304623": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is looking for a Core Data Engineer to own the end-to-end lifecycle of our most fundamental data products, including our Security Master; our reconciled ETF Compositions; high-resolution historical market data; and records of our trades, orders, quotes, and inquiries. High-quality data is the cornerstone of Flow Traders' strategic direction - beyond reducing complexity and BAU for stakeholders across the organization, quality data is a key requirement for our growth of quantitative trading styles.\nSpecifically, you will craft and execute the blueprint for these products, leveraging our Data Platform to build and monitor automated pipelines which ensure that users across the organization have reliable data at their fingertips when they need it. Further, you will become an expert in these data sets, leveraging that knowledge to optimize our use of the data we have and explore new sources for additional value. Finally, you will constantly collaborate with teams across the organization to ensure that our in-house systems are designed with data in mind, streamline additional data-related workflows, and work with stakeholders to maximize the value they extract from our…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8304623",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-22",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL",
+    "Kafka",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0e8c934a",
+   "title": "Core Data Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8304623",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8324146": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is transforming its institutional trading platform across Equities, ETFs, Fixed Income, and Crypto. As part of OTCTECH, you will work directly with traders, quants, Operations, Risk, and Compliance to design and deliver a new OTC Trading Engine, automate operational workflows, and modernise existing applications into reliable, maintainable systems.\nWe are looking for a Senior Software Engineer who can take ownership of complex problems from discovery through production. You will need to understand how trading activities and data flow across systems, define clear technical boundaries, make sound architectural decisions, and build solutions that perform reliably in a demanding environment.\nThis role combines greenfield platform development with the opportunity to understand and evolve an established technology estate. It is grounded in strong engineering fundamentals, with quality, correctness, operational resilience, and clear technical judgment at its foundation.\nWhat you will do\nUnderstand the Trading Domain\nWork directly with traders, quants, Operations, Risk, and Compliance to understand requirements and how trading workflows operate in practice.\nTrace business…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8324146",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam "
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-26",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "Kafka",
+    "Docker",
+    "Kubernetes",
+    "Cloud",
+    "Distributed systems",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "37c10b7d",
+   "title": "Senior Software Engineer - OTC Trading",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8324146",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8327098": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Flow Traders",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Flow Traders is building the next generation of its post-trade platform, covering trade capture, reconciliation, settlement, booking, reporting, and operational workflows across Equities, ETFs, Fixed Income, and Crypto. We are looking for a Senior Software Engineer to take end-to-end ownership of key post-trade domains, helping shape the platform architecture while building reliable, automated, and data-driven services.\nThis role is ideal for an engineer who enjoys solving complex problems, thinking in systems, and building high-quality platforms that deliver real business impact.\nWhat you will do\nOwn and develop critical post-trade domains such as reconciliation, settlement, booking, and reporting\nWork closely with Trading, Operations, Risk, Compliance, and Data teams to understand workflows and requirements\nDesign and build scalable backend services and data pipelines\nImprove automation, data quality, resilience, and operational efficiency\nContribute to the target architecture and technical roadmap of the post-trade platform\nEnsure observability, reliability, and data correctness across systems\nWhat you need to succeed\n5+ years of experience building distributed backend systems…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-flowtraders:8327098",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam "
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "SQL",
+    "Kafka",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f73f5d78",
+   "title": "Senior Software Engineer - Post-Trade Platform",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/flowtraders/jobs/8327098",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of experience building distributed backend systems using Java or C++, with exposure to Python"
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

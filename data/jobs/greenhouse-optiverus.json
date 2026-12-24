@@ -1,0 +1,1993 @@
+{
+ "jobs": {
+  "8142708002": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Optiver Research Platform (ORP) is a vertically integrated platform team that manages both high-performance compute infrastructure and the software platform layered on top. ORP enables Optiver’s global research teams to define and execute large-scale computational problems such as simulations and model training through streamlined orchestration of complex workflows. By owning the full stack, from datacenter hardware to distributed research tooling, ORP provides the fastest possible turnaround time for experiments and continually expands Optiver’s ability to generate insights from the markets we operate in.\nWhat you’ll do\nAs a Senior Software Engineer, your key responsibilities include:\nExpanding the Optiver Research Platform’s capabilities by building features and improving performance across service orchestration, job scheduling, cluster management, big-data processing, and other core services that business teams directly interface with.\nBuilding and evolving a fully managed compute & data platform layer for improved scale & reliability in Python & Rust.\nExploring cutting-edge technologies and integrate them into Optiver’s research workflows to enhance performance and allow…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8142708002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Austin, Texas, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-09-25",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Rust",
+    "Distributed systems",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f5e951ae",
+   "title": "Software Engineer - Research Platform",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8142708002/?gh_jid=8142708002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8226163002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the AI Lab\nThe AI Lab is a research-focused team that applies frontier machine learning techniques to trading. The AI Lab develops and runs its own ML-driven trading strategies, owning the full lifecycle from research and experimentation through production and validation. Our developers work across disciplines - developing trading strategies and sophisticated machine learning systems, building infrastructure for reliable and efficient execution, and validating strategy correctness.\nWhat You’ll Do\nMembers of AI Lab interact with a variety of domains on a daily basis. One day you may have an idea for a new trading strategy while the next you might be cutting trading latencies. A successful member of the team isn’t expected to be an expert in all areas initially but should have the willingness to jump in and grow in varied directions. Those areas might include, but are no means limited to:\nDesigning, building, and deploying large-scale software systems that support the stable and efficient execution of ML-driven trading strategies.\nDeveloping and optimizing inference pipelines and computationally intensive workloads, with a focus on latency, throughput, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8226163002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "New York, New York"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-11-12",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Distributed systems",
+    "Low latency",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e5a25f50",
+   "title": "Software Engineer - AI Lab",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8226163002/?gh_jid=8226163002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3-7 Years of software engineering experience with demonstrated success designing, building, and shipping complex, large-scale production systems."
+  },
+  "8313105002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "WHAT YOU’LL DO\nWe are seeking a highly skilled and experienced AI Engineer to join our dynamic team. In this hands-on role, you’ll design, build, and deploy sophisticated agents that orchestrate data, workflows, and decisions across the firm. You’ll own the full lifecycle—from rapid prototyping through production rollout—while always tying technical choices back to clear business outcomes. If you can translate strategy into code, measure impact in dollars (or hours saved), and thrive in a fast-moving environment, we want to meet you.\nKey Responsibilities:\nDesign and develop robust AI agents using Python\nIntegrate AI solutions with existing enterprise systems\nUnderstand the landscape of 3rd party models, their strengths and weaknesses\nCollaborate with cross-functional teams to understand user needs and deliver effective agents\nMaintain a platform for the evaluation of agents\nProduce high-quality, unit-tested code and uphold consistent style and documentation through code reviews and CI/CD practices\nTroubleshoot and debug AI systems to ensure optimal performance\nWHO YOU ARE\nBachelorʼs degree in Computer Science, AI, or related field\nMinimum of 6 years professional experience in…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8313105002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2026-02-13",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c3d511e4",
+   "title": "AI Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8313105002/?gh_jid=8313105002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats",
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 6 years professional experience in developing python applications"
+  },
+  "8313106002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Every major business function, including Finance, People, Procurement, Tax, and Compliance, operates on its own version of the truth: fragmented, siloed, and manually managed. You'll build the governed data foundation that replaces this, greenfield, on a modern stack, with real architectural ownership and production delivery in your hands.\nThe Problem You're Solving\nOne truth across multiple domains. Multiple business functions. Multiple definitions of the same metrics. Your role is designing and building the unified semantic layer that brings this together. This is a real modelling challenge where getting the business logic right matters as much as getting the code right.\nGovernance that's engineered, not bolted on. Lineage, access control, column masking, PII classification, and data stewardship are designed into every domain from day one using Unity Catalog and DataHub. The goal is a governance model rigorous enough to hold up to regulatory scrutiny and trusted enough that business teams stop building their own extracts.\nThe data layer that AI depends on. Optiver is building conversational analytics and AI agents that query business data through a semantic layer. What…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8313106002",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-02-13",
+   "region": "Other",
+   "skills": [
+    "SQL",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6b2845fc",
+   "title": "Principal Data Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8313106002/?gh_jid=8313106002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "12+ years of experience designing and building production data solutions, with a track record of leading complex technical initiatives end-to-end."
+  },
+  "8375042002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Optiver leverages technology to solve a variety of complex problems: optimising for scarce bandwidth, responding to market events with nanosecond speed, automatically pricing complex sets of financial instruments with extremely low error tolerance, and analysing huge volumes of data. Our systems are built to add to the stability of the market, not detract from it; therefore they must operate at peak efficiency in the most extreme market conditions. To achieve this, our user interfaces must present coherent, responsive, real-time visualisations of market activity and system performance while providing intuitive control of a highly complex system.\nOur Core Software Engineers focus on the infrastructural and strategic components of our software landscape, ensuring the core elements provide a stable, performant, and trusted foundation upon which our systems are built.\nWHAT YOU'LL DO:\nOur systems play an essential role in everything we do in the trading domain. That is why our Technology and Trading Teams collaborate closely to jointly explore ideas and establish the new directions. Together, they build and maintain an outstanding suite of reliable, high-performing systems and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8375042002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2026-01-14",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "C#",
+    "Linux",
+    "Multithreading"
+   ],
+   "source": "greenhouse",
+   "text_hash": "42df8596",
+   "title": "Software Engineer - Automated Trading Systems",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8375042002/?gh_jid=8375042002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats.",
+   "years_by_degree": {},
+   "years_evidence": "4+ Years of experience (doesn't require experience in Finance)"
+  },
+  "8375550002": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "At Optiver we pride ourselves on being real engineers, not just coders. Our engineers work closely with traders to identify the business problems we face and determine how they should be solved. We apply a disciplined and scientific approach. We engineer simple, well-architected solutions that meet the dynamic needs of our traders. Our passion is to solve problems which really matter to the business, and we take pride in the quality of our solutions.\nHardware Engineers at Optiver build hardware-based trading systems ranging from low latency algorithms to high bandwidth computation. They are responsible for owning all aspects of the development process from ideation to implementation creating bespoke solutions to our complex trading problems. Their systems have little room for failure which add to the stability of the market, not detract from it. Working in close collaboration with software engineers and traders, hardware engineers deeply understand our trading problems and create dynamic, well-architected systems that make an impact in a matter of days and weeks rather than months and years.\nWhat you’ll do\nAccelerate network infrastructure and trading system components with high…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8375550002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Austin, Texas, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-01-14",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "Synthesis",
+    "C",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c3a594f3",
+   "title": "FPGA Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://www.optiver.com/join-us/jobs/8375550002/?gh_jid=8375550002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8375607002": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "At Optiver we pride ourselves on being real engineers, not just coders. Our engineers work closely with traders to identify the business problems we face and determine how they should be solved. We apply a disciplined and scientific approach. We engineer simple, well-architected solutions that meet the dynamic needs of our traders. Our passion is to solve problems which really matter to the business, and we take pride in the quality of our solutions.\nHardware Engineers at Optiver build hardware-based trading systems ranging from low latency algorithms to high bandwidth computation. They are responsible for owning all aspects of the development process from ideation to implementation creating bespoke solutions to our complex trading problems. Their systems have little room for failure which add to the stability of the market, not detract from it. Working in close collaboration with software engineers and traders, hardware engineers deeply understand our trading problems and create dynamic, well-architected systems that make an impact in a matter of days and weeks rather than months and years.\nWhat you’ll do\nAccelerate network infrastructure and trading system components with…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8375607002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Chicago, Illinois, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-01-14",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "Synthesis",
+    "C",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "c8758399",
+   "title": "FPGA Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://www.optiver.com/join-us/jobs/8375607002/?gh_jid=8375607002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8386967002": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Optiver Research Platform (ORP) is a vertically integrated platform team that manages both high-performance compute infrastructure and the software platform layered on top. ORP enables Optiver’s global research teams to define and execute large-scale computational problems such as simulations and model training through streamlined orchestration of complex workflows. By owning the full stack, from datacenter hardware to distributed research tooling, ORP provides the fastest possible turnaround time for experiments and continually expands Optiver’s ability to generate insights from the markets we operate in.\nWhat you’ll do\nAs a Senior Software Engineer, your key responsibilities include:\nExpanding the Optiver Research Platform’s capabilities by building features and improving performance across service orchestration, job scheduling, cluster management, big-data processing, and other core services that business teams directly interface with\nBuilding and evolving a fully managed compute & data platform layer for improved scale & reliability in Python & Rust\nExploring cutting-edge technologies and integrate them into Optiver’s research workflows to enhance performance and allow…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8386967002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Chicago, Illinois, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-01-22",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Rust",
+    "Distributed systems",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b3f58312",
+   "title": "Software Engineer - Research Platform",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8386967002/?gh_jid=8386967002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8402079002": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "As an FPGA Engineer, you’ll work side-by-side with teammates to build real-world applications that power a global trading firm. You’ll create solutions with nanosecond response times, highly parallelized algorithms, and customized low-level networking that solve business challenges effectively and efficiently. Collaborating closely with our business, you’ll have in-depth insight into a problem before developing the solution.\nOptiver is building with cutting edge AI technology in the most competitive, data rich landscapes in the world: financial markets. That means no two days are the same, and every day brings new, exciting technical challenges to solve.\nWhat you’ll do\nYour onboarding\nIn the first eight weeks, you will participate in Optiver’s comprehensive Global Academy and be equipped with the knowledge needed to make an impact the moment you join your team. The comprehensive training covers trading theory and Optiver’s tech stack to hone your skills for your role. In addition, you will be paired with a dedicated mentor who will empower you to take ownership of your work and make a difference at the firm.\nYour responsibilities\nAccelerate network infrastructure and trading…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8402079002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Chicago, Illinois, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-21",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "24de6a5a",
+   "title": "Graduate FPGA Engineer (2027 Start - Chicago)",
+   "track": "FPGA/RTL",
+   "url": "https://www.optiver.com/join-us/jobs/8402079002/?gh_jid=8402079002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Optiver is supportive of US immigration sponsorship for this role.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8405271002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Optiver is a seeking a Machine Learning Performance Engineer to join our team, focusing on a pivotal AI initiative. This role would offer the opportunity to have significant impact across Machine Learning infrastructure, training, and inference challenges to advance our futures trading strategies.\nWhat you'll do\nAs a Machine Learning Performance Engineer, your key responsibilities include:\nBuilding scalable and robust training and inference pipelines for deep learning\nDiving into internals of open-source deep learning frameworks and enhance their functionality\nIdentifying and eliminate performance bottlenecks\nCollaborating closely with researchers and other engineers\nDeveloping an in-depth understanding of trading systems\nWhat you’ll get\nYou’ll join a culture of collaboration and excellence, surrounded by curious thinkers and creative problem-solvers. Motivated by a passion for continuous improvement, you’ll thrive in a supportive, high-performing environment alongside talented colleagues, collectively tackling some of the toughest challenges in the financial markets.\nIn addition, you’ll receive:\nThe opportunity to work alongside best-in-class professionals from over 40 different…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8405271002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-02-05",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "Python",
+    "C++",
+    "Linux",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7e646c5e",
+   "title": "Machine Learning Performance Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8405271002/?gh_jid=8405271002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8450243002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "As a Graduate Software Developer at Optiver, you’ll work at the forefront of innovation, developing innovative solutions that enable us to respond to the financial markets at lightning-fast speeds. You’ll take ownership of critical projects, constantly innovating and optimising code to keep our firm competitive in the ever-evolving capital markets.\nIf you own superior problem-solving and enjoy exploring complex technical ideas, you are the ideal candidate for this role. Join us and be a part of a dynamic team where you can make a meaningful impact.\nPlease note, our formal applications for Graduate opportunities are currently closed. We are seeking expressions of interest for our 2026 campaign and would love to hear from you! Please complete this application to join our 'Talent Community' so that we can keep you up to date with suitable upcoming vacancies.\nWhat you’ll do\nYour onboarding and training\nKickstart your training in the Optiver Tech Academy, our global training program in Amsterdam. As part of the comprehensive training program, you’ll master the principles, systems and technologies used to build Optiver’s industry-leading trading systems, as well as discover how we work…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8450243002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, Australia"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-03-05",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3f3f41e6",
+   "title": "Expressions of Interest - Graduate Software Developer 2027",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8450243002/?gh_jid=8450243002",
+   "version": "6-a5332a79",
+   "visa": "No",
+   "visa_evidence": "An Australian or New Zealand Citizen, Australian Permanent Resident or able to provide evidence of full working rights.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8452858002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "Optiver is building its Digital Assets trading capabilities and is looking for a Cloud Infrastructure Engineer. This role sits in the Global Cloud Platforms team and will report to the Global Head of Cloud Platforms.\nYou will help build the foundations for a new trading tenancy on Optiver’s existing cloud platform. With a mature hybrid cloud infrastructure already in place, this role allows you to optimize it for the unique operational and performance needs of digital assets trading. Your focus in this role will be on extending our cloud platform to meet the performance demands of a latency-sensitive, always-on trading environment.\nYou’ll be accountable for delivering a secure, performant, and robust infrastructure that directly supports trading outcomes - stability, latency, resilience, and safe change in the digital assets space.\nWhat you'll do\nDesign low-latency infrastructure using cloud primitives and optimized configurations.\nOwn and enhance cloud infrastructure performance setups.\nBuild and run high-throughput, resilient connectivity patterns for exchange integrations.\nDrive security hygiene both on and off cloud with secrets management, network segmentation and traffic…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8452858002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-03-11",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Go",
+    "Linux",
+    "CI/CD",
+    "Cloud",
+    "Terraform",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d9eceb1d",
+   "title": "Cloud Infrastructure Engineer - Digital Assets",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8452858002/?gh_jid=8452858002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8459273002": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for an experienced Production Software Engineer with responsibilities for building our infrastructure and automating our trading production environment. This team occupies a wide intersection of stakeholders across the business from operations to development, specifically focusing on scaling up change, increasing robustness, and reducing overhead. Your contributions have the potential to directly enable a faster and safer innovation cycle for Optiver.\nWhat you’ll do\nDesign and build deployment pipelines that improve how changes enter production, from validation through to rollout and verification, considering efficiency, risk management and safety of the process\nBuild and maintain production environment monitoring infrastructure, focusing on incident detection, operations visibility, and alerting\nDevelop tooling and automation to reduce operational friction, improve environment consistency, and increase reliability\nCollaborate with stakeholders across operations, development, and infrastructure to establish and refine feedback loops across all aspects of production management\nCollaborate with engineers in our global offices to align our production…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8459273002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Chicago, Illinois, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-05-01",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Rust",
+    "Go",
+    "Linux",
+    "CI/CD",
+    "Docker",
+    "Kubernetes"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2e427a7b",
+   "title": "Senior Production Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8459273002/?gh_jid=8459273002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8482419002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "As a Linux Engineer in the Global Linux team, you will design, build and operate the critical infrastructure that powers our trading environment. The team owns both large-scale bare-metal Linux platforms and on-prem Kubernetes clusters across our global datacenters.\nYou will play a key role in evolving our Kubernetes platform while continuing to support and improve our high-performance Linux estate.\nWhat you’ll do\nDesign, deploy and operate on-prem Kubernetes clusters in a bare-metal environment (Rancher-managed)\nMaintain and improve our bare-metal Linux infrastructure, including provisioning, lifecycle management and performance tuning\nOwn and operate core Kubernetes components including Cilium (CNI), ArgoCD (GitOps), and Rancher\nBuild and maintain CI/CD workflows for infrastructure and cluster deployments using ArgoCD and GitHub Actions\nDevelop and maintain infrastructure as code using Terraform and bespoke on-prem systems\nParticipate in on-call rotation covering both Kubernetes clusters and other Linux-based production systems\nDrive reliability, scalability and performance improvements across both containerized and non-containerized workloads\nContribute to monitoring,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8482419002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-05-04",
+   "region": "APAC",
+   "skills": [
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Kubernetes",
+    "Terraform",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e077b4f2",
+   "title": "Linux Systems Engineer - Bare Metal & Kubernetes",
+   "track": "Embedded/Firmware",
+   "url": "https://www.optiver.com/join-us/jobs/8482419002/?gh_jid=8482419002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8521309002": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for Senior Software Engineers to join our High-Frequency Trading (HFT) team in Austin, TX. Our HFT team is comprised of software engineers and researchers who design, improve and execute fully automated trading strategies using machine learning. As a senior engineer, you’ll lead complex technical projects, help shape the direction of our trading infrastructure, and work closely with teams to share knowledge and drive technical progress.\nOur software engineers work on some of the most challenging algorithmic problems in the world. The team owns the problem end to end, from data to simulation to the execution of orders in production. The system is built to be robust, enabling research at scale while running complex machine learning models with low latency across thousands of financial instruments.\nWhat you’ll do\nEstablish vision and technical direction for machine learning-driven trading systems that help maintain our position as a leading team in futures and equities trading\nPartner deeply with researchers to solve complex, high-value business problems\nBuild and maintain end-to-end trading infrastructure, from research to production execution\nPush frequent,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8521309002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Austin, Texas, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-23",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Linux",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7d0709ef",
+   "title": "Senior Software Engineer C++",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8521309002/?gh_jid=8521309002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8521354002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Optiver is seeking Software Engineers specializing in the US cash equities and US ETF markets to help lead our continued rapid growth across cash equities. Our Software Engineers lead large technical projects, help set the direction for our trading infrastructure, and leverage technology to enable business success.\nOur cash equities engineering team is building out systems that must ingest and react to market data feeds from major US exchanges in microseconds or less, efficiently price and hedge positions of single stocks and ETFs and execute orders with extremely low error tolerance. We continually refine, store, and analyze terabytes of data produced by market activity and our trading systems. Our user interfaces must present coherent, responsive real-time visualizations of market activity and system performance while providing intuitive control of a highly complex system. Our core systems must provide a stable, performant, and trusted foundation on which our systems are built.\nWhat you’ll do:\nIn this role you will be building out functionality across simulation, research, and production systems. Specifically, you will:\nHelp establish the vision and technical direction for…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8521354002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-24",
+   "region": "Other",
+   "skills": [
+    "C",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "31c97480",
+   "title": "Software Engineer - Equities/ETFs",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8521354002/?gh_jid=8521354002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8521364002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for Software Engineers to join our High-Frequency Trading (HFT) team in New York City. Our HFT team is comprised of software engineers and researchers who design, improve and execute fully automated trading strategies using machine learning. As a software engineer, you’ll work on complex technical projects, help shape the direction of our trading infrastructure, and work closely with teams to share knowledge and drive technical progress.\nOur software engineers work on some of the most challenging algorithmic problems in the world. The team owns the problem end to end, from data to simulation to the execution of orders in production. The system is built to be robust, enabling research at scale while running complex machine learning models with low latency across thousands of financial instruments.\nWhat you’ll do\nPartner deeply with researchers to solve complex, high-value business problems specific to our equity and ETF systems\nBuild and maintain end-to-end trading infrastructure, from research to production execution\nPush frequent, impactful code changes to the production environment\nContribute to the Optiver stack and our pricing, research and trading models…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8521364002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-24",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Linux",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2d509492",
+   "title": "Software Engineer - C++",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8521364002/?gh_jid=8521364002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8546763002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "WHO WE ARE\nOptiver is a proprietary trading firm and global market maker. Founded in 1986 in Amsterdam, we have grown to around 2,000 people across offices in Europe, the Americas, and Asia Pacific. We provide liquidity to financial markets using our own capital, at our own risk — trading a broad range of listed derivatives, cash products, and commodities.\nOur Singapore office is a key APAC hub, and home to our APAC options trading technology. From Singapore we trade a growing book of commodities across India, China, Australia, and global markets — spanning both listed and over-the-counter products.\nWHAT YOU'LL DO\nWe're looking for an experienced C++ software engineer to join our commodities technology team in Singapore, working closely with the trading desk. You'll build and evolve the systems that price, quote, and execute in our commodity markets — and just as importantly, the data, research, and backtesting infrastructure that powers our systematic and research-driven strategies. The work sits at the intersection of engineering, quantitative research, and trading, with immediate and measurable impact on the business. Your responsibilities will include:\nPartner closely with…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8546763002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-05-20",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "07d47f2d",
+   "title": "C++ Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8546763002/?gh_jid=8546763002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 3 years' experience as a software engineer working on distributed, low-latency, or data- and research-heavy systems."
+  },
+  "8565971002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "Data is the foundation of every trading decision we make. From financial instruments and corporate actions to market calendars, counterparty data, and alternative datasets, the breadth and complexity of reference data continues to grow alongside the increasing sophistication and interconnected nature of global markets. We are looking for a Software Engineer to join our Global Data Engineering team to expand the coverage, quality, and robustness of our reference data products, which power low, medium, and high frequency trading strategies across the firm.\nWhat you'll do:\nEstablish vision and technical direction for major initiatives across our reference data platform\nExpand and harden existing reference data products — improving coverage across asset classes and datasets, raising data quality, and increasing operational robustness\nDesign, develop, support, and maintain critical components of our data infrastructure that traders and researchers rely on every day\nEnsure new and existing programs adhere to our coding, architectural, and operational standards\nDevelop a deep understanding of trading, exchanges, and the diverse data domains that underpin them\nCollaborate deeply with…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8565971002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-05-29",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "C#"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f7d472a3",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8565971002/?gh_jid=8565971002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8576683002": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Our engineers build the systems that power Optiver's trading business, solving complex technical problems at massive scale where performance, reliability and speed are critical.\nWe're hiring senior engineers across five Trading Strategies teams in our Chicago office. You'll work directly with traders and researchers, owning systems and workflows end-to-end across the stack: from real-time trading infrastructure and execution through to tools, analytics and decision-support. The problems are fast-moving, the feedback loop is short and your impact is directly visible across system behavior, execution quality and trading performance.\nWhat you'll do\nDepending on the team and area of focus, engineers may work on everything from ultra-low-latency systems that execute trades in live markets to large-scale research and simulation platforms that process vast amounts of data.\nWe have opportunities across the following teams:\nResearch & Simulation: Build the infrastructure and workflows that power systematic and semi-systematic trading, enabling large-scale experimentation, robust backtesting, and data-driven strategy development.\nLow Latency Execution Strategy: Develop systems and run…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8576683002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Chicago, Illinois, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-06-26",
+   "region": "Other",
+   "skills": [
+    "C",
+    "C++",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "df304def",
+   "title": "Software Engineer - Trading Strategies",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8576683002/?gh_jid=8576683002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8583399002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Every major business function, including Finance, People, Procurement, Tax, and Compliance, operates on its own version of the truth: fragmented, siloed, and manually managed. You'll build the governed data foundation that replaces this, greenfield, on a modern stack, with real architectural ownership and production delivery in your hands.\nThe Problem You're Solving\nOne truth across multiple domains. Multiple business functions. Multiple definitions of the same metrics. Your role is designing and building the unified semantic layer that brings this together. This is a real modelling challenge where getting the business logic right matters as much as getting the code right.\nGovernance that's engineered, not bolted on. Lineage, access control, column masking, PII classification, and data stewardship are designed into every domain from day one using Unity Catalog and DataHub. The goal is a governance model rigorous enough to hold up to regulatory scrutiny and trusted enough that business teams stop building their own extracts.\nThe data layer that AI depends on. Optiver is building conversational analytics and AI agents that query business data through a semantic layer. What…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8583399002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-06-09",
+   "region": "Other",
+   "skills": [
+    "SQL",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "4f5d43de",
+   "title": "Senior Data Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8583399002/?gh_jid=8583399002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "8+ years of experience designing and building production data pipelines, data models, and analytical data solutions"
+  },
+  "8602130002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "The Global Production Operations Engineering (ProdOps) team is responsible for maintaining and scaling Optiver’s low-latency trading systems. The team ensures a safe, stable, and efficient production environment while supporting profitability and sustainable growth across various regions. Collaborating closely with traders, development, and operational teams, the engineer will deploy, monitor, troubleshoot, and optimize our trading infrastructure to enhance reliability, performance, and automation.\nWHO WE ARE\nOptiver is a global market maker founded in Amsterdam, with offices in London, Chicago, Austin, New York, Sydney, Shanghai, Hong Kong, Singapore, Taipei and Mumbai. Established in 1986, today we are a leading liquidity provider, with close to 2,000 employees in offices around the world, united in our commitment to improve the market through competitive pricing, execution and risk management. By providing liquidity on multiple exchanges across the world in various financial instruments we participate in the safeguarding of healthy and efficient markets. We provide liquidity to financial markets using our own capital, at our own risk, trading a wide range of products: listed…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8602130002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Sydney, Australia"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-06-23",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "SQL",
+    "Linux",
+    "CI/CD",
+    "Distributed systems",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3d39638c",
+   "title": "Production Operations Engineer (Trading Systems / SRE / Application Support)",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8602130002/?gh_jid=8602130002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Guided relocation, a competitive relocation package and visa sponsorship where necessary.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8618939002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Every major business function, including Finance, People, Procurement, Tax, and Compliance, operates on its own version of the truth: fragmented, siloed, and manually managed. You'll build the governed data foundation that replaces this, greenfield, on a modern stack, with real architectural ownership and production delivery in your hands.\nThe Problem You're Solving\nOne truth across multiple domains. Multiple business functions. Multiple definitions of the same metrics. Your role is designing and building the unified semantic layer that brings this together. This is a real modelling challenge where getting the business logic right matters as much as getting the code right.\nGovernance that's engineered, not bolted on. Lineage, access control, column masking, PII classification, and data stewardship are designed into every domain from day one using Unity Catalog and DataHub. The goal is a governance model rigorous enough to hold up to regulatory scrutiny and trusted enough that business teams stop building their own extracts.\nThe data layer that AI depends on. Optiver is building conversational analytics and AI agents that query business data through a semantic layer. What…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8618939002",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, Australia"
+   ],
+   "min_years": 12,
+   "missing_days": [],
+   "posted_at": "2026-07-03",
+   "region": "APAC",
+   "skills": [
+    "SQL",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "ad9cbb26",
+   "title": "Principal Data Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8618939002/?gh_jid=8618939002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Guided relocation, a competitive relocation package and visa sponsorship where necessary.",
+   "years_by_degree": {},
+   "years_evidence": "12+ years of experience designing and building production data solutions, with a track record of leading complex technical initiatives end-to-end."
+  },
+  "8618940002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Every major business function, including Finance, People, Procurement, Tax, and Compliance, operates on its own version of the truth: fragmented, siloed, and manually managed. You'll build the governed data foundation that replaces this, greenfield, on a modern stack, with real architectural ownership and production delivery in your hands.\nThe Problem You're Solving\nOne truth across multiple domains. Multiple business functions. Multiple definitions of the same metrics. Your role is designing and building the unified semantic layer that brings this together. This is a real modelling challenge where getting the business logic right matters as much as getting the code right.\nGovernance that's engineered, not bolted on. Lineage, access control, column masking, PII classification, and data stewardship are designed into every domain from day one using Unity Catalog and DataHub. The goal is a governance model rigorous enough to hold up to regulatory scrutiny and trusted enough that business teams stop building their own extracts.\nThe data layer that AI depends on. Optiver is building conversational analytics and AI agents that query business data through a semantic layer. What…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8618940002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, Australia"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-07-03",
+   "region": "APAC",
+   "skills": [
+    "SQL",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b93fdf63",
+   "title": "Senior Data Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8618940002/?gh_jid=8618940002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Guided relocation, a competitive relocation package and visa sponsorship where necessary.",
+   "years_by_degree": {},
+   "years_evidence": "8+ years of experience designing and building production data solutions, with a track record of leading complex technical initiatives end-to-end."
+  },
+  "8622246002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Our cash equities engineering team is building out systems that must ingest and react to market data feeds from major US exchanges in microseconds or less, efficiently price and hedge positions of single stocks and ETFs and execute orders with extremely low error tolerance. We continually refine, store, and analyze terabytes of data produced by market activity and our trading systems. Our user interfaces must present coherent, responsive real-time visualizations of market activity and system performance while providing intuitive control of a highly complex system. Our core systems must provide a stable, performant, and trusted foundation on which our systems are built\nYou'll build the Quantitative Research framework at the core of our systematic equities business. The framework models how trading strategies would behave against historical market data, allowing researchers to test ideas before they ever reach production. The same framework researchers use to develop and test new trading ideas is the one that powers production, meaning the systems you build have a direct impact on what the desk can research, deploy and trade.\nWorking alongside quant researchers and traders, you'll…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8622246002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-10",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Cloud",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0c51cb29",
+   "title": "Software Engineer - Research Infrastructure",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8622246002/?gh_jid=8622246002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8623927002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "chinacareers@optiver.com.au",
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "As a Software Developer Intern at Optiver, you’ll work alongside experienced engineers to develop innovative solutions that enable us to respond to the financial markets at lightning-fast speeds. In just a few weeks, you could develop applications that contribute towards our trading success.\nBy the end of the 8-week internship, you’ll have deepened your understanding of how technology is used in the quantitative trading industry. Plus, if you’ve excelled over the summer, you’ll receive an offer to return as a Graduate Software Developer.\nWhat you’ll do:\nLed by our in-house education team that consists of ex-traders and engineers, you’ll delve into advanced engineering concepts and lead innovative projects, during our world-class training program.\nIn just a few weeks, you'll have the opportunity to manage a project from end-to-end, learn how to work with a complex code base and make impactful contributions to production systems. You’ll get to work on real trading and IT problems, both technically and functionally, to improve our trading success.\nYou will also be able to build the compute platform and libraries for large scale machine learning model training and simulation…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8623927002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-12",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "C#",
+    "Java",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a9330fb2",
+   "title": "2027 Shanghai Software Developer Summer Internship",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8623927002/?gh_jid=8623927002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8625628002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "Introduction:\nWe are seeking a senior software engineer who has built real agentic systems, thinks deeply about how to evaluate agents and understands how to deliver reliable AI products. In this role, you’ll work within our AI Engineering team and contribute to the platform that helps traders, researchers and engineers build trusted AI applications. You’ll have opportunities to work across the full lifecycle from model inference, evaluation, deployment and observability of agents solving real business outcomes.\nKey Responsibilities:\nArchitect, develop and operate our internal AI Engineering platform\nDesign and implement evaluations for agents across a range of tasks, developing robust ways to measure quality, reliability, and business impact\nWork closely with internal partner teams building their own applications and workflows with AI\nUnderstand the model provider landscape and the strengths/weaknesses of different model families\nCollaborate within the global AI Engineering team to share perspectives from your local customers\nProduce high-quality, unit-tested code and uphold consistent style and documentation through code reviews and CI/CD practices\nTroubleshoot and debug AI…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8625628002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2026-07-08",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e712665f",
+   "title": "AI Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8625628002/?gh_jid=8625628002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 4 years of professional software or ML engineering experience"
+  },
+  "8632528002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for a Quantitative Developer to join our Pricing Data Group (PDG) in Amsterdam. Pricing Data Group builds and runs the systems that produce the pricing data the trading floor and systematic research desks across the firm depend on, both live and over many years of history. PDG sits at the intersection of pricing automation, quantitative research and data platform engineering. Rather than building infrastructure for others to consume, we build the pricing data products that researchers and traders use directly to develop and deploy new trading strategies. Researchers across the firm build real alpha-generating work on top of what we ship, extending Optiver's trading reach beyond the high-frequency market making the firm is built on, into systematic and longer-horizon strategies.\nWhat you'll do:\nYou'll see the engineering decisions you make - about data shape, replay performance, external coverage - land directly in what kinds of research the firm attempts next;\nYou'll work closely with traders, researchers and platform teams to build and run the pricing data systems the firm trades and prices off - both live and across many years of history;\nPDG owns the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8632528002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-14",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "322deca5",
+   "title": "Quantitative Developer - Pricing Data",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8632528002/?gh_jid=8632528002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8633966002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "chinacareers@optiver.com.au",
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "As a Machine Learning Engineer Intern at Optiver, you’ll work alongside experienced engineers on high-performing systems that respond to live financial markets in real time.\nYou’ll contribute to the compute platforms and libraries that support large-scale machine learning model training and simulation workloads, gaining hands-on experience applying modern ML techniques to real quantitative trading problems. Within weeks, you could be building tools or models that run in production and directly support our trading strategies.\nBy the end of the 8-week internship, you’ll have a clear and practical understanding of how technology and ML techniques are used in the quantitative trading industry. Plus, if you’ve excelled over the summer, you’ll receive an offer to return as a Machine Learning Engineer.\nWhat you’ll do:\nLed by our in-house education team that consists of ex-traders and engineers, you’ll delve into advanced engineering concepts and lead innovative projects, during our world-class training program.\nIn just a few weeks, you'll have the opportunity to:\nGain first-hand experience applying the latest ML methodologies to quantitative trading problems.\nHelp build the compute…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8633966002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-12",
+   "region": "APAC",
+   "skills": [
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6a7b8ef5",
+   "title": "2027 Shanghai Machine Learning Engineer Summer Internship",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8633966002/?gh_jid=8633966002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8644364002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "chinacareers@optiver.com.au",
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "At Optiver, FPGAs play a critical role in executing successful trades. With no external clients, we operate in a fast feedback, quick release environment.\nAs a FPGA Developer Intern at Optiver, you’ll work alongside experienced hardware engineers to ensure we have the fastest and most reliable trading systems in the industry. You’ll constantly be innovating with new technology in the hardware space, ensuring our latency is optimised to nanoseconds.\nBy the end of the 8-week internship, you’ll have deepened your understanding of how technology is used in the quantitative trading industry. Plus, if you’ve excelled over the summer, you’ll receive an offer to return as a Graduate FPGA Developer.\nWhat you’ll do:\nLed by our in-house education team that consists of ex-traders and engineers, you’ll delve into advanced engineering concepts and lead innovative projects, during our world-class training program. In just a few weeks, you’ll develop latency-critical applications that contribute towards our trading success.\nDuring the internship, you will be paired with one of Optiver’s seasoned FPGA developers, providing you exposure to a variety of areas, including:\nDesigning highly accurate…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8644364002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-12",
+   "region": "APAC",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "Xilinx/AMD FPGA",
+    "Ethernet",
+    "TCP/IP",
+    "Python",
+    "C++",
+    "Linux",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3e8d1fcc",
+   "title": "2027 Shanghai FPGA Developer Summer Internship",
+   "track": "FPGA/RTL",
+   "url": "https://www.optiver.com/join-us/jobs/8644364002/?gh_jid=8644364002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8644425002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for a software engineer to join our real-time pricing systems team. Team builds and runs the highly reliable, traceable and scalable pricing platform responsible for automated real-time pricing of millions of derivative contracts listed on 70+ exchanges. We continuously need to react to the new low latency pricing signals and instruct our execution to update our prices in all affected instruments. At the same time we need to continuously produce large volumes of various pricing datasets allowing us to trade, analyze and breakdown our trade quality, visualize and understand our positions, run automation, systematic analysis and trading strategies. All of this while allowing for a rapid development and pricing model research cycle with multiple releases per day.\nWhat you’ll do:\nWork directly with trading, researchers and other development teams in tightly knit working groups being responsible for overall success of the projects. We are not afraid of crossing team boundaries, learn about each other’s domain and apply this expertise in practice.\nApply your engineering background to translate business problems into robust, production grade software\nWork on our…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8644425002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-22",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a0363872",
+   "title": "Software engineer - Real-Time Pricing",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8644425002/?gh_jid=8644425002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8693151002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "At Optiver, the velocity of our software development is a critical part of our competitive advantage. Our ability to compete depends on how quickly new ideas can move from insight to production. The Developer Experience team is a strategic engineering function with a clear mandate: improve the development lifecycle across the company in ways that accelerate delivery and reduce our time to market. We build the tools, systems, and platforms that shape how software is developed at Optiver.\nThe Build Platform sits at the heart of that lifecycle. Every change an engineer makes flows through it. When builds are fast, correct, and reproducible, engineers stay in flow, receive fast and trustworthy feedback, and shipping changes becomes routine. When builds are slow or unreliable, every team in the company pays the tax, one slow feedback loop at a time.\nWe’re looking for a strong engineer with a passion for improving developer productivity, a deep interest in build systems, and the experience to design and operate platforms at scale. You’ll join a growing global Developer Experience team and help shape the future of how software is built, tested, and delivered at Optiver, enabling both…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8693151002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-12",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Git",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1b612672",
+   "title": "Software Engineer - Build Platform",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8693151002/?gh_jid=8693151002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8713409002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "As a Software Engineering Intern, you will work side-by-side with your mentor and teammates to build software for Optiver’s real-time trading environment. You will work on projects that further develop and optimize our systems, testing and shipping code with guidance from experienced engineers and seeing how your work performs in production. In our business, where markets are always evolving, each day brings new engineering problems shaped by live conditions, performance requirements and system reliability.\nOptiver is building with cutting edge AI technology in the most competitive, data rich landscapes in the world: financial markets. That means no two days are the same, and every day brings new, exciting technical challenges to solve.\nWhat you’ll do\nDuring the ten-week internship, you will be mentored by Optiver engineers and work on projects that improve the systems, tools and infrastructure behind our trading decisions. You will:\nBuild a strong foundation in trading fundamentals, from theoretical concepts and financial markets to strategies and the technology that supports them\nWork closely with senior engineers and traders to design, develop, test, and ship your code to…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8713409002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-17",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "Python",
+    "C++",
+    "Java"
+   ],
+   "source": "greenhouse",
+   "text_hash": "449703e2",
+   "title": "Software Engineer Internship (2027 Start)",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8713409002/?gh_jid=8713409002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8713435002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "As a Software Engineering Intern, you will work side-by-side with your mentor and teammates to build software for Optiver’s real-time trading environment. You will work on projects that further develop and optimize our systems, testing and shipping code with guidance from experienced engineers and seeing how your work performs in production. In our business, where markets are always evolving, each day brings new engineering problems shaped by live conditions, performance requirements and system reliability.\nOptiver is building with cutting edge AI technology in the most competitive, data rich landscapes in the world: financial markets. That means no two days are the same, and every day brings new, exciting technical challenges to solve.\nWhat you’ll do\nDuring the ten-week internship, you will be mentored by Optiver engineers, play a key role in advancing our world-class trading systems and work on projects that push the boundaries of performance and efficiency. You will:\nBuild a strong foundation in trading fundamentals, from theoretical concepts and financial markets to strategies and the technology that supports them\nWork closely with senior engineers and traders to design,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8713435002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-17",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "Python",
+    "C++",
+    "Java"
+   ],
+   "source": "greenhouse",
+   "text_hash": "695b069f",
+   "title": "Software Engineer Internship (2027 Start)",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8713435002/?gh_jid=8713435002",
+   "version": "6-a5332a79",
+   "visa": "No",
+   "visa_evidence": "For this internship, Optiver is unable to provide visa sponsorship, visa extension support, or other immigration support.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8713775002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "Optiver FPGA Engineers build hardware systems where nanoseconds matter. Their work spans highly parallel algorithms, low-level networking and latency-critical applications that operate in live markets. They work closely with traders, software engineers and researchers to understand how trading strategies behave in production, then turn that context into systems that are fast, reliable and efficient.\nOptiver is building with cutting edge AI technology in the most competitive, data rich landscapes in the world: financial markets. That means no two days are the same, and every day brings new, exciting technical challenges to solve.\nWhat you’ll do\nGet ready for a ten-week internship where you’ll be immersed in the systems behind Optiver’s trading. As Optiver’s FPGA Engineer Intern, you’ll own a project connected to our live trading systems, experiencing tight feedback loops and shipping your code to production alongside our Engineers and Traders. You’ll work side-by-side with your mentor to build latency-critical applications, parallel systems and networking interfaces, giving you a clear view of how low-level engineering decisions connect to trading outcomes. You’ll tackle real…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8713775002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-17",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL"
+   ],
+   "source": "greenhouse",
+   "text_hash": "6317af49",
+   "title": "FPGA Internship (2027 Start)",
+   "track": "FPGA/RTL",
+   "url": "https://www.optiver.com/join-us/jobs/8713775002/?gh_jid=8713775002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8725507002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "WHAT YOU’LL DO\nWe are now looking for a Software Engineer to join the China Options team. You will be responsible for setting architectural direction for parts of our system, delivering large bodies of well-engineered code and owning projects that directly impact Optiver’s cutting-edge trading systems. You will collaborate with fellow Engineers, Traders and Researchers to develop a deep understanding of trading, exchanges and what the 'machine' is doing. You're not attached to tools and technologies, you focus on solving problems. Your challenge is to further innovate and maintain the foundation underlying our wider infrastructure.Some of the things you could be involved in are:\nOwn the design, development and deployment of services that comprise our globally distributed trading platform\nBuild partnerships across the business to ensure we're feeding the best ideas into our solutions\nBuild automated trading stack that runs machine learning models over high-performance servers to execute high-quality trades in low-latency\nContinuously improve our trading systems and strategies to optimize for the ever-evolving markets\nThe difference with technology at Optiver is how fast the pace…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8725507002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-08-18",
+   "region": "APAC",
+   "skills": [
+    "C++",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e2e68c58",
+   "title": "C++ Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8725507002/?gh_jid=8725507002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "You have at least 3 years’ work experience as a Software Engineer"
+  },
+  "8725511002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "WHAT YOU’LL DO\nAs a Software Engineer, you will be responsible for setting architectural direction for parts of our system, delivering large bodies of well-engineered code and owning projects that directly impact Optiver’s cutting-edge trading systems. You will collaborate with fellow Engineers, Traders and Researchers across global offices to develop a deep understanding of trading, exchanges and what the 'machine' is doing. You'll work with cutting-edge AI development tools and have the autonomy to shape how AI agents are integrated into our engineering workflows. Your challenge is to further innovate and maintain the foundation underlying our wider infrastructure.\nSome of the things you could be involved in are:\nOwn the design, development and deployment of services that comprise our globally distributed trading platform\nBuild partnerships across the business to ensure we're feeding the best ideas into our solutions\nBuild automated trading stack that runs machine learning models over high-performance servers to execute high-quality trades in low-latency\nLeverage AI agents to automate and accelerate engineering and research workflows, from code generation to experiment…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8725511002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-08-18",
+   "region": "APAC",
+   "skills": [
+    "CI/CD",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2ff534cc",
+   "title": "Senior Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8725511002/?gh_jid=8725511002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "You have at least 3 years’ work experience as a Software Engineer"
+  },
+  "8732435002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands",
+    "United Kingdom"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "We are hiring experienced ASIC Physical Design Engineers to take our custom silicon from RTL to GDSII and into the heart of Optiver's global trading systems. You'll drive the digital back-end flow for mission-critical trading blocks, achieving timing closure while optimising power and area on advanced semiconductor process nodes. You’ll work alongside engineers with decades of combined physical design and tapeout experience, and collaborate closely with our FPGA, software and trading teams to bring new silicon from concept to working system.\nHardware Engineers at Optiver build hardware-based trading systems ranging from low-latency algorithms to high-bandwidth computation. They own all aspects of the development process – from ideation to implementation – creating bespoke solutions to our most complex trading problems. Their systems have little room for failure; they add to the stability of the market, not detract from it. Our hardware engineers stay close to the business, translating complex trading challenges into dynamic, well-architected systems that make an impact in a matter of days and weeks rather than months and years.\nFinancial markets are among the most competitive,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8732435002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands; London, England, United Kingdom"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2026-09-17",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Tcl",
+    "Python",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "809d5057",
+   "title": "ASIC Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.optiver.com/join-us/jobs/8732435002/?gh_jid=8732435002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "We are looking for experienced Physical Design Engineers (6+ years) with:"
+  },
+  "8732657002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "We are hiring an experienced SoC Architect to shape and develop the next generation of custom silicon for Optiver's global trading systems. You'll architect high-performance SoCs combining CPUs with custom digital logic, exploring new ways to bring the flexibility of software and the performance of dedicated hardware together. You'll take a hands-on role in implementing these architectures on advanced semiconductor process nodes, working alongside our ASIC, FPGA, software and trading teams to bring new silicon from concept to working system.\nHardware Engineers at Optiver build hardware-based trading systems ranging from low-latency algorithms to high-bandwidth computation. They own all aspects of the development process – from ideation to implementation – creating bespoke solutions to our most complex trading problems. Their systems have little room for failure; they add to the stability of the market, not detract from it. Our hardware engineers stay close to the business, translating complex trading challenges into dynamic, well-architected systems that make an impact in a matter of days and weeks rather than months and years.\nFinancial markets are among the most competitive,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8732657002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-12-21",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "STA",
+    "SystemC",
+    "RISC-V",
+    "Tcl",
+    "Python",
+    "C",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "cd307653",
+   "title": "SoC Architect",
+   "track": "ASIC/Verification",
+   "url": "https://www.optiver.com/join-us/jobs/8732657002/?gh_jid=8732657002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats.",
+   "years_by_degree": {},
+   "years_evidence": "We are looking for an experienced SoC Architect (8+ years) with:"
+  },
+  "8732748002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "WHAT YOU’LL DO\nAs a Software Engineer, you will be responsible for setting architectural direction for parts of our system, delivering large bodies of well-engineered code and owning projects that directly impact Optiver’s cutting-edge trading systems. You will collaborate with fellow Engineers, Traders and Researchers to develop a deep understanding of trading, exchanges and what the 'machine' is doing. You're not attached to tools and technologies, you focus on solving problems. Your challenge is to further innovate and maintain the foundation underlying our wider infrastructure.\nSome of the things you could be involved in are:\nOwn the design, development and deployment of services that comprise our globally distributed trading platform\nBuild partnerships across the business to ensure we're feeding the best ideas into our solutions\nBuild automated trading stack that runs machine learning models over high-performance servers to execute high-quality trades in low-latency\nContinuously improve our trading systems and strategies to optimize for the ever-evolving markets\nThe difference with technology at Optiver is how fast the pace is, and the direct impact it has on trading. Where…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8732748002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai, China"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-08-20",
+   "region": "APAC",
+   "skills": [
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "08d5298b",
+   "title": "Senior Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8732748002/?gh_jid=8732748002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "You have at least 5 years’ work experience as a Software Engineer"
+  },
+  "8768478002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "At Optiver, we’re looking for a Software Engineer to join our Global Talent Assessment Tooling Team (GTAT), the cornerstone of our global recruitment, engaging 100,000+ users annually. You'll be instrumental in ensuring scalability and reliability of our in house built platforms. With expertise in server-side platforms and a genuine interest in UI/UX, you'll contribute to the full software development lifecycle of our global platforms, serving as the central hub for all talent assessments, training and education activities, and test authorization. Join us in shaping the future of global talent acquisition at Optiver.\nWho we are\nOptiver’s story began over 30 years ago, when we started business as a single trader on the floor of Amsterdam’s options exchange. Today, we are at the forefront of trading and technology as a leading global electronic market maker, focused on pricing, execution and risk management.\nWhat you’ll do\nAs a Software Engineer, you’ll be responsible for designing, developing, and maintaining our talent assessment tooling platform and our assessments. This critical infrastructure is key to our ability to hire at scale and speed, representing one of the first…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8768478002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-09-14",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C#",
+    "JavaScript",
+    "React",
+    "SQL",
+    "Cloud"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3c9511af",
+   "title": "Software Engineer - Talent Tooling",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8768478002/?gh_jid=8768478002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats.",
+   "years_by_degree": {},
+   "years_evidence": "Strong technical background consisting of 3+ years of experience in full stack development"
+  },
+  "8784918002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "As a Linux Engineer in the Global Linux team, you will design, build and operate the critical infrastructure that powers our trading environment. The team owns both large-scale bare-metal Linux platforms and on-prem Kubernetes clusters across our global datacenters.\nYou will play a key role in evolving our Kubernetes platform while continuing to support and improve our high-performance Linux estate.\nWhat you’ll do\nDesign, deploy and operate on-prem Kubernetes clusters in a bare-metal environment (Rancher-managed)\nMaintain and improve our bare-metal Linux infrastructure, including provisioning, lifecycle management and performance tuning\nOwn and operate core Kubernetes components including Cilium (CNI), ArgoCD (GitOps), and Rancher\nBuild and maintain CI/CD workflows for infrastructure and cluster deployments using ArgoCD and GitHub Actions\nDevelop and maintain infrastructure as code using Terraform and bespoke on-prem systems\nParticipate in on-call rotation covering both Kubernetes clusters and other Linux-based production systems\nDrive reliability, scalability and performance improvements across both containerized and non-containerized workloads\nContribute to monitoring,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8784918002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Sydney, Australia"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-08",
+   "region": "APAC",
+   "skills": [
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Kubernetes",
+    "Terraform",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "74d1c9d3",
+   "title": "Linux Systems Engineer - Bare Metal & Kubernetes",
+   "track": "Embedded/Firmware",
+   "url": "https://www.optiver.com/join-us/jobs/8784918002/?gh_jid=8784918002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8875482002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "At Optiver, the velocity of our software development is a critical part of our competitive advantage. Our ability to compete depends on how quickly new ideas can move from insight to production. The Developer Experience team is a strategic engineering function with a clear mandate: improve the software development lifecycle across the company in ways that accelerate delivery and reduce our time to market. We build the tools, systems, and platforms that shape how software is developed at Optiver.\nMany organisations are treating AI as something that helps developers work faster - we think that framing may already be out of date. Agents are now capable of doing work end-to-end, not just assisting with it - at a volume and cadence our current software development lifecycle was never designed to absorb. That shifts the problem we are trying to solve from how to make a developer faster to how to make an agent capable of running the entire lifecycle on its own both safely and efficiently.\nAs it turns out, this is more of a platform problem than a model problem. An agent is only as autonomous as the least autonomous step around it: the environment it needs and cannot provision, the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8875482002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-08",
+   "region": "Other",
+   "skills": [
+    "Git",
+    "Kubernetes"
+   ],
+   "source": "greenhouse",
+   "text_hash": "68657d0e",
+   "title": "Software Engineer - Agentic SDLC",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8875482002/?gh_jid=8875482002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8907978002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "careers@optiver.com.au",
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Who We Are\nOptiver is a global market maker founded in Amsterdam, with offices in London, Chicago, Austin, New York, Sydney, Shanghai, Hong Kong, Singapore, Taipei and Mumbai. Established in 1986, today we are a leading liquidity provider, with close to 2,000 employees in offices around the world, united in our commitment to improve the market through competitive pricing, execution and risk management. By providing liquidity on multiple exchanges across the world in various financial instruments we participate in the safeguarding of healthy and efficient markets. We provide liquidity to financial markets using our own capital, at our own risk, trading a wide range of products: listed derivatives, cash equities, ETFs, bonds and foreign currencies.\nOptiver’s Sydney office is one of the primary players within Asian markets, trading a range of products. Established in 1996, we're an active participant on the Hong Kong, Korea, Singapore, Taiwan and Japan exchanges, and act as Optiver’s APAC head office.\nWhat You’ll Do\nOptiver is looking for experienced software engineers who are interested in working on our options positional trading team. This role is tightly integrated with trading…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8907978002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Sydney, Australia"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-10-21",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "C#",
+    "Java",
+    "Distributed systems",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d2de9ecd",
+   "title": "Software Engineer (C++) - Derivatives",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8907978002/?gh_jid=8907978002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Guided relocation, a competitive relocation package and visa sponsorship where necessary.",
+   "years_by_degree": {},
+   "years_evidence": "With at least 2 years' experience as a software engineer working with distributed systems, low-latency systems, backend systems or client/server architectures."
+  },
+  "8925970002": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for Software Engineers to join our High-Frequency Trading team in Austin. Our engineers work at the intersection of research-driven trading, machine learning, ultra-low-latency software and custom hardware to build fully automated trading systems operating across global markets.\nAs a Software Engineer, you'll work directly with traders, researchers and hardware engineers to solve complex technical challenges, develop new trading strategies and build the systems that bring them to production. Our teams own problems end to end, from data ingestion, feature generation and simulation through to high-performance C++ and FPGA-based execution.\nWe're continuing to expand into new markets, products and strategies, creating opportunities to build new systems, influence technical direction and see your work directly impact live trading across the world.\nWhat you'll do\nPartner closely with traders and researchers to develop and improve research-driven, machine learning-based trading strategies.\nBuild and optimize trading infrastructure across the full lifecycle, from data ingestion, feature generation and simulation through to production execution.\nSolve challenging…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8925970002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Austin, Texas, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-30",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Linux",
+    "Distributed systems",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f0ba761d",
+   "title": "Software Engineer",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8925970002/?gh_jid=8925970002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8937609002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": "recruitment@optiver.com",
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "Optiver is looking for a Software Engineer to join our Digital Assets Team in London. In this role, you’ll build and evolve trading systems for cryptocurrency markets, working closely with traders and researchers to deliver solutions in a fast-moving and constantly changing environment.\nYou’ll play a key role in building out our digital assets platform, helping shape both the technology and engineering practices from the ground up. You’ll work side-by-side with traders and researchers, iterating quickly on ideas and translating market insights into production systems. From integrating with major centralised exchanges to improving system reliability in real-world conditions, your work will directly impact how we trade in this rapidly growing space.\nWhat you’ll do\nDesign and build trading systems for digital asset markets\nDevelop and manage connectivity to centralised exchanges such as Binance, Deribit, and OKX\nWork directly with traders and researchers to prototype and iterate on trading strategies\nImprove system reliability through automation, monitoring, and robust recovery mechanisms\nTroubleshoot issues across trading systems and exchange integrations\nContribute to architecture…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8937609002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-11",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Cloud",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "37a5cb24",
+   "title": "Software Engineer - Digital Assets",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8937609002/?gh_jid=8937609002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8971183002": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "We are looking for an experienced technical leader to lead our US Production Software Engineering team and drive the evolution of Optiver’s global Production Control Plane.\nThe Production Control Plane governs how production workloads are defined, validated, deployed, scheduled and controlled across our globally distributed trading environment. It provides the systems, APIs and workflows that enable engineers, operators and automated systems to make production changes safely and efficiently.\nOur ambition is to evolve our existing regional systems into a globally consistent platform that spans both bare-metal and Kubernetes-based environments. The platform needs to scale not only with the growth of our trading environment, but also with the increasing volume and velocity of change enabled by AI and agentic software development.\nThis is a hands-on technical leadership role. You will combine people leadership and delivery with ownership of technical strategy and architecture. You will need the depth to challenge designs, guide architectural trade-offs, unblock engineers and occasionally contribute to code.\nWhat you'll do\nSet the global strategy, architecture and roadmap for the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8971183002",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Chicago, Illinois, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-12-17",
+   "region": "Other",
+   "skills": [
+    "Kubernetes",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d614f5c0",
+   "title": "Production Software Engineering Team Lead",
+   "track": "Software",
+   "url": "https://www.optiver.com/join-us/jobs/8971183002/?gh_jid=8971183002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8972196002": {
+   "city": "Amsterdam",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "Netherlands"
+   ],
+   "country": "Netherlands",
+   "desc_complete": true,
+   "excerpt": "We are looking for exceptional graduate engineers to develop custom silicon for Optiver's global trading systems. As a Graduate ASIC Front-End Design Engineer, you'll design high-performance digital architectures for mission-critical trading and networking blocks on advanced semiconductor process nodes. From architecture and RTL design through verification and synthesis, you'll work alongside experienced ASIC, FPGA and software engineers, as well as traders, to bring new silicon from concept to working system.\nFinancial markets are among the most competitive, data-rich environments in the world. As markets evolve, so do our engineering challenges, with decisions at the chip level opening up new ways to gain an edge. With advanced design tools and compute resources at your disposal, you'll have the freedom to experiment with technologies beyond their conventional applications and help push the boundaries of what AI makes possible in hardware development.\nWHAT YOU'LL DO:\nYour onboarding\nYou will participate in Optiver’s comprehensive Global Academy and be equipped with the knowledge needed to make an impact the moment you join your team. The comprehensive training covers trading…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8972196002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Amsterdam, North Holland, Netherlands"
+   ],
+   "min_years": 0,
+   "missing_days": [],
+   "posted_at": "2026-12-18",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "Computer architecture",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7b320591",
+   "title": "Graduate ASIC Front-End Design Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://www.optiver.com/join-us/jobs/8972196002/?gh_jid=8972196002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "Competitive relocation packages and visa sponsorship where necessary for expats",
+   "years_by_degree": {},
+   "years_evidence": "Graduating between August 2024 and August 2027, with a maximum of 3 years of work experience"
+  },
+  "8985364002": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Optiver",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "We are looking for exceptional graduate engineers to take our custom silicon from RTL to GDSII and into the heart of Optiver's global trading systems. As a Graduate ASIC Physical Design Engineer, you'll contribute to the digital back-end flow for mission-critical trading blocks, achieving timing closure while optimising power and area on advanced semiconductor process nodes. You’ll work alongside engineers with decades of combined physical design and tapeout experience, and collaborate closely with our FPGA, software and trading teams to bring new silicon from concept to working system.\nFinancial markets are among the most competitive, data-rich environments in the world. As markets evolve, so do our engineering challenges, with decisions at the chip level opening up new ways to gain an edge. With advanced design tools and compute resources at your disposal, you'll have the freedom to experiment with technologies beyond their conventional applications and help push the boundaries of what AI makes possible in hardware development.\nWHAT YOU'LL DO:\nYour onboarding\nYou will participate in Optiver’s comprehensive Global Academy and be equipped with the knowledge needed to make an…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-optiverus:8985364002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "London, England, United Kingdom"
+   ],
+   "min_years": 0,
+   "missing_days": [],
+   "posted_at": "2026-12-18",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "STA",
+    "Tcl",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a9647648",
+   "title": "Graduate ASIC Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.optiver.com/join-us/jobs/8985364002/?gh_jid=8985364002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Graduating between August 2024 and August 2027, with a maximum of 3 years of work experience"
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

@@ -1,0 +1,1152 @@
+{
+ "jobs": {
+  "1229082": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "We are looking for engineers to power Hudson River Trading's continued expansion into global markets. As an engineer based out of our Singapore office, you will play a critical role in the process of establishing HRT's presence in Asia-Pacific markets and work closely with our algo and operations teams to ensure the continued success of our trading. You will also be deeply involved in the continuous, ongoing process of optimizing trading in markets HRT already has a presence in.\nIn this role, you'll be expected to own the process of entering new markets and manage market changes over time. With this responsibility, you'll gain broad exposure to both the technical and business aspects of our trading operation. It is difficult to overstate the impact of this role - you will immediately contribute to the bottom line as HRT begins trading in markets it previously had no presence in and HRT’s trading in existing markets becomes more profitable.\nProfile\nIn your spare time you: code, tinker, read, explore, break things, and have an insatiable curiosity for all things computer related... you'll find like-minded people here.\nYou possess a bachelor's degree in Computer Science, Engineering…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:1229082",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-12-07",
+   "region": "APAC",
+   "skills": [
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1bb7a8f7",
+   "title": "Software Engineer - Low Level (C++)",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=1229082",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4374565": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Working as a coder at Hudson River Trading (HRT) means working on a small, highly productive, and efficient team. You may see \"trading\" in our name and assume you'll be relegated to some dark corner to code for the \"business,\" but that could not be further from the truth!\nAt HRT, the code you write *is* our business, so it is everyone's job to make sure our developers have everything they need to do their jobs well.\nHRT’s two main programming languages are C++ and Python. We use C++ for anything latency-sensitive that sits on the critical trading path, and we use Python for everything else. With Python, we monitor live trading, build our distributed computing platform, process large amounts of data, and write all of our internal tools.\nAs a Python Engineer at HRT, you’ll have an incredible opportunity to work in cutting-edge distributed compute environments at one of the top algorithmic trading companies in the world. You’ll collaborate with researchers and engineers to build high-impact products, help HRT tackle exciting new initiatives, and streamline every part of the trade cycle.\nResponsibilities\nHelp us develop software that reaches every office and department at HRT while…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:4374565",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-06-30",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "ad150d78",
+   "title": "Software Engineer - Python",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=4374565",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6345536": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "We are looking for engineers to power Hudson River Trading's continued expansion into global markets. As an engineer based out of our Hong Kong office, you will play a critical role in the process of establishing HRT's presence in Asia-Pacific markets and work closely with our algo and operations teams to ensure the continued success of our trading. You will also be deeply involved in the continuous, ongoing process of optimizing trading in markets HRT already has a presence in.\nIn this role, you'll be expected to own the process of entering new markets and manage market changes over time. With this responsibility, you'll gain broad exposure to both the technical and business aspects of our trading operation. It is difficult to overstate the impact of this role - you will immediately contribute to the bottom line as HRT begins trading in markets it previously had no presence in and HRT’s trading in existing markets becomes more profitable.\nProfile\nIn your spare time you: code, tinker, read, explore, break things, and have an insatiable curiosity for all things computer related... you'll find like-minded people here.\nYou possess a bachelor's degree in Computer Science, Engineering…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:6345536",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2024-10-22",
+   "region": "APAC",
+   "skills": [
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7c987cc4",
+   "title": "Software Engineer - Low Level (C++)",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=6345536",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6703952": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is a leading quantitative trading and investment firm specializing in multi-asset class strategies. At the core of our success lies the power of our compute cluster, the foundation where all our trading strategies are conceived and refined.\nWe’re looking for innovative minds to enhance the data storage libraries and tools leveraged by our Research teams to generate cutting-edge strategies. As a Storage Developer, you’ll dive deep into C++ and advanced storage solutions, working at massive scale to enable groundbreaking research. Surrounded by a team of exceptional developers constantly pushing the boundaries of their expertise, you’ll be amazed at the impact you can achieve.\nProfile\nYou’re able to talk both high-level distributed systems design trade-offs and low-level OS-level details\nYou’re able to balance being detail-oriented with good prioritization of what matters now vs. later\nYou thrive in collaborative environments and have a strong sense of ownership\nIn your spare time you code, tinker, read, explore, break things, and have an insatiable curiosity for all things computer related\nResponsibilities\nWork with a small team of skilled developers to…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:6703952",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-04-04",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Linux",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d19ef43e",
+   "title": "Software Engineer - Distributed Systems (Storage/Databases)",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=6703952",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6703954": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom",
+    "United States"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is one of the top algorithmic trading companies in the world. Our research cluster is the backbone of our success; it’s where all of our trading strategies are generated.\nWe use a large, customized research environment with highly advanced CPU and GPU compute, storage, and networking technology. Our team thinks about the entire software stack, from the user-level API to optimizing performance out of low-level caching. We deal with everything from the theoretical, like fair resource scheduling, to the concrete, like optimizing a trader’s new program run-time performance.\nAs a distributed compute engineer in a user-facing environment, you’ll develop and improve on technical solutions that make research as easy and efficient as possible. You’ll work everyday with both talented quantitative traders and software engineers across all trading teams.\nResponsibilities\nEnsure HRT’s research environment is best in class, with a focus on user workloads\nMaintain and improve resource scheduling, data caching, and job monitoring to make research as easy, fast, and efficient as possible, using both in-house and open source solutions\nOptimize workloads at the user level…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:6703954",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, United Kingdom; New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2025-04-04",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Linux",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5c4383c4",
+   "title": "Software Engineer - Distributed Compute",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=6703954",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6726219": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Hardware team at Hudson River Trading (HRT) creates high performance compute engines using FPGA and ASIC technology to drive low latency trading decisions on global markets. We build custom solutions across the spectrum of speed and smarts: from bespoke circuits to world-class machine learning accelerators.\nFPGAs and ASICs are critical pieces of our technology stack. We are looking for talented hardware developers to architect and design complex systems on a highly collaborative global team. In this role, you'll identify efficient ways to perform on-the-fly transformations of market data and implement models with complex data structures in RTL. Deep knowledge of SystemVerilog, FPGA internals and/or ASIC primitives, computer architecture, and vendor tool suites are essential to succeeding in this role. Expertise in networking protocols, CPU design, and/or machine learning accelerators is a big plus. No financial experience is necessary.\nResponsibilities\nCollaborate with a cross-functional team to develop and deploy custom FPGA and/or ASIC solutions for a wide range of trading applications\nInvestigate new technologies and tools\nContribute to a nimble hardware development tech…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:6726219",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "title",
+   "locations": [
+    "Austin, TX, United States; Boulder, Colorado, United States; Chicago, Illinois, United States; New York, NY, United States"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2025-03-23",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "Vivado",
+    "Computer architecture",
+    "Python",
+    "C++",
+    "Linux",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "24733ca9",
+   "title": "Experienced Hardware Design Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=6726219",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Professional experience (2+ years) in RTL design for FPGA or ASIC"
+  },
+  "7326870": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom",
+    "United States"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking an AI Research Engineer to join the HAIL team. HAIL (HRT AI Labs) is the team at HRT responsible for developing and maintaining our most powerful models, which are used by our trading teams to drive a significant fraction of our trading. We are building and deploying \"foundation models for markets\", that ingest and train on vast amounts of market and “alternative” data (such as language) to make predictions about future market state.\nAs a research engineer on HAIL, you will have a general mandate to improve all aspects of large-scale model training, including but not limited to kernel development, training data loading, parallelism, networking, and fault-tolerance. You will work closely with our researchers to co-design and improve our models, and shape the research agenda.\nWe have multiple large, modern, and rapidly growing GPU clusters, and we maintain a very high GPU-to-researcher ratio. We are simultaneously pursuing multiple strategies and developing many model types with different purposes, and we are strongly incentivized to squeeze as much as we can out of our systems. Your work will be directly, clearly, and highly impactful on the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7326870",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "London, United Kingdom; New York, NY, United States"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-11-19",
+   "region": "Other",
+   "skills": [
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9f317b77",
+   "title": "AI Research Engineer",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7326870",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Must have two or more years work experience building deep learning systems, for any domain: language, speech, robotics, biology, chemistry, physics, audio, video, recommendations, etc."
+  },
+  "7392942": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States",
+    "United Kingdom"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "At Hudson River Trading (HRT), C++ is at the center of our live trading systems and research infrastructure. Our C++ engineers build the highly performant, fault-tolerant systems that power trading across global markets. HRT’s distributed system is on the Pareto frontier of latency and throughput, giving you limitless opportunity to leverage your deep knowledge of C++, OS internals, CPU architecture, and networking hardware and protocols. You’ll work side-by-side with researchers, traders, and hardware specialists, implementing solutions where every microsecond matters.\nOur bottom-up approach to projects and our highly collaborative environment empower talented engineers to make significant contributions and see their impact daily. At HRT, you'll be challenged to solve complex problems in a fast-paced, highly competitive industry, surrounded by some of the brightest minds in the field.\nC++ Engineers at HRT work on a wide variety of projects. Examples include:\nDevelop and optimize infrastructure for market data, order entry and execution logic, spanning tens of asset classes including options, equities, futures, crypto, and fixed income.\nDesign fault-tolerant, low-latency systems…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7392942",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "years",
+   "locations": [
+    "Austin, TX, United States; Chicago, Illinois, United States; London, United Kingdom; New York, NY, United States"
+   ],
+   "min_years": 1,
+   "missing_days": [],
+   "posted_at": "2025-11-12",
+   "region": "Other",
+   "skills": [
+    "C++",
+    "Linux",
+    "Distributed systems",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e1aea6fb",
+   "title": "Software Engineer – C++",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7392942",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "1+ years of professional work experience"
+  },
+  "7398013": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States",
+    "United Kingdom"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is a quantitative trading firm at the forefront of technological innovation. We build and deploy cutting-edge systems within one of the world’s most advanced computing environments to power our global trading operations. Our bottom-up approach to projects and collaborative coding environment empower talented engineers to make significant contributions and see their impact daily. At HRT, you'll be challenged to solve the most complex problems in trading alongside many of the brightest minds in the field.\nWe are always seeking highly motivated and skilled Software Engineers across many different teams at HRT. These roles demand exceptional programming fundamentals, sharp debugging abilities, and strong critical thinking and communication skills. Engineers at HRT work on a wide variety of platform and trading-adjacent projects. Examples include:\nImproving scheduling efficiency of distributed computations, speeding up research iteration.\nEnhancing developer experience through language tooling, jupyter extensions, and AI tools.\nLeveraging LLMs to make operational support tasks faster and more efficient.\nProfiling computer usage at all levels, from system…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7398013",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "description",
+   "locations": [
+    "Chicago, Illinois, United States; London, United Kingdom; New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-02-02",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "55a19659",
+   "title": "Software Engineer - Python",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7398013",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7564973": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States",
+    "United Kingdom"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking a Physical Design Engineer with a broad, versatile skillset to join our growing Hardware team. In this role, you will help deliver performance-critical ASICs and advance our physical design methodologies on leading-edge process nodes.\nThe Hardware team at HRT builds high-performance compute engines using FPGA and ASIC technology to drive low-latency trading decisions on global markets. We create custom solutions across the full spectrum of speed and sophistication, from bespoke circuits to world-class machine learning accelerators.\nResponsibilities\nDrive design-for-test (DFT) methodologies and implementation\nContribute to physical implementation, from RTL handoff through GDSII on advanced process nodes\nPartner on floorplanning and physical optimization for high-performance, latency-critical designs\nClose timing across multiple modes and corners while optimizing power, performance, and area (PPA)\nDiagnose and resolve physical design issues such as timing bottlenecks, congestion, and IR/EM violations\nBuild, maintain, and improve repeatable, automated physical design flows\nDevelop scripts and tooling to improve productivity, robustness, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7564973",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Austin, TX, United States; Boulder, Colorado, United States; Chicago, Illinois, United States; London, United Kingdom; New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-28",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "Place and route",
+    "DFT",
+    "Tcl",
+    "Python",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "8f4d5c98",
+   "title": "Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7564973",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7566004": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is one of the top algorithmic trading companies in the world. Our research cluster is the backbone of our success; it’s where all of our trading strategies are generated.\nWe use a large, customized research environment with highly advanced CPU and GPU compute, storage, and networking technology. Our team thinks about the entire software stack, from the user-level API to optimizing performance out of low-level caching. We deal with everything from the theoretical, like fair resource scheduling, to the concrete, like optimizing a trader’s new program run-time performance.\nAs a distributed compute engineer in a user-facing environment, you’ll develop and improve on technical solutions that make research as easy and efficient as possible. You’ll work every day with both talented quantitative traders and software engineers across all trading teams.\nResponsibilities\nEnsure HRT’s research environment is best in class, with a focus on user workloads\nMaintain and improve resource scheduling, data caching, and job monitoring to make research as easy, fast, and efficient as possible, using both in-house and open source solutions\nOptimize workloads at the user…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7566004",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-01-26",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Linux",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9933f4a4",
+   "title": "Software Engineer - Distributed Compute",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7566004",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7610947": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking a Software Engineer focused on GPU reliability to join our Systems Development team. The Systems Development team builds and maintains the platform that is shared by all Systems teams to provision, monitor, and manage HRT’s server and network infrastructure. In this role, your main focus will be to develop tools in Python to analyze the performance of GPU hardware and build creative solutions to improve observability, reliability, and efficiency of the fleet. You’ll work closely with other engineering teams to deeply understand research and trading workflows and ensure that GPU infrastructure is utilized optimally. Strong Python skills and development experience are required, along with Unix experience and a background of managing GPU hardware at scale.\nResponsibilities\nThis role offers a unique opportunity to make a significant impact on a critical part of our existing and growing infrastructure. Your responsibilities may vary day to day, but will include:\nBuilding and maintaining tools and software features to automate systems engineering workflows related to GPU management, monitoring, metrics collection, maintenance, and network…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7610947",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-02-12",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux",
+    "CI/CD",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "143d14fc",
+   "title": "Software Engineer - GPU reliability",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7610947",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "2+ years of relevant experience, including programming in Python and managing GPUs"
+  },
+  "7861709": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is a quantitative trading firm at the forefront of technological innovation. We build and deploy cutting-edge systems within one of the world’s most advanced computing environments to power our global trading operations.\nHRT is seeking an experienced Security Operations Engineer to join our growing Security Operations team. In this role, you’ll be hands-on across the security operations stack in support of strategic solutions that protect and maintain HRT’s global cyber security systems. You could be handling an incident, designing a novel detection, and deploying an automation all within the same day.\nWe are looking for a well-rounded engineer who has extensive incident response experience and is adept at leveraging AI tools to enhance security operations. The ideal candidate is proficient in a programming language (Python preferred), and is comfortable working independently. This role also requires robust technical troubleshooting skills and exceptional organizational and project management skills.\nResponsibilities\nHelp maintain and enhance HRT’s security detection and response program to protect our data and intellectual property from both internal…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7861709",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-04-28",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a2243b36",
+   "title": "Security Engineer - Detection and Response",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7861709",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of experience in a security engineering role"
+  },
+  "7867883": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States",
+    "United Kingdom"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Hardware team at Hudson River Trading (HRT) creates high performance compute engines using FPGA and ASIC technology to drive low latency trading decisions on global markets. We build custom solutions across the spectrum of speed and smarts: from bespoke circuits to world-class machine learning accelerators.\nThese high performance designs require even higher performance verification. We are looking for experienced Design Verification (DV) engineers who are skilled at writing testbenches and building verification environments to exercise complex HDL. Our ideal candidate is not only an ace tester, but a practicing toolsmith. You know the EDA landscape and want to be part of a team actively working to rethink, redesign, and surpass the status quo. For example, members of our team are active maintainers of popular open source projects such as Slang, Verilator, and Cocotb.\nFPGA and ASIC verification is part of an innovative, growing team at HRT which is integral to the success of our trading. You can expect to always be challenged by the ever-changing financial markets as you work to ensure correctness and robustness of our critical hardware in an extremely fast-paced, real-time…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7867883",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Austin, TX, United States; Boulder, Colorado, United States; Chicago, Illinois, United States; London, United Kingdom; New York, NY, United States"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-04-29",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Cocotb",
+    "Python",
+    "C++",
+    "Linux",
+    "CI/CD",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3e9fd21b",
+   "title": "Design Verification (DV) Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7867883",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Professional experience (2+ years) in RTL functional verification for FPGA or ASIC"
+  },
+  "7899574": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Hardware team at Hudson River Trading (HRT) creates high performance compute engines using FPGA and ASIC technologies to drive low latency trading decisions on global markets. We build custom solutions across the spectrum of speed and smarts: from bespoke circuits to world-class machine learning accelerators.\nThe FPGA/ASIC Design team and Verification team work in close collaboration, pushing boundaries in low-level computer architecture, logic design, tool writing, and the interface between hardware and software. There is often overlap in skills, and both teams work together very closely. The Hardware Engineering Summer 2027 Internship offers candidates the opportunity to explore both Design and Verification roles.\nDuring HRT’s Hardware Engineering Internship, you will have the opportunity to create hardware in SystemVerilog (design) and build complex modeling and testing environments in Python (verification). You can always expect to be challenged by the ever-changing financial markets, and find yourself working on critical infrastructure in an extremely fast-paced, real-time environment.\nWhat to Expect\nA challenging and meaningful summer internship program that will give…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:7899574",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-31",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "UVM",
+    "Cocotb",
+    "Computer architecture",
+    "Python",
+    "C++",
+    "Linux",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5d4776af",
+   "title": "Hardware Engineer Internship - Summer 2027",
+   "track": "Other Relevant",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=7899574",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8052050": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking exceptional quantitative thinkers to join our Algorithm Development teams in New York, London, and Singapore. Algorithm Developers at HRT are responsible for building and maintaining the models that drive our trading. A typical day involves applying rigorous statistical analysis to vast quantities of market and financial data to produce predictive trading models.\nIn this role, you will work alongside fellow Algorithm Developers and Software Engineers to research, develop, and test novel order execution and model training methods to increase trading efficiency. This will involve running models live on our high-performance trading infrastructure and analyzing daily performance to maintain ongoing profitability.\nIdeal candidates are strong researchers eager to learn new skills, who can work both independently and collaboratively to solve problems efficiently.\nQualifications\nYou are a full-time undergraduate or masters student in a quantitative discipline (math, physics, computer science, statistics, or a related program) who is eligible for full-time roles in 2027\nExperience programming in Python and/or C++\nExperience with statistical analysis,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8052050",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-13",
+   "region": "APAC",
+   "skills": [
+    "MATLAB",
+    "Python",
+    "C++",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1240bc0e",
+   "title": "Algorithm Developer (Quant Research & Trading) – 2027 Grads",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8052050",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8052083": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore",
+    "United States",
+    "United Kingdom"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking highly motivated full-time students to join our Software Engineering Summer Internship Program. HRT brings together the sharpest minds across quantitative disciplines—math, computer science, physics, engineering, and more— within our world-class computing environment to rapidly scale solutions to the toughest problems in tech and trading. Our software engineers create and maintain technology and infrastructure that is integral to the success of our trading. Ideal candidates are smart programmers who love to code, are eager to learn, and can thrive in an entrepreneurial environment.\nWhat to Expect\nA hands-on introduction to all technical facets of software engineering in the algorithmic trading industry\nIndependent programming projects in Python, C, or C++, depending on the needs of the project\nStructured and hands-on trainings, with quick transition into real projects within the first week\nOpportunities to learn all about HRT's research and trading infrastructure, even in areas you may not be working in directly\nTechnical project work and mentorship, with the opportunity to gain a deeper understanding of global financial markets\nPlenty of…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8052083",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Austin, TX, United States; Chicago, Illinois, United States; London, United Kingdom; New York, NY, United States; Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-13",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C",
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e8973a8d",
+   "title": "Software Engineering Internship (C++ or Python) – Summer 2027",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8052083",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8052122": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore",
+    "United States",
+    "United Kingdom"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking talented Software Engineers to join our teams in New York, London, and Singapore. As a Software Engineer at HRT, the code you write is our business. Our software engineers create and maintain critical technology and infrastructure that is integral to the success of our trading. In this role, you will work closely with other engineers across the firm who design trading algorithms and monitor trading in an extremely fast-paced, real-time environment. Ideal candidates are smart programmers who love to code, enjoy being challenged, and can thrive in an open and collaborative environment.\nProfile\nIn your spare time you: code, tinker, read, explore, break things, and have an insatiable curiosity for all things computer-related — you'll find like-minded people here\nYou are capable of working independently and as part of a team to analyze and fix problems quickly\nYou can look at code, figure out how it works, and identify how to make it better\nYou can describe software designs at a high level (the abstract interface), low level (step-by-step algorithm), and anywhere in between\nYou enjoy working with people who push you to be better at what you…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8052122",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Austin, TX, United States; Chicago, Illinois, United States; London, United Kingdom; New York, NY, United States; Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-13",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b790b182",
+   "title": "Software Engineer (C++ or Python) – 2027 Grads",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8052122",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8059845": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore",
+    "United States"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking exceptional full-time PhD students to join our Algorithm Development teams in New York, London, and Singapore. Algorithm Developers at HRT are responsible for building and maintaining the models that drive our trading. A typical day involves applying rigorous statistical analysis to vast quantities of market and financial data to produce predictive trading models.\nIn this role, you will work alongside fellow Algorithm Developers and Software Engineers to research, develop, and test novel order execution and model training methods to increase trading efficiency. This will involve running models live on our high-performance trading infrastructure and analyzing daily performance to maintain ongoing profitability. You can expect to apply your advanced academic research experience and expertise to impactful real world problems in trading across time horizons and machine learning strategies.\nIdeal candidates are excited to apply their research expertise to identify new opportunities in worldwide markets, enjoy both self-guided research and collaborating with others to analyze and fix problems efficiently, and are critical thinkers who can learn and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8059845",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, NY, United States; Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-13",
+   "region": "APAC",
+   "skills": [
+    "MATLAB",
+    "Python",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e6b34211",
+   "title": "Algorithm Developer (Quant Research & Trading) – 2027 PhDs",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8059845",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8159529": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking a Signal Integrity / Power Integrity Engineer to join our expanding Hardware team. In this role, you will help deliver high-performance PCB and package designs for advanced ASIC platforms. You will apply deep expertise in signal and power integrity to solve complex system-level challenges spanning high-speed SERDES channels, high-current power-delivery networks, packages, PCBs, and supporting infrastructure.\nYou will work in a dynamic, cross-functional environment to model, optimize, and validate critical electrical interfaces. Partnering closely with hardware engineers and outside design partners, you will translate electrical requirements into timely, performant, robust, testable, and manufacturable designs.\nResponsibilities\nDevelop creative signal integrity (SI) and power integrity (PI) solutions for complex system design challenges\nAnalyze and guide high-speed PCB, BGA, and advanced package designs from 28+ Gbps through the latest signaling technologies\nRun system-level SI simulations for high-speed SERDES links, and model, optimize, and validate vias, connectors, sockets, breakouts, stackups, routing, and package interfaces using 3D EM…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8159529",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Austin, TX, United States; Boulder, Colorado, United States; Chicago, Illinois, United States; New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-27",
+   "region": "Other",
+   "skills": [
+    "SerDes",
+    "Lab equipment",
+    "PCB design",
+    "MATLAB",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "ea06d889",
+   "title": "Signal Integrity / Power Integrity Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8159529",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8167806": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Hardware team at Hudson River Trading (HRT) creates high performance compute engines using FPGA and ASIC technologies to drive low latency trading decisions on global markets. We build custom solutions across the spectrum of speed and smarts: from bespoke circuits to world-class machine learning accelerators.\nThese high performance designs require even higher performance verification. We are looking for Design Verification (DV) engineers who are passionate about writing testbenches and building verification environments to exercise complex HDL. You are excited about exploring the EDA landscape and want to be part of a team actively working to rethink, redesign, and surpass the status quo. For example, members of our team are active maintainers of popular open source projects such as Slang, Verilator, and Cocotb.\nDesign verification is part of an innovative, growing team at HRT which is integral to the success of our trading. You can expect to always be challenged by the ever-changing financial markets as you work to ensure correctness and robustness of our critical hardware in an extremely fast-paced, real-time environment. No financial experience is…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8167806",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-31",
+   "region": "Other",
+   "skills": [
+    "Cocotb",
+    "Python",
+    "C++",
+    "Linux",
+    "CI/CD",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "4221eb3b",
+   "title": "Design Verification (DV) Engineer - 2027 Grads",
+   "track": "ASIC/Verification",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8167806",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8167807": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "The Hardware team at Hudson River Trading (HRT) creates high performance compute engines using FPGA and ASIC technologies to drive low latency trading decisions on global markets. We build custom solutions across the spectrum of speed and smarts: from bespoke circuits to world-class machine learning accelerators.\nFPGAs and ASICs are critical pieces of our technology stack. We are looking for talented hardware developers to architect and design complex systems on a highly collaborative global team. In this role, you'll identify efficient ways to perform on-the-fly transformations of market data and implement models with complex data structures in RTL. You’ll work with FPGA, ASIC, or both technologies as a member of our integrated team. No previous financial experience is necessary!\nResponsibilities\nContribute to a highly collaborative team, working closely with others to deliver hardware solutions\nDescribe and communicate hardware designs at a high level (the interface), low level (step-by-step algorithm/circuit), or anywhere in between\nAnalyze and fix problems quickly\nContinuously learn, tinker, and explore new technologies to deepen your hardware expertise\nChallenge your…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8167807",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-31",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "Computer architecture",
+    "Python",
+    "C++",
+    "Linux",
+    "Low latency",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5ffb8226",
+   "title": "Hardware Design Engineer - 2027 Grads",
+   "track": "Other Relevant",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8167807",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8234195": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore",
+    "United Kingdom",
+    "United States"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "At Hudson River Trading (HRT) the Applied AI team’s mission is to increase the speed and quality of work across the firm’s most consequential workflows. We build AI systems that help researchers and developers iterate faster, automate increasingly complex work, and enable autonomous exploration at a scale that would not otherwise be possible.\nWe apply frontier models and agentic systems to how quantitative research, software development, and other critical work at HRT gets done. We combine cutting-edge commercial and open-source models and tools with infrastructure, research, and systems of our own.\nOur work spans the full stack required to make this successful: AI infrastructure, research engineering, post-training and reinforcement learning, agent evaluation, security and alignment, and deployment into real workflows.\nResponsibilities\nDepending on your experience and interests, your work may include:\nBuilding scalable infrastructure for training, evaluating, and operating language models and AI agents\nDeveloping research environments, evaluation systems, and experimentation platforms that allow us to measure and improve agent performance\nImproving model and agent capabilities…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8234195",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, United Kingdom; New York, NY, United States; Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-25",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "TypeScript",
+    "Linux",
+    "Distributed systems",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3237cceb",
+   "title": "Applied AI Engineer",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8234195",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8244346": {
+   "city": "Mumbai",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "India"
+   ],
+   "country": "India",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking an experienced Security Engineer to join our Information Security team in Mumbai. In this role, you will help design, build, and maintain solutions that protect HRT’s global infrastructure, systems, and data within one of the world’s most advanced computing environments. You will have the opportunity to build and harness AI tools to solve cutting edge security problems. This is a senior-level, hands-on individual contributor role in cybersecurity, spanning both operations and compliance domains.\nFrom an operational standpoint, you will be responsible for detection engineering, threat hunting, incident response, cyber threat intelligence analysis, and adversary emulation exercises for our global infrastructure and systems.\nYou will also serve as HRT’s Designated Officer in India for applicable regulatory compliance purposes. Approximately 25% of the role will focus on regional regulatory and governance responsibilities, including control assessments, risk management, evidence collection and reporting, and coordination with Compliance, Legal, Engineering, and other internal stakeholders, as well as auditors and regulators. This is not a people…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8244346",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Mumbai"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-02",
+   "region": "India",
+   "skills": [
+    "Emulation",
+    "Python",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0fa48a80",
+   "title": "Security Engineer",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8244346",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of experience in security engineering"
+  },
+  "8324911": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking an Ultra-Low Latency Network Architect to build, test, and optimize our global high-frequency trading infrastructure. In this role, you will lead hardware evaluation and lab benchmarking while leveraging Python and data analysis techniques to analyze high-volume PCAP captures, telemetry streams, and tick-to-trade latency distributions. You will bridge low-level network engineering with performance engineering teams to reduce jitter and push network performance into the single nanosecond domain.\nResponsibilities\nHardware Evaluation & Lab Testing: Establish and run a dedicated network testing lab. Design automated benchmark frameworks using traffic generators (Spirent/Ixia) to simulate, measure and validate various protocols at a network level and to stress-test SmartNICs, switches, FPGAs, and transceivers\nNetwork Data Analysis & Telemetry Pipeline: Build custom Python pipelines to process, analyze, and visualize high-volume packet captures (PCAPs), queue depth metrics, and telemetry data from FPGA/Corvil appliances to pinpoint anomalies. Write tools to automate lab testing procedures, parse binary network logs, and generate…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8324911",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "years",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-10-27",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "SQL",
+    "Linux",
+    "Docker",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "85cf3d87",
+   "title": "Trade Network Architect",
+   "track": "FPGA/RTL",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8324911",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "10+ years designing and operating ultra-low latency networks within HFT, market making, or quantitative fund environments."
+  },
+  "8474268": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking a Senior Site Reliability Engineer focused on storage to join our growing Enterprise SRE team. This team is responsible for developing and maintaining productivity service infrastructure for the entire firm, both on-prem and in the cloud. They ensure the availability and reliability of systems within this stack, and are the principal drivers of growth for software and infrastructure practice within our larger Enterprise Technology team.\nIn this role, you’ll specialize in managing and scaling networked storage solutions for user-facing infrastructure and some of HRT’s most sensitive data. As a member of the Enterprise SRE team, you’ll also have the opportunity to build, enhance, and manage a variety of internal systems – from directory services to AI tools, both on-prem and in the cloud – while meeting HRT’s unique requirements for reliability and performance.\nThis role requires a deep skill set in Linux, Kubernetes, and observability; proficiency in Python; and solid experience with configuration management/IaC. The ideal candidate is an experienced, hands-on engineer with exceptional organizational, communication, and project management…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8474268",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Chicago, Illinois, United States; New York, NY, United States"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-12-10",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Kubernetes",
+    "Terraform"
+   ],
+   "source": "greenhouse",
+   "text_hash": "40c87737",
+   "title": "Site Reliability Engineer, Storage - Enterprise Technology",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8474268",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of experience in site reliability engineering or related disciplines"
+  },
+  "8474271": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Hudson River Trading (HRT) is seeking a Senior Site Reliability Engineer to join our growing Enterprise SRE team. This team is responsible for developing and maintaining productivity service infrastructure for the entire firm, both on-prem and in the cloud. They ensure the availability and reliability of systems within this stack, and are the principal drivers of growth for software and infrastructure practice within our larger Enterprise Technology team.\nIn this role you’ll build, enhance, and manage a variety of internal systems – from directory services to AI tools, both on-prem and in the cloud – while meeting HRT’s unique requirements for reliability and performance. This role requires a deep skill set in Linux, Kubernetes, and observability; proficiency in Python; and solid experience with configuration management/IaC. The ideal candidate is an experienced, hands-on engineer with exceptional organizational, communication, and project management skills.\nResponsibilities\nBuild, enhance, and manage a variety of internal systems, from directory services to AI tools, both on-prem and in the cloud\nEnable and promote good engineering practice across the Enterprise Technology…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:8474271",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York, NY, United States"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-12-10",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Terraform"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5ee067c5",
+   "title": "Site Reliability Engineer - Enterprise Technology",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=8474271",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of experience in site reliability engineering or related disciplines"
+  },
+  "96224": {
+   "city": null,
+   "closed_at": null,
+   "company": "Hudson River Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore",
+    "United States"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Algo Developers are responsible for building and maintaining the models that drive our trading. A typical day involves applying rigorous statistical analysis to vast quantities of market and financial data to produce predictive trading models. You will run models live on our high-performance trading infrastructure, and analyze their daily performance to maintain ongoing profitability. Working in close collaboration with fellow algo developers and core developers, you will research, develop, and test novel order execution and model training methods to increase trading efficiency.\nSkills\nBrilliant analytical and problem solving skills\nAbility to work creatively and independently on long-term technical problems\nFamiliarity with the C++ programming language\nProfile\nYou possess a bachelor's degree in Math, CS, Stats, Physics, or related field\nYou are capable of working independently as well as part of a team\nYou can analyze and fix problems quickly\nYou learn quickly and apply new skills effectively\nThe estimated base salary range for this position is 200,000 to 300,000 USD per year (or local equivalent). The base pay offered may vary depending on multiple individualized factors,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-wehrtyou:96224",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York, NY, United States; Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2021-12-06",
+   "region": "APAC",
+   "skills": [
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a91def9f",
+   "title": "Algo Developer",
+   "track": "Software",
+   "url": "https://www.hudsonrivertrading.com/careers/job/?gh_jid=96224",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

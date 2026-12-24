@@ -1,0 +1,787 @@
+{
+ "features": {
+  "database": {
+   "note": "DB_SERVICE_URI is not set, using JSON files in the repo",
+   "status": "skipped"
+  },
+  "gemini": {
+   "note": "GEMINI_API_KEY or GEMINI_MODEL is not set",
+   "status": "skipped"
+  },
+  "jsearch": {
+   "note": "RAPIDAPI_KEY is not set",
+   "status": "skipped"
+  },
+  "telegram": {
+   "note": "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set",
+   "status": "skipped"
+  }
+ },
+ "sources": {
+  "ashby-airwallex": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 528,
+   "name": "Airwallex",
+   "note": "",
+   "open_jobs": 98,
+   "seconds": 5.6,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-axelera": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 29,
+   "name": "Axelera AI",
+   "note": "",
+   "open_jobs": 12,
+   "seconds": 1.5,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-d-matrix": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 39,
+   "name": "d-Matrix",
+   "note": "",
+   "open_jobs": 20,
+   "seconds": 2.0,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-etched": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 129,
+   "name": "Etched",
+   "note": "",
+   "open_jobs": 55,
+   "seconds": 6.6,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-fractile": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 19,
+   "name": "Fractile",
+   "note": "",
+   "open_jobs": 11,
+   "seconds": 1.4,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-matx": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 54,
+   "name": "MatX",
+   "note": "",
+   "open_jobs": 35,
+   "seconds": 2.3,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-morse-micro": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 5,
+   "name": "Morse Micro",
+   "note": "",
+   "open_jobs": 3,
+   "seconds": 0.7,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-openai": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 885,
+   "name": "OpenAI",
+   "note": "",
+   "open_jobs": 242,
+   "seconds": 15.7,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "ashby-wayve": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 135,
+   "name": "Wayve",
+   "note": "",
+   "open_jobs": 64,
+   "seconds": 4.3,
+   "source": "ashby",
+   "status": "ok"
+  },
+  "greenhouse-agoda": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 298,
+   "name": "Agoda",
+   "note": "",
+   "open_jobs": 32,
+   "seconds": 3.9,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-akunacapital": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 31,
+   "name": "Akuna Capital",
+   "note": "",
+   "open_jobs": 9,
+   "seconds": 2.7,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-appier": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 54,
+   "name": "Appier",
+   "note": "",
+   "open_jobs": 16,
+   "seconds": 1.5,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-asteralabs": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 183,
+   "name": "Astera Labs",
+   "note": "",
+   "open_jobs": 135,
+   "seconds": 8.0,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-axon": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 447,
+   "name": "Axon",
+   "note": "",
+   "open_jobs": 93,
+   "seconds": 14.3,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-coupang": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 668,
+   "name": "Coupang",
+   "note": "",
+   "open_jobs": 108,
+   "seconds": 11.4,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-droneshield": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 19,
+   "name": "DroneShield",
+   "note": "",
+   "open_jobs": 6,
+   "seconds": 1.3,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-drweng": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 138,
+   "name": "DRW",
+   "note": "",
+   "open_jobs": 56,
+   "seconds": 3.6,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-eclipsetrading": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 17,
+   "name": "Eclipse Trading",
+   "note": "",
+   "open_jobs": 7,
+   "seconds": 2.5,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-ethernovia": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 32,
+   "name": "Ethernovia",
+   "note": "",
+   "open_jobs": 20,
+   "seconds": 4.3,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-flowtraders": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 42,
+   "name": "Flow Traders",
+   "note": "",
+   "open_jobs": 13,
+   "seconds": 2.5,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-graphcore": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 135,
+   "name": "Graphcore",
+   "note": "",
+   "open_jobs": 84,
+   "seconds": 7.0,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-imc": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 140,
+   "name": "IMC Trading",
+   "note": "",
+   "open_jobs": 34,
+   "seconds": 0.5,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-janestreet": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 212,
+   "name": "Jane Street",
+   "note": "",
+   "open_jobs": 67,
+   "seconds": 3.1,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-jumptrading": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 57,
+   "name": "Jump Trading",
+   "note": "",
+   "open_jobs": 13,
+   "seconds": 0.8,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-lightmatter": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 78,
+   "name": "Lightmatter",
+   "note": "",
+   "open_jobs": 33,
+   "seconds": 5.9,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-optiverus": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 131,
+   "name": "Optiver",
+   "note": "",
+   "open_jobs": 49,
+   "seconds": 2.4,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-paypay": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 88,
+   "name": "PayPay",
+   "note": "",
+   "open_jobs": 14,
+   "seconds": 2.0,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-psiquantum": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 95,
+   "name": "PsiQuantum",
+   "note": "",
+   "open_jobs": 21,
+   "seconds": 2.4,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-purestorage": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 454,
+   "name": "Everpure (Pure Storage)",
+   "note": "",
+   "open_jobs": 89,
+   "seconds": 8.8,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-quberesearchandtechnologies": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 205,
+   "name": "Qube Research & Technologies",
+   "note": "",
+   "open_jobs": 100,
+   "seconds": 3.5,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-rocketlab": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 583,
+   "name": "Rocket Lab",
+   "note": "",
+   "open_jobs": 76,
+   "seconds": 18.0,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-roku": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 93,
+   "name": "Roku",
+   "note": "",
+   "open_jobs": 52,
+   "seconds": 4.4,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-sambanovasystems": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 98,
+   "name": "SambaNova",
+   "note": "",
+   "open_jobs": 45,
+   "seconds": 7.3,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-tenstorrent": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 139,
+   "name": "Tenstorrent",
+   "note": "",
+   "open_jobs": 75,
+   "seconds": 3.7,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-towerresearchcapital": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 89,
+   "name": "Tower Research Capital",
+   "note": "",
+   "open_jobs": 36,
+   "seconds": 1.7,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-verkada": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 364,
+   "name": "Verkada",
+   "note": "",
+   "open_jobs": 85,
+   "seconds": 4.1,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-virtu": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 41,
+   "name": "Virtu Financial",
+   "note": "",
+   "open_jobs": 13,
+   "seconds": 2.7,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-vivcourt": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 2,
+   "name": "VivCourt",
+   "note": "",
+   "open_jobs": 2,
+   "seconds": 2.2,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-waymo": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 304,
+   "name": "Waymo",
+   "note": "",
+   "open_jobs": 97,
+   "seconds": 2.2,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "greenhouse-wehrtyou": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 80,
+   "name": "Hudson River Trading",
+   "note": "",
+   "open_jobs": 28,
+   "seconds": 3.0,
+   "source": "greenhouse",
+   "status": "ok"
+  },
+  "lever-cirrus": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 123,
+   "name": "Cirrus Logic",
+   "note": "",
+   "open_jobs": 77,
+   "seconds": 6.8,
+   "source": "lever",
+   "status": "ok"
+  },
+  "lever-q-ctrl": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 25,
+   "name": "Q-CTRL",
+   "note": "",
+   "open_jobs": 7,
+   "seconds": 1.3,
+   "source": "lever",
+   "status": "ok"
+  },
+  "lever-quantinuum": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 123,
+   "name": "Quantinuum",
+   "note": "",
+   "open_jobs": 22,
+   "seconds": 7.7,
+   "source": "lever",
+   "status": "ok"
+  },
+  "lever-woven-by-toyota": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": "2026-12-24T08:11:30Z",
+   "listed": 174,
+   "name": "Woven by Toyota",
+   "note": "",
+   "open_jobs": 46,
+   "seconds": 6.5,
+   "source": "lever",
+   "status": "ok"
+  },
+  "workday-altera-altera": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Altera",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 135.2,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-amat-external": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Applied Materials",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-analogdevices-external": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Analog Devices",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-broadcom-external_career": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Broadcom",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-cadence-external_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Cadence",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-cisco-cisco_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Cisco",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-cochlear-cochlear_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Cochlear",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-flextronics-careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Flex",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-globalfoundries-external": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "GlobalFoundries",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-hitachi-hitachi": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Hitachi",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-hp-externalcareersite": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "HP",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-hpe-jobsathpe": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "HPE",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-intel-external": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Intel",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-jabil-jabil_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Jabil",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-kla-search": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "KLA",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-logitech-logitech": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Logitech",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-marvell-marvellcareers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Marvell",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-microchiphr-external": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Microchip",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-micron-external": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Micron",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-monolithicpower-mps_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Monolithic Power Systems",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-nvidia-nvidiaexternalcareersite": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "NVIDIA",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-philips-jobs-and-careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Philips",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-razer-careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Razer",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-resmed-resmed_external_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "ResMed",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-sec-samsung_careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Samsung",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-silabs-siliconlabscareers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Silicon Labs",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-thales-careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "Thales",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  },
+  "workday-viavisolutions-careers": {
+   "checked_at": "2026-12-24T08:11:30Z",
+   "last_success": null,
+   "name": "VIAVI Solutions",
+   "note": "myworkdayjobs.com: paused for this run after repeated bot challenges",
+   "open_jobs": 0,
+   "seconds": 0.0,
+   "source": "workday",
+   "status": "deferred"
+  }
+ },
+ "updated_at": "2026-12-24T08:11:30Z"
+}

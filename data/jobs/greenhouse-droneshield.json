@@ -1,0 +1,255 @@
+{
+ "jobs": {
+  "4006424201": {
+   "city": null,
+   "closed_at": null,
+   "company": "DroneShield",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Work with cutting-edge AI technology that helps make the world a safer and more secure place. DroneShield (ASX:DRO) develops market-leading counter-drone solutions used by military organisations, government agencies, airports, critical infrastructure operators, and law enforcement operating in some of the most challenging and high-stakes environments in the world. Employees work at the forefront of innovation, solving complex technical problems and delivering mission-critical capabilities where performance, reliability, and speed matter.\nAs an ASX200-listed company and the world's only publicly listed pure-play counter-drone business, DroneShield is experiencing rapid growth. Revenue increased from A$57 million in 2024 to more than A$217 million in 2025, supported by record profitability, a global sales pipeline exceeding A$2.5 billion, and annual R&D investment of over A$50 million.\nSince 2017, DroneShield has grown from 11 employees to more than 550 globally, with operations across Australia, the United States, Europe, and the Middle East, supporting customers in over 70 countries.\nDroneShield's U.S. headquarters in Warrenton, Virginia, supports American customers through…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-droneshield:4006424201",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Warrenton, VA United States"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-08-31",
+   "region": "Other",
+   "skills": [
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "35a0e266",
+   "title": "Enterprise IT & Security Engineer",
+   "track": "Software",
+   "url": "https://www.droneshield.com/open-positions?gh_jid=4006424201",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3 to 6 years in hands-on IT operations, systems administration or security operations roles."
+  },
+  "4006959201": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "DroneShield",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "United Kingdom"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Work with cutting-edge AI technology that helps make the world a safer and more secure place. DroneShield (ASX:DRO) develops market-leading counter-drone solutions used by military organisations, government agencies, airports, critical infrastructure operators, and law enforcement operating in some of the most challenging and high-stakes environments in the world. Employees work at the forefront of innovation, solving complex technical problems and delivering mission-critical capabilities where performance, reliability, and speed matter.\nAs an ASX200-listed company and the world's only publicly listed pure-play counter-drone business, DroneShield is experiencing rapid growth. Revenue increased from A$57 million in 2024 to more than A$217 million in 2025, supported by record profitability, a global sales pipeline exceeding A$2.5 billion, and annual R&D investment of over A$50 million.\nSince 2017, DroneShield has grown from 11 employees to more than 550 globally, with operations across Australia, the United States, Europe, and the Middle East, supporting customers in over 70 countries.\nThe role is based at DroneShield's Sydney headquarters, which houses corporate, commercial,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-droneshield:4006959201",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, New South Wales, Australia"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-15",
+   "region": "APAC",
+   "skills": [
+    "Linux",
+    "CI/CD",
+    "Docker",
+    "Kubernetes",
+    "Cloud",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1191d4a8",
+   "title": "Senior Security Platforms Engineer",
+   "track": "Software",
+   "url": "https://www.droneshield.com/open-positions?gh_jid=4006959201",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4007325201": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "DroneShield",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "United Kingdom"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Work with cutting-edge AI technology that helps make the world a safer and more secure place. DroneShield (ASX:DRO) develops market-leading counter-drone solutions used by military organisations, government agencies, airports, critical infrastructure operators, and law enforcement operating in some of the most challenging and high-stakes environments in the world. Employees work at the forefront of innovation, solving complex technical problems and delivering mission-critical capabilities where performance, reliability, and speed matter.\nAs an ASX200-listed company and the world's only publicly listed pure-play counter-drone business, DroneShield is experiencing rapid growth. Revenue increased from A$57 million in 2024 to more than A$217 million in 2025, supported by record profitability, a global sales pipeline exceeding A$2.5 billion, and annual R&D investment of over A$50 million.\nSince 2017, DroneShield has grown from 11 employees to more than 550 globally, with operations across Australia, the United States, Europe, and the Middle East, supporting customers in over 70 countries.\nThe role is based at DroneShield's Sydney headquarters, which houses corporate, commercial,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-droneshield:4007325201",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, New South Wales, Australia"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-09-29",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Go",
+    "JavaScript",
+    "React",
+    "Linux",
+    "Cloud",
+    "Distributed systems",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "d03c23ef",
+   "title": "Director of Software Solutions",
+   "track": "Software",
+   "url": "https://www.droneshield.com/open-positions?gh_jid=4007325201",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "10+ years of software engineering experience, including at least 5 years leading engineering teams and managers"
+  },
+  "4009961201": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "DroneShield",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "United Kingdom"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Work with cutting-edge AI technology that helps make the world a safer and more secure place. DroneShield (ASX:DRO) develops market-leading counter-drone solutions used by military organisations, government agencies, airports, critical infrastructure operators, and law enforcement operating in some of the most challenging and high-stakes environments in the world. Employees work at the forefront of innovation, solving complex technical problems and delivering mission-critical capabilities where performance, reliability, and speed matter.\nAs an ASX200-listed company and the world's only publicly listed pure-play counter-drone business, DroneShield is experiencing rapid growth. Revenue increased from A$57 million in 2024 to more than A$217 million in 2025, supported by record profitability, a global sales pipeline exceeding A$2.5 billion, and annual R&D investment of over A$50 million.\nSince 2017, DroneShield has grown from 11 employees to more than 550 globally, with operations across Australia, the United States, Europe, and the Middle East, supporting customers in over 70 countries.\nThe role is based at DroneShield's Sydney headquarters, which houses corporate, commercial,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-droneshield:4009961201",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Sydney, New South Wales, Australia"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-24",
+   "region": "APAC",
+   "skills": [
+    "Linux",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9507619a",
+   "title": "Field Data Engineer",
+   "track": "Software",
+   "url": "https://www.droneshield.com/open-positions?gh_jid=4009961201",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4010262201": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "DroneShield",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Work with cutting-edge AI technology that helps make the world a safer and more secure place. DroneShield (ASX:DRO) develops market-leading counter-drone solutions used by military organisations, government agencies, airports, critical infrastructure operators, and law enforcement operating in some of the most challenging and high-stakes environments in the world. Employees work at the forefront of innovation, solving complex technical problems and delivering mission-critical capabilities where performance, reliability, and speed matter.\nAs an ASX200-listed company and the world's only publicly listed pure-play counter-drone business, DroneShield is experiencing rapid growth. Revenue increased from A$57 million in 2024 to more than A$217 million in 2025, supported by record profitability, a global sales pipeline exceeding A$2.5 billion, and annual R&D investment of over A$50 million.\nSince 2017, DroneShield has grown from 11 employees to more than 550 globally, with operations across Australia, the United States, Europe, and the Middle East, supporting customers in over 70 countries.\nThe role is based at DroneShield's Sydney headquarters, which houses corporate, commercial,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-droneshield:4010262201",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-12-07",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Go",
+    "Linux",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Terraform"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3a21d5c2",
+   "title": "Cloud Security Engineer",
+   "track": "Software",
+   "url": "https://www.droneshield.com/open-positions?gh_jid=4010262201",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum 3 years' experience in related roles."
+  },
+  "4010565201": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "DroneShield",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "United Kingdom"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Work with cutting-edge AI technology that helps make the world a safer and more secure place. DroneShield (ASX:DRO) develops market-leading counter-drone solutions used by military organisations, government agencies, airports, critical infrastructure operators, and law enforcement operating in some of the most challenging and high-stakes environments in the world. Employees work at the forefront of innovation, solving complex technical problems and delivering mission-critical capabilities where performance, reliability, and speed matter.\nAs an ASX200-listed company and the world's only publicly listed pure-play counter-drone business, DroneShield is experiencing rapid growth. Revenue increased from A$57 million in 2024 to more than A$217 million in 2025, supported by record profitability, a global sales pipeline exceeding A$2.5 billion, and annual R&D investment of over A$50 million.\nSince 2017, DroneShield has grown from 11 employees to more than 550 globally, with operations across Australia, the United States, Europe, and the Middle East, supporting customers in over 70 countries.\nThe role is based at DroneShield's Sydney headquarters, which houses corporate, commercial,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-droneshield:4010565201",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, New South Wales, Australia"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-12-15",
+   "region": "APAC",
+   "skills": [
+    "PCIe",
+    "DDR",
+    "DSP",
+    "Lab equipment",
+    "PCB design"
+   ],
+   "source": "greenhouse",
+   "text_hash": "1419e179",
+   "title": "Senior Electronic Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.droneshield.com/open-positions?gh_jid=4010565201",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "A minimum of 5 years' experience in hardware design, test and production support working within an engineering design team."
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

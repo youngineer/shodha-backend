@@ -1,0 +1,85 @@
+{
+ "jobs": {
+  "4645874006": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "VivCourt",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "About VivCourt\nWe’re VivCourt, a Trading firm like you’ve never seen before. We use our smarts and leading-edge technology to trade on financial markets worldwide, but we're saying no to how it’s always been done. We’re showing the industry it’s possible to make money and put people first.\nEverything we do at VivCourt is designed to help you be your best. We’ve built an open, collaborative, and inclusive culture where you can thrive and perform, because we believe that profit is a by product of a committed workforce.\nWe're looking for software developers to join a number of teams across VivCourt, this could be within our platform or trading-facing teams\nEngineering @VivCourt\nOur trading and platform teams work together to realise the full potential of our systems. Our engineers build the technology that powers every trade, from the systems that connect us to global markets to the platforms and tools that drive research, execution, and risk management.\nWe’re looking for Engineers who love solving complex problems and want to work close to trading. That could mean sitting on a desk with traders, helping design and implement algorithms, or working in our platform teams building…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-vivcourt:4645874006",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-01-20",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a167b093",
+   "title": "Senior Software Engineer",
+   "track": "Software",
+   "url": "https://www.vivcourt.com/job-listings/?gh_jid=4645874006",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "4722910006": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "VivCourt",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "About VivCourt\nWe’re VivCourt, a trading firm like you’ve never seen before. We use our smarts and leading-edge technology to trade on financial markets worldwide, but we're saying no to how it’s always been done. We’re showing the industry it’s possible to make money and put people first.\nEverything we do at VivCourt is designed to help you be your best. We’ve built an open, collaborative, and inclusive culture where you can thrive and perform, because we believe that profit is a by-product of a committed workforce.\nWe’re looking for an FPGA Engineer to join a collaborative team designing and building high-performance, low-latency systems for electronic trading.\nFPGA Engineering @ VivCourt\nOur FPGA engineers work closely with traders and software engineers to develop the systems that connect us to global markets and support our trading strategies.\nAs an experienced engineer, you’ll contribute across the development lifecycle, take ownership of the systems you build, and participate in technical discussions that shape our FPGA platform.\nWhat you will do:\nContribute to FPGA architecture, verification, synthesis, timing and integration.\nWork closely with traders and software…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-vivcourt:4722910006",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-19",
+   "region": "APAC",
+   "skills": [
+    "SystemVerilog",
+    "VHDL",
+    "Python",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "76b950e4",
+   "title": "FPGA Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://www.vivcourt.com/job-listings/?gh_jid=4722910006",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

@@ -1,0 +1,466 @@
+{
+ "jobs": {
+  "0d05d409-10f9-43e4-81d7-92a57e67f100": {
+   "city": "Bristol",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nYou will lead Fractile’s Post-Silicon Validation team,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:0d05d409-10f9-43e4-81d7-92a57e67f100",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-11-18",
+   "region": "Other",
+   "skills": [
+    "AXI",
+    "PCIe",
+    "DDR",
+    "HBM",
+    "I2C/SPI/UART",
+    "RISC-V"
+   ],
+   "source": "ashby",
+   "text_hash": "012abf6d",
+   "title": "Post-Silicon Validation Team Leader",
+   "track": "Other Relevant",
+   "url": "https://jobs.ashbyhq.com/fractile/0d05d409-10f9-43e4-81d7-92a57e67f100",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- 8+ years in post-silicon validation in digital ASIC environments"
+  },
+  "1035d45d-396f-49e9-b357-2ffe70c94061": {
+   "city": "Kaohsiung",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "Taiwan"
+   ],
+   "country": "Taiwan",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nSummary\nWe are seeking an experienced Semiconductor Test…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:1035d45d-396f-49e9-b357-2ffe70c94061",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Kaohsiung City, Kaohsiung City, Taiwan; Kaohsiung City, Taiwan"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "APAC",
+   "skills": [
+    "DFT",
+    "PCIe",
+    "CUDA/GPU"
+   ],
+   "source": "ashby",
+   "text_hash": "7fd37c17",
+   "title": "Semiconductor Product Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://jobs.ashbyhq.com/fractile/1035d45d-396f-49e9-b357-2ffe70c94061",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- 5+ years of hands-on semiconductor test engineering experience."
+  },
+  "644eb951-3c0e-4fe0-b23a-3e46dd4eb8d5": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nWe are looking for a highly motivated and experienced…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:644eb951-3c0e-4fe0-b23a-3e46dd4eb8d5",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "Formal verification",
+    "CDC",
+    "Low power/UPF"
+   ],
+   "source": "ashby",
+   "text_hash": "a01f3aee",
+   "title": "Senior Logical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://jobs.ashbyhq.com/fractile/644eb951-3c0e-4fe0-b23a-3e46dd4eb8d5",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- 6+ years of experience in digital design, RTL development, or related roles."
+  },
+  "82e78684-bd43-45d1-af6b-2d53792736aa": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nTHE ROLE\nWe build the control chain that powers on,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:82e78684-bd43-45d1-af6b-2d53792736aa",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "RISC-V",
+    "RTOS",
+    "Lab equipment",
+    "C",
+    "Rust",
+    "Linux",
+    "CUDA/GPU"
+   ],
+   "source": "ashby",
+   "text_hash": "6fe13111",
+   "title": "Senior Embedded Software Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://jobs.ashbyhq.com/fractile/82e78684-bd43-45d1-af6b-2d53792736aa",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- Computer Science, Electronic Engineering, Maths, Physics, or related degree and 3+ years of industry experience"
+  },
+  "8707b40d-a133-48b4-9d0b-cbf3fa568191": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nKEY RESPONSIBILITIES:\n- Create and support Python…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:8707b40d-a133-48b4-9d0b-cbf3fa568191",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Docker",
+    "Kubernetes",
+    "Terraform"
+   ],
+   "source": "ashby",
+   "text_hash": "c7f54760",
+   "title": "Silicon Infrastructure Engineer",
+   "track": "Software",
+   "url": "https://jobs.ashbyhq.com/fractile/8707b40d-a133-48b4-9d0b-cbf3fa568191",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "90eef494-b5ec-4ab3-b3a8-b2eaa003c71c": {
+   "city": "Bristol",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nWe are seeking an experienced Semiconductor Product /…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:90eef494-b5ec-4ab3-b3a8-b2eaa003c71c",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-11-19",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "PCIe",
+    "CUDA/GPU"
+   ],
+   "source": "ashby",
+   "text_hash": "6971250b",
+   "title": "Semiconductor Product / Test Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://jobs.ashbyhq.com/fractile/90eef494-b5ec-4ab3-b3a8-b2eaa003c71c",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- 5+ years of hands-on semiconductor test engineering experience."
+  },
+  "915f47d1-6572-4fdb-b3da-e955d36e1aac": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nTHE ROLE\nThis role sits at the boundary between host and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:915f47d1-6572-4fdb-b3da-e955d36e1aac",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "PCIe",
+    "Computer architecture",
+    "Device drivers",
+    "C",
+    "Rust",
+    "Linux",
+    "Multithreading",
+    "CUDA/GPU"
+   ],
+   "source": "ashby",
+   "text_hash": "ebf3f037",
+   "title": "Senior Linux Kernel Driver Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://jobs.ashbyhq.com/fractile/915f47d1-6572-4fdb-b3da-e955d36e1aac",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- Computer Science, Electronic Engineering, Maths, Physics, or related degree and 3+ years of industry experience"
+  },
+  "b01cb67e-c94c-4bda-9b7a-ed967879f27d": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nOur ideal candidate could have 6+ years’ experience.…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:b01cb67e-c94c-4bda-9b7a-ed967879f27d",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 6,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "UVM",
+    "Formal verification",
+    "SystemC",
+    "Cocotb",
+    "Python",
+    "C++"
+   ],
+   "source": "ashby",
+   "text_hash": "91d7cd19",
+   "title": "Senior Verification Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://jobs.ashbyhq.com/fractile/b01cb67e-c94c-4bda-9b7a-ed967879f27d",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Our ideal candidate could have 6+ years’ experience."
+  },
+  "c0462000-5873-4391-b751-6724a0875e16": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nKEY RESPONSIBILITIES\n- Own and define the DFT…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:c0462000-5873-4391-b751-6724a0875e16",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "STA",
+    "DFT"
+   ],
+   "source": "ashby",
+   "text_hash": "6884c1b2",
+   "title": "Senior/Principal DFT Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://jobs.ashbyhq.com/fractile/c0462000-5873-4391-b751-6724a0875e16",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- Strong experience in DFT for complex ASIC/SoC designs (typically 8+ years)"
+  },
+  "edbe6d10-16e9-4b51-874f-ac1179a8499e": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nTHE ROLE\nWe are looking for Senior ML Compiler Engineers…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:edbe6d10-16e9-4b51-874f-ac1179a8499e",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "Computer architecture",
+    "C",
+    "C++",
+    "Machine learning"
+   ],
+   "source": "ashby",
+   "text_hash": "a0f217cf",
+   "title": "Senior ML Compiler Engineer",
+   "track": "Software",
+   "url": "https://jobs.ashbyhq.com/fractile/edbe6d10-16e9-4b51-874f-ac1179a8499e",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- Computer Science, Electronic Engineering, Maths, Physics, or related degree and 4+ years of industry experience"
+  },
+  "eee0834e-6a83-4e56-be38-5ec8cd31522c": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Fractile",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "ABOUT FRACTILE\nFractile was founded in 2022 on the bet that, eventually, the world’s most capable AI systems would be limited in their impact by the time taken to produce useful outputs. We bet everything on the logical conclusion: that the only way to truly unlock this latent value, to make speed viable at scale, was to radically re-invent the hardware that we run our frontier AI models on. Ever since, we have been building chips and systems that tackle this problem: how to efficiently generate output at thousands of tokens per second, while handling the complexity and capacity challenges of operating large models at very long contexts.\nThe workloads that push to the limits of the current frontier are already transformational; it is the technical and economic limits on inference speed that are constraining progress. The defining work of the 21st century will be marked by the engine of inference delivering immense and diffuse chains of intellectual inquiry, in drug discovery, in software engineering, in materials discovery, in any field where progress is driven by deep reasoning and intelligence to resolve complex problems.\nWe are seeking a highly skilled Senior/Principal…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-fractile:eee0834e-6a83-4e56-be38-5ec8cd31522c",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "London, London, United Kingdom; London, UK",
+    "Bristol, Bristol, United Kingdom; Bristol, UK"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-28",
+   "region": "Other",
+   "skills": [
+    "Formal verification",
+    "STA",
+    "Place and route",
+    "DFT",
+    "Low power/UPF",
+    "Tcl",
+    "Perl",
+    "Python"
+   ],
+   "source": "ashby",
+   "text_hash": "01b39849",
+   "title": "Senior/Principal Physical Design Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://jobs.ashbyhq.com/fractile/eee0834e-6a83-4e56-be38-5ec8cd31522c",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

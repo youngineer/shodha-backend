@@ -1,0 +1,299 @@
+{
+ "jobs": {
+  "034bcae2-8f2d-4bbe-9005-f6ba6b014c6d": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "About the team\nQ-CTRL’s Quantum Sensing Research team performs basic and applied research in quantum sensing and quantum-enabled navigation. It is a highly dynamic team comprising approximately 30 specialists in theoretical and experimental atomic physics, cold-atom interferometry, navigation modeling, and modern Bayesian estimation and signal processing techniques.\nThe Quantum Sensing Research and Quantum Sensing R&D teams work closely together, translating novel quantum sensing research into a useful capability and product. We are focussed on pushing the boundary of what is possible in quantum sensing and ensuring our R&D has real-world impact.\nAbout the role\nWe are seeking an Embedded Software Engineer to develop firmware for our control, sensing, and actuation systems that automate the operation of our quantum sensors. You’ll primarily be developing new applications for our SoC platforms based on requirements developed in collaboration with our research scientists to assist scientific advancement and to demonstrate our technology in the field. Our firmware is characterised by real-time constraints, data acquisition, signal processing, sequence execution, network…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:034bcae2-8f2d-4bbe-9005-f6ba6b014c6d",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-06",
+   "region": "APAC",
+   "skills": [
+    "Verilog",
+    "VHDL",
+    "AXI",
+    "RTOS",
+    "C",
+    "C++",
+    "Rust",
+    "Linux"
+   ],
+   "source": "lever",
+   "text_hash": "12754267",
+   "title": "Senior Embedded Software Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://jobs.lever.co/q-ctrl/034bcae2-8f2d-4bbe-9005-f6ba6b014c6d",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "a3911edb-d50d-4151-af5c-791495e897d3": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "About the team\nQ-CTRL’s Quantum Sensing Research team performs basic and applied research in quantum sensing and quantum-enabled navigation. It is a highly dynamic team comprising approximately 30 specialists in theoretical and experimental atomic physics, cold-atom interferometry, navigation modeling, and modern Bayesian estimation and signal processing techniques.\nThe Quantum Sensing Research and Quantum Sensing R&D teams work closely together, translating novel quantum sensing research into a useful capability and product. We are focussed on pushing the boundary of what is possible in quantum sensing and ensuring our R&D has real-world impact.\nAbout the role\nJoin Q-CTRL to help turn cutting-edge quantum sensing technology into robust devices that can operate in the real world. As a Senior FPGA and Embedded Software Engineer, you will develop the real-time digital and firmware stack behind our quantum accelerometers, working where advanced hardware, control systems and fundamental science meet.\nYou will partner closely with research scientists and engineers to understand how the whole sensor works, then make it more capable and reliable. This is a role for a curious, versatile…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:a3911edb-d50d-4151-af5c-791495e897d3",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-29",
+   "region": "APAC",
+   "skills": [
+    "SystemVerilog",
+    "Vivado",
+    "Xilinx/AMD FPGA",
+    "Cocotb",
+    "I2C/SPI/UART",
+    "CAN",
+    "TCP/IP",
+    "DSP",
+    "C",
+    "C++",
+    "Rust",
+    "Linux",
+    "CI/CD",
+    "Low latency"
+   ],
+   "source": "lever",
+   "text_hash": "75b5e992",
+   "title": "Senior Embedded Software Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://jobs.lever.co/q-ctrl/a3911edb-d50d-4151-af5c-791495e897d3",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "ad82ad19-2d01-4c4b-89a7-4c02ad1ec2ef": {
+   "city": "Los Angeles",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the team\nAt Q-CTRL, Quantum Computing Engineering is a global team of software engineers and infrastructure experts, combining deep technical expertise with a startup mindset to deliver real impact through software innovation. Our work is underpinned by robust standards, and by embracing the three virtues. Our team excels in areas across back-end, front-end, machine learning, and platform engineering.\nWe transform Q-CTRL’s world-leading technological breakthroughs into commercial software products with applications across defense, research, and industry. We work closely with Product, Design, and Research teams to accelerate the path to quantum advantage worldwide.\nWhat you’ll be doing::\nReporting to the Engineering Manager for Infrastructure, you’ll play a hands-on role in ensuring we deliver the highest security standards for Q-CTRL products and maintain the trust our customers place in us.\nStrengthening the security of the Q-CTRL platform through contribution to key systems such as Kubernetes clusters, cloud networking, Zero Trust network architectures and firewalls.\nConsistently upholding compliance with security frameworks through the improvement of systems and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:ad82ad19-2d01-4c4b-89a7-4c02ad1ec2ef",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Los Angeles"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-10-29",
+   "region": "Other",
+   "skills": [
+    "Linux",
+    "Kubernetes",
+    "Cloud",
+    "Machine learning"
+   ],
+   "source": "lever",
+   "text_hash": "003cf67a",
+   "title": "Senior Security Engineer",
+   "track": "Software",
+   "url": "https://jobs.lever.co/q-ctrl/ad82ad19-2d01-4c4b-89a7-4c02ad1ec2ef",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "bbad0158-6f8d-4c79-a491-2a7d31bea299": {
+   "city": "Huntsville",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the team\nThe Sensing R&D team at Q-CTRL transforms quantum research into deployable technologies that address real-world problems. We design, build, and field-validate an array of quantum sensors that support our key products, including Ironstone Opal - our solution for GPS-denied navigation.\nYou don’t need a background in quantum to make an impact here. We value strong engineering fundamentals, a product mindset, and a drive to solve the hardest engineering problems in quantum sensing today.\nAbout the role\nWe are seeking a Senior Software Integration Engineer to own the deployment, configuration, and operational readiness of Q-CTRL’s navigation and quantum sensing software on UAS platforms. This role is hands-on and execution focused, ensuring rapidly evolving software developed at HQ is correctly integrated, configured, tested, and run on real platforms in lab and field environments.\nYou will work closely with systems and hardware engineers, and HQ software teams to bring up full sensor and navigation stacks, verify correct operation prior to flight, and manage data flow for analysis. As Q-CTRL’s quantum sensing technology matures, you will help establish robust…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:bbad0158-6f8d-4c79-a491-2a7d31bea299",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Huntsville"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-21",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Rust",
+    "Linux",
+    "CI/CD"
+   ],
+   "source": "lever",
+   "text_hash": "e86dfa19",
+   "title": "Senior Software Integration Engineer",
+   "track": "Software",
+   "url": "https://jobs.lever.co/q-ctrl/bbad0158-6f8d-4c79-a491-2a7d31bea299",
+   "version": "6-a5332a79",
+   "visa": "No",
+   "visa_evidence": "All applicants must be 'U.S. persons' as defined in 22 CFR §120.62",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "c415bb14-9895-4e9e-b294-2a66c905561e": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "About the team\nQ-CTRL’s Quantum Sensing Research team performs basic and applied research in quantum sensing and quantum-enabled navigation. It is a highly dynamic team comprising approximately 30 specialists in theoretical and experimental atomic physics, cold-atom interferometry, navigation modeling, and modern Bayesian estimation and signal processing techniques.\nThe Quantum Sensing Research and Quantum Sensing R&D teams work closely together, translating novel quantum sensing research into a useful capability and product. We are focussed on pushing the boundary of what is possible in quantum sensing and ensuring our R&D has real-world impact.\nWhat you'll be doing: :\nYour role will focus on demonstrating quantum sensing for Aerospace, Defence, geophysical exploration and Earth observation.\nYour primary goal will be architecting, miniaturising, and ruggedising bench-top prototypes for operation in the field and eventual productisation.\nYou will manage the delivery of complex hardware prototypes, taking responsibility for the technical quality, performance, and reliability of the hardware.\nAs an individual contributor, you will be a domain expert in analogue and mixed signal…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:c415bb14-9895-4e9e-b294-2a66c905561e",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-09",
+   "region": "APAC",
+   "skills": [],
+   "source": "lever",
+   "text_hash": "ba581f66",
+   "title": "Staff Electronics Engineer",
+   "track": "Other Relevant",
+   "url": "https://jobs.lever.co/q-ctrl/c415bb14-9895-4e9e-b294-2a66c905561e",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "de544892-516b-4570-b3d9-f4de8fb18bcc": {
+   "city": "Los Angeles",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the team\nThe Quantum Computing Research team is dedicated to developing innovative methods to get the best possible performance from contemporary and next generation quantum computers. We push toward quantum advantage by developing cutting-edge applications, employing AI, control theory, and physics principles to optimize and automate critical parts of the quantum computing stack. We conduct pioneering research looking toward the near future, including quantum error correction and the integration of quantum computers with high performance computing and data centers.\nAbout the role\nAt Q-CTRL, we’re pioneering the future of quantum technology. In this role, you will join a collaborative team of quantum scientists and software engineers to advance the control and calibration of superconducting quantum hardware. Your primary focus will be on runtime calibration methods for optimizing two-qubit gates, enabling the high-fidelity execution of quantum algorithms and quantum error correction at scale. You will push calibration execution closer to the hardware, leveraging FPGA compute and low-latency communication with the compute host. Partnering closely with cross-functional…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:de544892-516b-4570-b3d9-f4de8fb18bcc",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Los Angeles"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2026-10-08",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Rust",
+    "Low latency"
+   ],
+   "source": "lever",
+   "text_hash": "1943fba9",
+   "title": "Senior Research Scientist, Superconducting Hardware",
+   "track": "Other Relevant",
+   "url": "https://jobs.lever.co/q-ctrl/de544892-516b-4570-b3d9-f4de8fb18bcc",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of experience conducting research in a relevant field."
+  },
+  "fff35eba-e686-4400-ae69-d7374a44318e": {
+   "city": "Los Angeles",
+   "closed_at": null,
+   "company": "Q-CTRL",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "About the team\nAt Q-CTRL, Quantum Computing Engineering is a global team of software engineers and infrastructure experts, combining deep technical expertise with a startup mindset to deliver real impact through software innovation. Our work is underpinned by robust standards, and by embracing the three virtues. Our team excels in areas across back-end, front-end, machine learning, and platform engineering.\nWe transform Q-CTRL’s world-leading technological breakthroughs into commercial software products with applications across defense, research, and industry. We work closely with Product, Design, and Research teams to accelerate the path to quantum advantage worldwide.\nAbout the RoleThe Q-CTRL Infrastructure team is part of the backbone of our software platform and hardware initiatives. Guided by our vision to make the right way the easy way, our mission is to build reliable, secure and maintainable infrastructure that enables Q-CTRL to scale its revolutionary quantum technology.\nAs a Cloud Platform Engineer, you will play a critical role supporting our Kubernetes-based SaaS platform, our growing hardware division and embedded deployments. You will help build infrastructure…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "lever-q-ctrl:fff35eba-e686-4400-ae69-d7374a44318e",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Los Angeles"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-12",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Machine learning"
+   ],
+   "source": "lever",
+   "text_hash": "fc8a59c5",
+   "title": "Senior Cloud Platform Engineer",
+   "track": "Software",
+   "url": "https://jobs.lever.co/q-ctrl/fff35eba-e686-4400-ae69-d7374a44318e",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of industry experience in Platform Engineering, DevOps Engineering, Site Reliability Engineering or equivalent."
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

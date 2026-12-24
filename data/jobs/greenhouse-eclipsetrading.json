@@ -1,0 +1,288 @@
+{
+ "jobs": {
+  "7339999002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Eclipse Trading is a leading proprietary trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Sydney, Shanghai and Chicago. Our trading expertise and strategies are deployed across several markets globally, focusing on various products including equity derivatives, delta one, ETFs, commodity derivatives, and cryptocurrency. Technology is inextricably linked to our trading strategies, creating an environment powered by intellectual curiosity, problem solving, and innovation.\nDue to organic growth, we are looking for a C++ Software Developer to join our Low Latency Development team which is responsible for the firm’s market links and algorithmic trading system. The position is primarily located in Hong Kong; however, we welcome applications from overseas candidates as well. For those qualified candidates who are considering relocating to Hong Kong, we offer relocation assistance and sponsorship for a work visa.\nThe successful candidate will be a member of the team responsible for developing market links and core components for our in-house developed trading systems. Candidates with more experience may be considered as Senior…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:7339999002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2024-04-18",
+   "region": "APAC",
+   "skills": [
+    "C++",
+    "Kafka",
+    "Linux",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "67d3c0c1",
+   "title": "Low Latency C++ Developer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/7339999002",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "For those qualified candidates who are considering relocating to Hong Kong, we offer relocation assistance and sponsorship for a work visa.",
+   "years_by_degree": {},
+   "years_evidence": "2+ years of C++ server-side development on Linux (C++ 14 or later desirable)"
+  },
+  "7907711002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "Eclipse Trading 是顶级的金融衍生品自营交易集团。我们拥有领先的交易技术和交易策略，并持续将顶尖科技的运用视为集团发展的核心。集团成立于2007年，总部设立于中国香港，并在中国上海、澳大利亚悉尼、美国芝加哥设有分公司，共拥有超过120名员工.\nEclipse Trading is a leading proprietary derivatives trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Shanghai, Sydney and Chicago.\nDue to organic growth, we are looking for a C++ Software Developer to join our Low Latency Development team which is responsible for the firm’s market links and algorithmic trading system.\nThe successful candidate will be a member of the team responsible for developing market links and core components for our in-house developed trading systems. The level of seniority for this role (e.g. mid-senior level) will be commensurate with the relevant experience and qualifications of the selected candidate.\nResponsibilities and Duties\nDevelop low latency exchange connectivity and trading algorithms, including quoting, hedging, and arbitrage for listed derivatives and delta one products\nWork closely with quants and traders to define the behavior of trading algorithms\nDevelop C++ applications for core trading infrastructure\nTest code thoroughly including automated testing, and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:7907711002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Shanghai"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2025-03-12",
+   "region": "APAC",
+   "skills": [
+    "C++",
+    "Kafka",
+    "Linux",
+    "Multithreading",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e5b15c71",
+   "title": "Low Latency C++ Developer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/7907711002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of C++ server-side development on Linux (C++ 14 or later desirable)"
+  },
+  "8461791002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "China",
+    "Hong Kong"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Eclipse Trading is a leading proprietary trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Sydney, Shanghai, and Chicago. Our trading expertise and strategies are deployed across several global markets, focusing on products including equity derivatives, delta one, ETFs, commodity derivatives, and cryptocurrency. Technology is inextricably linked to our trading strategies, creating an environment powered by intellectual curiosity, problem-solving, and innovation.\nWe are looking for a passionate, technically talented individual with a strong background in networking and security platforms to join our Infrastructure and Technology Service team. The successful candidate will work closely with our trading support and development teams to ensure that our systems deliver the required performance, availability, and security posture. This is an onsite role located in Hong Kong, Shanghai or Sydney (with authorization to work in Shanghai or Sydney).\nKey Responsibilities\nDesign, implement, and support enterprise network infrastructure across multiple sites.\nManage and maintain Cisco routers and switches, including configuration,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:8461791002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Hong Kong/ Shanghai/ Sydney"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-03-13",
+   "region": "APAC",
+   "skills": [
+    "TCP/IP",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "86efa942",
+   "title": "Network Security Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/8461791002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 5 years’ hands‑on experience supporting enterprise networks, routing, switching, and firewall environments, ideally within quantitative funds, proprietary trading firms, exchanges, or financial market access vendors."
+  },
+  "8527734002": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "Hong Kong"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Eclipse Trading is a leading proprietary trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Sydney, Shanghai and Chicago. Our trading expertise and strategies are deployed across several markets globally, focusing on various products including equity derivatives, delta one, ETFs, commodity derivatives, and cryptocurrency. Technology is inextricably linked to our trading strategies, creating an environment powered by intellectual curiosity, problem solving, and innovation.\nWe are seeking an experienced Team Lead to lead the DevOps team. Along with the deployment and runtime systems, the DevOps team is also responsible for the CI/CD pipelines and the core infrastructure of the Trading platform. As a Team Lead, you’ll play a pivotal role in shaping how we manage our production environment globally — combining hands-on technical leadership with strategic oversight to drive operational excellence.\nThis is an onsite role located in Hong Kong or Sydney (with authorization to work in Sydney).\nResponsibilities and Duties\nLead, mentor, and train DevOps engineers, fostering a culture of accountability, high performance, and continuous…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:8527734002",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Hong Kong/ Sydney"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-05-03",
+   "region": "APAC",
+   "skills": [
+    "Shell/Bash",
+    "Python",
+    "Go",
+    "CI/CD",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a3c76274",
+   "title": "DevOps Team Lead",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/8527734002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "10+ years of work experience in a DevOps, Systems Engineering or similar role and proven success leading technical operations, SRE, or production engineering teams in real-time or low-latency environments."
+  },
+  "8728814002": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "China"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "Graduate Low Latency C++ Software Developer | 2027 Intake\nEclipse Trading (衍数) 是一家顶级的金融衍生品自营交易公司。我们拥有领先的交易技术和交易策略，并持续将顶尖科技的运用视为集团发展的核心。集团成立于2007年，总部设立于中国香港，并在中国上海、澳大利亚悉尼、美国芝加哥设有分公司，共拥有超过120名员工。我们现在正在寻找出类拔萃的应届生加入我们位于上海黄浦区新天地的C++软件开发团队。\nEclipse Trading is a leading proprietary derivatives trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Sydney, Shanghai and Chicago. Our trading expertise and strategies are deployed across several markets globally, focusing on various products including equity derivatives, delta one, ETFs, commodity derivatives, and cryptocurrency. Technology is inextricably linked to our trading strategies, creating an environment powered by intellectual curiosity, problem solving, and innovation.\nOur Shanghai office is located in the Xintiandi district and we are looking for Graduate Low Latency Software Developers to join our team.\nThe opportunity\nThe successful candidate will take part in a comprehensive 8-week training program and will learn under the guidance of an experienced mentor. Your work will be used in actual production, having a direct impact on our trading and market activities.\nThe Low Latency…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:8728814002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Shanghai"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-19",
+   "region": "APAC",
+   "skills": [
+    "C++",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "047420e6",
+   "title": "Graduate Low Latency C++ Software Developer (Shanghai)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/8728814002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8729457002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Eclipse Trading is a leading proprietary derivatives trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Sydney, Shanghai and Chicago. Our trading expertise and strategies are deployed across several markets globally, focusing on various products including equity derivatives, delta one, ETFs, commodity derivatives, and cryptocurrency. Technology is inextricably linked to our trading strategies, creating an environment powered by intellectual curiosity, problem solving, and innovation.\nThe opportunity\nThe successful candidate will take part in a comprehensive 8-week training program and will learn under the guidance of an experienced mentor. Your work will be used in actual production, having a direct impact on our trading and market activities.\nCentral to our business is the Rapid Application Development (RAD) Team who work closely with traders and quantitative analysts in the development and optimization of Python-based solutions to algorithmic pricing and trading problems. The team empowers users by providing them with easy access to live data in a framework where they can build their own automation logic.\nResponsibilities…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:8729457002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-19",
+   "region": "APAC",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "a41aaca2",
+   "title": "Graduate Python Software Developer | 2027 Intake",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/8729457002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8735474002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Eclipse Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Eclipse Trading is a leading proprietary derivatives trading firm. Founded in 2007, we have over 120 employees across 4 office locations – Hong Kong (our HQ), Sydney, Shanghai and Chicago. Our trading expertise and strategies are deployed across several markets globally, focusing on various products including equity derivatives, delta one, ETFs, commodity derivatives, and cryptocurrency. Technology is inextricably linked to our trading strategies, creating an environment powered by intellectual curiosity, problem solving, and innovation.\nThe opportunity\nThe successful candidate will take part in a comprehensive 8-week training program and will learn under the guidance of an experienced mentor. Your work will be used in actual production, having a direct impact on our trading and market activities.\nThe Low Latency team is responsible for the firm’s market links and algorithmic trading. Our expertise in market structure coupled with the ability to process information correctly with extremely low latency is critical to the success of our trading. We are one of the top market makers and have one of the fastest software stacks in Asia.\nResponsibilities and duties\nDevelop low latency…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-eclipsetrading:8735474002",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "title",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-08-21",
+   "region": "APAC",
+   "skills": [
+    "C",
+    "C++",
+    "C#",
+    "Java",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "bc27730d",
+   "title": "Graduate Low Latency C++ Software Developer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/eclipsetrading/jobs/8735474002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

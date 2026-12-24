@@ -1,0 +1,519 @@
+{
+ "jobs": {
+  "6172858": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nThe quantitative trading teams at Jump Trading probe and examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.\nWe're expanding our successful global equity stat arb business with the build-out of a…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:6172858",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2024-08-13",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Machine learning"
+   ],
+   "source": "greenhouse",
+   "text_hash": "40b02300",
+   "title": "Quantitative Developer | Trading Team",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=6172858",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 year track record of solving challenging problems through coding with real metrics & impact in industry and/or academia"
+  },
+  "7564604": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nTrading Infrastructure is a global organization of Engineers who architect, build and maintain our world-class infrastructure. From colo design/implementation, to optimizing our exchange connectivity, to building world class low latent Wide Area Networks, we leverage research and automation to consistently adapt and innovate our infrastructure to scale and drive our trading and evolving business.\nWe are looking for exceptional…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:7564604",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Chicago or New York"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-03-23",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Rust",
+    "NoSQL",
+    "Kafka",
+    "Linux",
+    "CI/CD",
+    "Kubernetes"
+   ],
+   "source": "greenhouse",
+   "text_hash": "194e33fa",
+   "title": "Site Reliability Engineer",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=7564604",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of experience with Python and Go"
+  },
+  "7809761": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nProduction Infrastructure is a global organization of Engineers who architect, build and maintain our world-class infrastructure. The team runs a global operation to monitor and troubleshoot, reliably deploy changes to our production environment, and build the orchestration, configuration management, and monitoring automation for the production trading system. This role will require deep technical and operational knowledge…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:7809761",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-06-25",
+   "region": "APAC",
+   "skills": [
+    "Ethernet",
+    "Shell/Bash",
+    "Python",
+    "C++",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e679a4aa",
+   "title": "Site Reliability Engineer | Production Infrastructure",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=7809761",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of relevant work experience in an IT ops role, such as DevOps, SRE, Linux Systems Engineering, or Network Engineering"
+  },
+  "7822791": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nThe quantitative trading teams at Jump Trading probe and examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.\nAs a Quantitative Developer, you will work on a core team of technologists who build…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:7822791",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Hong Kong"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-06-25",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "873999bf",
+   "title": "Quantitative Developer | Trading Team",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=7822791",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7929540": {
+   "city": "Shanghai",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "China",
+    "Hong Kong",
+    "Singapore"
+   ],
+   "country": "China",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nThe quantitative trading teams at Jump Trading probe and examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.\nWhat You'll Do:\nDesign, implement, and optimize trading algorithms\nCollaborate closely…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:7929540",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Shanghai, Hong Kong or Singapore"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-05-15",
+   "region": "APAC",
+   "skills": [
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "079bfaf1",
+   "title": "Software Engineer | Trading Team",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=7929540",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of experience in C++ development, with expertise in algorithmic trading systems"
+  },
+  "8002998": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nJump Trading has a global team of technologists who architect, build and maintain our world-class trading platform. From optimizing our core trading engine to building custom hardware, we leverage software & hardware engineering, sophisticated front-end technologies, data science and research, to deliver the infrastructure and tools that drive our trading and business needs.\nWhat You’ll Do:\nOur data engineering internship is an…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8002998",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Chicago"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-08",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "24bbac4d",
+   "title": "Campus Data Engineer (Intern)",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8002998",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "We accept students eligible for CPT/OPT and we sponsor work visas for full-time positions.",
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8027860": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong",
+    "China"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incentivizing collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nCore Development is a global team of technologists who architect, build and maintain our world-class trading platform. From optimizing our core trading engine to building custom hardware, we leverage software and hardware engineering, data science and research, to deliver the infrastructure and tools that drive our trading and business needs.\n-------------------------------\n*Candidates should be interested in working in one…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8027860",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Hong Kong; Shanghai"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-03",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "239ac852",
+   "title": "Campus C++ Software Engineer (Intern)",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8027860",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8155912": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Australia"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nProduction Infrastructure is a global organization of Engineers who architect, build and maintain our world-class infrastructure. The team runs a global operation to monitor and troubleshoot, reliably deploy changes to our production environment, and build the orchestration, configuration management, and monitoring automation for the production trading system. This role will require deep technical and operational knowledge…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8155912",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Sydney"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-29",
+   "region": "APAC",
+   "skills": [
+    "Ethernet",
+    "Shell/Bash",
+    "Python",
+    "C++",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "cbc534c2",
+   "title": "Site Reliability Engineer | Production Infrastructure | Weekend Warrior",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8155912",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of relevant work experience in an IT ops role, such as DevOps, SRE, Linux Systems Engineering, or Network Engineering"
+  },
+  "8171060": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nOur Data team is responsible for building a world-class data platform with a centralized source of vendor and proprietary research data. The Vendor Data Group operates in a very dynamic environment utilizing a sophisticated and diverse technology stack. The team interfaces with all aspects of the firm, from Trading, Research, and Technology to Risk, Middle Office and Accounting - providing individuals within the group a full…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8171060",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York or Chicago"
+   ],
+   "min_years": 7,
+   "missing_days": [],
+   "posted_at": "2026-09-01",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "54489e10",
+   "title": "Data Engineer",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8171060",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 7 years of software engineering experience, with strong proficiency in Python"
+  },
+  "8242766": {
+   "city": "London",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nThe quantitative trading teams at Jump Trading probe and examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.\nWhat You'll Do:\nDesign, implement, and optimize trading algorithms\nCollaborate closely…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8242766",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "London"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-09-30",
+   "region": "Other",
+   "skills": [
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3cc17bc6",
+   "title": "C++ Software Engineer | Trading Team",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8242766",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 5 years of experience in C++ development, with expertise in algorithmic trading systems"
+  },
+  "8377367": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong",
+    "Singapore"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the role\nJump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nCore Development is a global team of technologists who design, build, and maintain Jump’s trading platform. We work with traders, quantitative researchers, and engineers across regions to solve technical problems and build the infrastructure and tools that support our trading business.\nWe’re looking for a Python Software Engineer with approximately 1–6 years of professional software engineering experience. The…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8377367",
+   "last_seen": "2026-12-24",
+   "level": "Entry",
+   "level_basis": "years",
+   "locations": [
+    "Singapore, Hong Kong"
+   ],
+   "min_years": 1,
+   "missing_days": [],
+   "posted_at": "2026-12-02",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "b8eefa95",
+   "title": "Python Software Engineer | Core Development",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8377367",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "We’re looking for a Python Software Engineer with approximately 1–6 years of professional software engineering experience."
+  },
+  "8497519": {
+   "city": null,
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "Hong Kong",
+    "Singapore"
+   ],
+   "country": "Hong Kong",
+   "desc_complete": true,
+   "excerpt": "About the role\nJump Trading Group is committed to world-class research. We empower exceptional talent in mathematics, physics, and computer science to push scientific boundaries and apply cutting-edge research to global financial markets. Our culture values curiosity, creativity, intellectual honesty, and collaboration.\nCore Development is a global team of technologists who design, build, and maintain Jump’s trading platform. We work with traders, quantitative researchers, and engineers across regions to solve technical problems and build the infrastructure and tools that support our trading business. We’re looking for a C++ Software Engineer with approximately 2-5 years of professional software engineering experience. The scope of the role will reflect your experience. You’ll have opportunities to develop your skills alongside experienced engineers or take ownership of scoped projects from design through delivery.\nWhat You'll Do:\nYou’ll work primarily in C++ across one or more areas of the trading platform.\nLive trading system — Design, build, and maintain the systems that connect our strategies to the exchange, including market data handling, order entry, and the full order…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8497519",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Singapore, Hong Kong"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-12-17",
+   "region": "APAC",
+   "skills": [
+    "C++"
+   ],
+   "source": "greenhouse",
+   "text_hash": "3b9bf3cf",
+   "title": "C++ Software Engineer | Core Development",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8497519",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "We’re looking for a C++ Software Engineer with approximately 2-5 years of professional software engineering experience."
+  },
+  "8499282": {
+   "city": "Chicago",
+   "closed_at": null,
+   "company": "Jump Trading",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.\nJump Trading has a global team of technologists who architect, build and maintain our world-class trading platform. From optimizing our core trading engine to building custom hardware, we leverage software & hardware engineering, sophisticated front-end technologies, data science and research, to deliver the infrastructure and tools that drive our trading and business needs.\nWe are looking for an experienced UI front-end…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-jumptrading:8499282",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Chicago"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2026-12-17",
+   "region": "Other",
+   "skills": [
+    "TypeScript",
+    "React",
+    "CI/CD",
+    "Kubernetes"
+   ],
+   "source": "greenhouse",
+   "text_hash": "65a85fcc",
+   "title": "Software Engineer | UI Platform",
+   "track": "Software",
+   "url": "https://www.jumptrading.com/hr/job?gh_jid=8499282",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "At least 4 years of professional experience building web-based UIs"
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

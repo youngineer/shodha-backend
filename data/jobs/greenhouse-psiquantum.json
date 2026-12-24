@@ -1,0 +1,849 @@
+{
+ "jobs": {
+  "7545260003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like Globa\nThe Senior Validation Engineer will be responsible for developing and implementing the methods and techniques to validate the performance of various electro-optical subsystems, drive measures in the Engineering environment, debug issues, and supervise larger quantity builds in manufacturing\nlFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7545260003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2025-12-02",
+   "region": "Other",
+   "skills": [
+    "Lab equipment",
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "49c1a8cd",
+   "title": "Senior Validation Engineer, Electro-Optical Devices",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7545260003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Bachelor's degree or above in Engineering or physical science with 8+ years of industry experience, relevant to validating and testing optical systems."
+  },
+  "7685892003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7685892003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": 7,
+   "missing_days": [],
+   "posted_at": "2026-03-31",
+   "region": "Other",
+   "skills": [
+    "PCB design",
+    "Python",
+    "C++",
+    "Rust",
+    "Java",
+    "Git",
+    "CI/CD",
+    "Docker",
+    "Kubernetes",
+    "REST/gRPC",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "56a218a9",
+   "title": "Senior Integration/API architect",
+   "track": "ASIC/Verification",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7685892003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "7+ years of software engineering experience, with significant exposure to systems integration or platform architecture."
+  },
+  "7709053003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7709053003",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-29",
+   "region": "Other",
+   "skills": [
+    "Verilog",
+    "SystemVerilog",
+    "VHDL",
+    "Xilinx/AMD FPGA",
+    "Cocotb",
+    "Python",
+    "Git",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "09bb7072",
+   "title": "Senior Control System Architect",
+   "track": "FPGA/RTL",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7709053003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7715494003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7715494003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-04-29",
+   "region": "Other",
+   "skills": [],
+   "source": "greenhouse",
+   "text_hash": "21f3d533",
+   "title": "Senior Engineer, System Calibration (Electro-Optics)",
+   "track": "Embedded/Firmware",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7715494003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "M.S. with 5+ years of industry experience or Ph.D. with 3+ years of industry experience in Electrical Engineering, Optical Engineering, Physics, or a related discipline"
+  },
+  "7728553003": {
+   "city": null,
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United Kingdom"
+   ],
+   "country": "United Kingdom",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7728553003",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Daresbury, England"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-05-08",
+   "region": "Other",
+   "skills": [
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "16236205",
+   "title": "Electronics Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7728553003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "7743064003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7743064003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-05-21",
+   "region": "Other",
+   "skills": [
+    "Python"
+   ],
+   "source": "greenhouse",
+   "text_hash": "fb333082",
+   "title": "Photonics Circuit Designer",
+   "track": "ASIC/Verification",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7743064003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5 years of relevant work or academic research experience in integrated photonics."
+  },
+  "7775551003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:7775551003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-06-16",
+   "region": "Other",
+   "skills": [
+    "Lab equipment"
+   ],
+   "source": "greenhouse",
+   "text_hash": "40d8e97d",
+   "title": "Validation Engineer, Electro-Optical devices",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=7775551003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Bachelor’s Degree or above in Engineering, Physics or Material Science, and 5+ years of industry experience."
+  },
+  "8007039003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "**This role is based in our Milpitas, CA, office, and requires being onsite 5 days a week. We are hiring from Staff - Principal level.\nPsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8007039003",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-09-28",
+   "region": "Other",
+   "skills": [
+    "Lab equipment",
+    "PCB design",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "bb0709e7",
+   "title": "Staff/Principal Hardware Design Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8007039003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "10 years of relevant experience in product development and release to volume manufacturing leading to multiple successful commercial products."
+  },
+  "8008536003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8008536003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-09-29",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "MATLAB",
+    "Python",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "0e57a9f4",
+   "title": "Senior/Staff Electro-Optic Hardware Design Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8008536003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8009508003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8009508003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-09-30",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7b846c4a",
+   "title": "Senior System Integration & Optical Validation Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8009508003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 10,
+    "master": 5
+   },
+   "years_evidence": "M.S. or Ph.D. in Optical Engineering, Electrical Engineering, Photonics, Physics, or a related technical field with 5+ years of relevant industry experience, or B.S. with 10+ years of equivalent experience."
+  },
+  "8009521003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8009521003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-09-30",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "10bb3fa7",
+   "title": "Senior Electronics Systems Integration & Validation Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8009521003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 10,
+    "master": 5
+   },
+   "years_evidence": "M.S. or Ph.D. in Electrical Engineering, Computer Engineering, Computer Science, or a related technical field with 5+ years of relevant industry experience; or B.S. with 10+ years of relevant industry experience."
+  },
+  "8034723003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8034723003",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-10-15",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "RTOS",
+    "Python",
+    "C",
+    "C++",
+    "Linux"
+   ],
+   "source": "greenhouse",
+   "text_hash": "5f292ef6",
+   "title": "Staff Firmware Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8034723003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "Minimum of 10 years hand-on firmware development and architecture experience leading to a successful commercial product."
+  },
+  "8037726003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum’s mission is to build the first useful quantum computers—machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry—including partners like GlobalFoundries—we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don’t feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nIn 2024, PsiQuantum announced government-funded projects to support the build-out of our first utility-scale quantum computers in Brisbane, Australia, and Chicago,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8037726003",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-10-23",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "Python",
+    "Rust",
+    "Kafka",
+    "Linux",
+    "Git",
+    "CI/CD",
+    "Kubernetes",
+    "Cloud",
+    "Terraform",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "900ffaf5",
+   "title": "Staff Software Engineer, Observability/Site Reliability",
+   "track": "Software",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8037726003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "8+ years of professional software, infrastructure, or site reliability engineering experience, including significant time building and operating observability systems in production."
+  },
+  "8039157003": {
+   "city": null,
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "Canada",
+    "United Kingdom",
+    "United States"
+   ],
+   "country": "Canada",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8039157003",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Canada; Daresbury, England; United States "
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-10-26",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Cloud",
+    "Distributed systems"
+   ],
+   "source": "greenhouse",
+   "text_hash": "592040e0",
+   "title": "Manager, Quantum Applications Software",
+   "track": "Software",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8039157003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of professional software engineering experience, including building and maintaining production-quality systems (Python, C++, or similar)."
+  },
+  "8040245003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8040245003",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-10-26",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "Git"
+   ],
+   "source": "greenhouse",
+   "text_hash": "e25fad18",
+   "title": "Photonics Layout Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8040245003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "2 years of relevant work or academic research experience in integrated photonics and layout."
+  },
+  "8182664003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8182664003",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-03",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "453795f7",
+   "title": "Quantum Characterization, Verification, and Validation Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8182664003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8184512003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8184512003",
+   "last_seen": "2026-12-24",
+   "level": "Manager",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 8,
+   "missing_days": [],
+   "posted_at": "2026-11-03",
+   "region": "Other",
+   "skills": [
+    "DFT",
+    "MATLAB",
+    "Python",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2d1a6d4d",
+   "title": "Manager, Photonics Hardware Validation Engineering",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8184512003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "8 or more years of industry experience relevant to optical and electro-optical hardware characterization, validation, and test, including 2 or more years of people management or demonstrated technical and team leadership."
+  },
+  "8200617003": {
+   "city": "Milpitas",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8200617003",
+   "last_seen": "2026-12-24",
+   "level": "Staff+",
+   "level_basis": "title",
+   "locations": [
+    "Milpitas, California"
+   ],
+   "min_years": 10,
+   "missing_days": [],
+   "posted_at": "2026-11-10",
+   "region": "Other",
+   "skills": [
+    "Lab equipment",
+    "PCB design",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "bca73561",
+   "title": "Principal Hardware Engineer",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8200617003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "10 years of relevant experience in product development and release to volume manufacturing leading to multiple successful commercial products."
+  },
+  "8200665003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8200665003",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-10",
+   "region": "Other",
+   "skills": [
+    "Ethernet",
+    "Python",
+    "C"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9a6329ee",
+   "title": "Senior Optical Systems Validation Engineer - Optical Circuit Switch (OCS)",
+   "track": "Other Relevant",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8200665003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8214399003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8214399003",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-23",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "Git"
+   ],
+   "source": "greenhouse",
+   "text_hash": "38a2c66e",
+   "title": "Photonic Circuit Data Analysis Engineer",
+   "track": "Software",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8214399003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8214404003": {
+   "city": "Palo Alto",
+   "closed_at": null,
+   "company": "PsiQuantum",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "PsiQuantum's mission is to build the first useful quantum computers: machines capable of delivering the breakthroughs the field has long promised. Since our founding in 2016, our singular focus has been to build and deploy million-qubit, fault-tolerant quantum systems.\nQuantum computers harness the laws of quantum mechanics to solve problems that even the most advanced supercomputers or AI systems will never reach. Their impact will span energy, pharmaceuticals, finance, agriculture, transportation, materials, and other foundational industries.\nOur architecture and approach is based on silicon photonics. By leveraging the advanced semiconductor manufacturing industry, including partners like GlobalFoundries, we use the same high-volume processes that already produce billions of chips for telecom and consumer electronics. Photonics offers natural advantages for scale: photons don't feel heat, are immune to electromagnetic interference, and integrate with existing cryogenic cooling and standard fiber-optic infrastructure.\nThat approach has since been tested at the highest level of scrutiny the U.S. government applies to emerging technology, and it has held up. In 2025, PsiQuantum…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-psiquantum:8214404003",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Palo Alto, California"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-11-23",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C",
+    "Git"
+   ],
+   "source": "greenhouse",
+   "text_hash": "403fcc7b",
+   "title": "Photonic Circuit Design and Simulation Engineer",
+   "track": "ASIC/Verification",
+   "url": "https://www.psiquantum.com/open-roles?gh_jid=8214404003",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

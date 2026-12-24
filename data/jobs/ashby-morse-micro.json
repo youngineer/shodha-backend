@@ -1,0 +1,135 @@
+{
+ "jobs": {
+  "b3fba840-2ba5-4bb1-9445-a2e691b81e06": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Morse Micro",
+   "contact_email": "careers@morsemicro.com",
+   "countries": [
+    "Australia",
+    "United Kingdom"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Are you a digital design engineer with experience in RTL design, synthesis and DFT for mixed-signal chips? Do you want to play a key role in building next generation Wi-Fi chips that will enable IoT? Keen to make a real difference in a VC-backed high growth company while working in a dynamic & fun environment? Then join Australia’s fastest growing semiconductor company! You’ll work with the team that invented Wi-Fi 20 years ago, and help shape the future of Wi-Fi.\nYour role will be within the digital team as a designer and owner of the synthesis and DFT flow, which will involve you running synthesis and performing hand off to the backend team.\nApplicants will need to be experienced with digital design for mixed-signal SoCs, DFT and low-power synthesis flows. You will be responsible for the complete RTL to GDSII flow. You will maintain the DFT infrastructure, synthesis scripts and work closely and iteratively with the backend team to ensure best-possible power and performance QoR, and help ensure design correctness through to tapeout. You’ll work closely with the rest of the team on-site to develop the RTL, address implementation challenges and help prepare the digital design for…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-morse-micro:b3fba840-2ba5-4bb1-9445-a2e691b81e06",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Sydney, New South Wales, Australia; Sydney"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2026-11-20",
+   "region": "APAC",
+   "skills": [
+    "Synthesis",
+    "Place and route",
+    "DFT",
+    "RISC-V",
+    "Shell/Bash",
+    "Python",
+    "Linux",
+    "Git"
+   ],
+   "source": "ashby",
+   "text_hash": "ef827818",
+   "title": "Digital IC Design Engineer",
+   "track": "FPGA/RTL",
+   "url": "https://jobs.ashbyhq.com/morse-micro/b3fba840-2ba5-4bb1-9445-a2e691b81e06",
+   "version": "6-a5332a79",
+   "visa": "Yes",
+   "visa_evidence": "- Potential to sponsor a work visa for the right candidate",
+   "years_by_degree": {},
+   "years_evidence": "- Digital design experience with 2+ years relevant industry experience"
+  },
+  "ca4580e7-e1fc-4f23-9dc8-89ed16788e96": {
+   "city": "Sydney",
+   "closed_at": null,
+   "company": "Morse Micro",
+   "contact_email": null,
+   "countries": [
+    "Australia",
+    "United Kingdom"
+   ],
+   "country": "Australia",
+   "desc_complete": true,
+   "excerpt": "Morse Micro is redefining wireless connectivity with next-generation Wi‑Fi HaLow (IEEE 802.11ah) technology. As Australia’s largest fabless semiconductor company, we’re building ultra‑efficient chips that power tomorrow’s IoT landscape through extended range, low power consumption and high performance. You’ll be part of a global team collaborating across Australia, the US, India, the UK, China, Taiwan, and Japan.\nRole Overview\nYou will join a firmware team implementing Morse Micro’s IoT software stack for embedded devices, working closely with Analog, Systems, Digital IC design engineers to build and maintain an elegant embedded software architecture. Your main focus will be firmware development for low-cost, RTOS-based devices, including 802.11ah upper layers, device drivers, network stack integration, as well as Python scripts for test and development, troubleshooting and debugging, and other related aspects.\nResponsibilities include\n- RTOS device driver development\n- Network stack/protocol development, integration, and debugging\n- Implementation of upper layers of the 802.11ah standard in firmware\n- Various optimisations for performance, footprint and power consumption\n-…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-morse-micro:ca4580e7-e1fc-4f23-9dc8-89ed16788e96",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Sydney, New South Wales, Australia; Sydney"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-08-19",
+   "region": "APAC",
+   "skills": [
+    "I2C/SPI/UART",
+    "ARM",
+    "RISC-V",
+    "RTOS",
+    "Device drivers",
+    "Python",
+    "C",
+    "Linux"
+   ],
+   "source": "ashby",
+   "text_hash": "c3fea865",
+   "title": "Senior Firmware Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://jobs.ashbyhq.com/morse-micro/ca4580e7-e1fc-4f23-9dc8-89ed16788e96",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- 5+ years relevant industry experience in embedded software projects"
+  },
+  "ca9cba4e-0c55-4a8f-a7a3-ee570245a30d": {
+   "city": "Irvine",
+   "closed_at": null,
+   "company": "Morse Micro",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Are you an experienced and innovative applications engineer with a passion for cutting-edge technology? Are you excited about the idea of working with a dynamic and fast-growing company? If so, then Morse Micro has the perfect opportunity for you!\nAs our Senior Field Application Engineer, you will be responsible for supporting customers from application concept, software/hardware system design, our chip/module bring-up, and mass production. You will be the first point of contact for our customers in the region. Your main focus will be on our Wi-Fi HaLow chip-related software/hardware/RF development and support.\nLocation is flexible: Successful candidates may be based out of Irvine, San Jose, Pennsylvania or Boston.\nResponsibilities include:\n- Partner with Sales as part of pre-sales activities to effectively communicate the technical value proposition of Morse Micro Products\n- Development of reference designs with Morse Micro’s chips and modules\n- Assist customers with software/hardware design review, bring-up, chip integration, and HW/RF related debugging and testing\n- Develop, document, and maintain hardware & code to showcase and demonstrate features of an embedded system,…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "ashby-morse-micro:ca9cba4e-0c55-4a8f-a7a3-ee570245a30d",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "title",
+   "locations": [
+    "Irvine, California, United States; Irvine"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2026-11-09",
+   "region": "Other",
+   "skills": [
+    "RTOS",
+    "C",
+    "Linux"
+   ],
+   "source": "ashby",
+   "text_hash": "fa47c338",
+   "title": "Senior Field Application Engineer",
+   "track": "Embedded/Firmware",
+   "url": "https://jobs.ashbyhq.com/morse-micro/ca9cba4e-0c55-4a8f-a7a3-ee570245a30d",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "- Field Application Engineer with a minimum of 4+ years of relevant industry experience"
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}

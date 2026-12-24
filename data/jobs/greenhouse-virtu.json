@@ -1,0 +1,540 @@
+{
+ "jobs": {
+  "4261145002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "VIRTU\nAs a leading financial technology firm, we leverage cutting-edge technology to deliver liquidity to global markets as well as innovative, transparent trading solutions and industry standard-setting analytics tools to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nVirtu offers a dynamic, meritocratic environment with a flat hierarchy. No finance background is necessary or expected. This is a great opportunity for the right candidate to kick start a career in the financial technology space.\nTHE ROLE\nVirtu is looking for a Software Engineer expert in C# to join our Triton Development team. We’re building a state of the art, multi-asset class Execution Management System that's changing the way the world's largest hedge funds and institutional investment managers run their investment processes. Our market-leading Triton Execution Management System is a global, broker-neutral platform that combines…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:4261145002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "New York"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2019-04-11",
+   "region": "Other",
+   "skills": [
+    "C#",
+    "Java",
+    "Multithreading"
+   ],
+   "source": "greenhouse",
+   "text_hash": "bdb2a53f",
+   "title": "Software Engineer - Frontend Trading Application (C#/.NET)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/4261145002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {
+    "bachelor": 2,
+    "master": 2
+   },
+   "years_evidence": "Bachelors or Masters degree with 2+ years of experience"
+  },
+  "4339877002": {
+   "city": "Dublin",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Ireland"
+   ],
+   "country": "Ireland",
+   "desc_complete": true,
+   "excerpt": "Virtu is a leading financial firm that leverages cutting edge technology to deliver liquidity to the global markets and innovative, transparent trading solutions to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nTHE ROLE\nVirtu's Hardware Design team builds the FPGA and ASIC applications at the core of the firm's proprietary low-latency trading platform.\nWe are looking for an FPGA/ASIC Engineer to join us. The ideal candidate will be a creative and ambitious hardware engineer who is excited to work on our low-latency trading infrastructure. You'll work on challenging problems alongside a small, international team.\nIn this role you will:\nDesign and develop RTL for new low-latency trading applications\nOwn designs end to end, from specification through verification to production deployment\nImprove the team's build, simulation, and verification infrastructure\nCoordinate and execute hardware deployments in…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:4339877002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Dublin, Ireland"
+   ],
+   "min_years": 2,
+   "missing_days": [],
+   "posted_at": "2019-06-29",
+   "region": "Other",
+   "skills": [
+    "SystemVerilog",
+    "VHDL",
+    "Xilinx/AMD FPGA",
+    "Cocotb",
+    "AXI",
+    "PCIe",
+    "Ethernet",
+    "TCP/IP",
+    "Python",
+    "C++",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f4144f7d",
+   "title": "Hardware Engineer (FPGA)",
+   "track": "FPGA/RTL",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/4339877002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "2+ years of professional FPGA or ASIC experience (an advanced degree may substitute)"
+  },
+  "4678573002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Virtu is a leading financial firm that leverages cutting edge technology to offer liquidity to the global markets and innovative, transparent trading solutions to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nThe Role:\nOur Software Development team creates powerful trading tools, which facilitate the operation of a high-performance system, deployed in financial marketplaces around the world. The Core Development team focuses on the design of our trading system’s core order management protocol, managing internal message processing as well as connectivity to external trading destinations, ensuring all trades flow in and our of our system smoothly and at the optimal speed.\nKey Skills:\nMastery of modern C++ programming.\nExperience with Java programming\nBetween 1 - 3 years of work experience preferred (talented graduates will be considered)\nExtensive experience developing in a Linux environment.\nExperience…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:4678573002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2020-03-12",
+   "region": "APAC",
+   "skills": [
+    "TCP/IP",
+    "C++",
+    "Java",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9e89883e",
+   "title": "Core Developer - China Desk",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/4678573002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "5513756002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Virtu is an industry-leading financial technology firm that operates both proprietary trading and client-facing businesses in the global financial marketplace. Our cutting edge, proprietary technology is core to everything we do. We trade in over 35 countries, across 235 financial exchanges and over 25% of retail order flow in the US. is serviced by Virtu.\nOur team is a dedicated group of traders, quants and developers that are inspired by the unique and exciting challenges we solve every day. Our culture combines the creativity of a fast paced start up, with the stability of a disciplined financial services firm. We are a flat organization and encourage our people to innovate and lean on their teammates for support and collaboration. We have fun, work hard and strive to be virtuous in all we do.\nDeveloper Internship (Singapore)\nVirtu's internship program offers students an extraordinary opportunity to learn about the firm and the world’s financial markets. We have built a thoughtful and challenging curriculum that introduces students to all aspects of Virtu's business through a company-curated global training week, real world development projects to complete and engaging social…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:5513756002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2021-08-31",
+   "region": "APAC",
+   "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "JavaScript",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2fb1e762",
+   "title": "2027 Internship – Software Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/5513756002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6023630002": {
+   "city": "Dublin",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Ireland"
+   ],
+   "country": "Ireland",
+   "desc_complete": true,
+   "excerpt": "Virtu is a leading financial firm that leverages cutting edge technology to deliver liquidity to the global markets and innovative, transparent trading solutions to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nTHE ROLE\nVirtu’s Site Reliability/Core Operations Engineers form a small, fast-paced global team dedicated to managing the deployment, maintenance, and enhancement of a sophisticated electronic trading system operating on hundreds of venues around the world. They are positioned at the very forefront of our technology’s interaction with the financial markets, requiring them to work well under high-stress situations and have an ability to react decisively and quickly in time-sensitive situations. This team is the first point of contact for all our external trading connections and, as such, they perform a dynamic mix of functions. This includes everything from counterparty support to risk management…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:6023630002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Dublin, Ireland"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-03-30",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "Perl",
+    "Shell/Bash",
+    "Python",
+    "SQL",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "247d6aa9",
+   "title": "Core Operations Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/6023630002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6072565002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Virtu is a leading financial firm that leverages cutting edge technology to deliver liquidity to the global markets and innovative, transparent trading solutions to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide\nATLAS SOFTWARE ENGINEER\nOur Atlas Development team is a highly talented group of versatile software engineers that lead the development of Virtu's client trading infrastructure that serves hundreds of clients. As a Software Engineer, your primary responsibility will be to design, develop, and maintain our front-to-back trading infrastructure. This infrastructure covers all aspects of the trading life-cycle including order management, exchange connectivity, smart order routing, internalization, and clearing. Responsibilities include: designing and building software within existing trading systems, and improving scalability, performance, and efficiency of the infrastructure.\nWe look for…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:6072565002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "New York"
+   ],
+   "min_years": 3,
+   "missing_days": [],
+   "posted_at": "2022-04-18",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "f132225f",
+   "title": "Software Engineer - Client Trading Infrastructure (Java)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/6072565002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "3+ years of experience building and designing distributed and scalable software in Java/C++"
+  },
+  "6329460002": {
+   "city": null,
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Singapore"
+   ],
+   "country": "Singapore",
+   "desc_complete": true,
+   "excerpt": "Virtu is an industry-leading financial technology firm that operates both proprietary trading and client-facing businesses in the global financial marketplace. Our cutting edge, proprietary technology is core to everything we do. We trade in over 35 countries, across 235 financial exchanges and over 25% of retail order flow in the US. is serviced by Virtu.\nOur team is a dedicated group of traders, quants and developers that are inspired by the unique and exciting challenges we solve every day. Our culture combines the creativity of a fast paced start up, with the stability of a disciplined financial services firm. We are a flat organization and encourage our people to innovate and lean on their teammates for support and collaboration. We have fun, work hard and strive to be virtuous in all we do.\nCore Operations Engineer Internship (Singapore)\nVirtu's internship program offers students an extraordinary opportunity to learn about the firm and the world’s financial markets. We have built a thoughtful and challenging curriculum that introduces students to all aspects of Virtu's business through a company-curated global training week, real world development projects to complete and…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:6329460002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Singapore"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-08-15",
+   "region": "APAC",
+   "skills": [
+    "TCP/IP",
+    "Perl",
+    "Shell/Bash",
+    "Python",
+    "SQL",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "9a63d83b",
+   "title": "2027 Internship – Core Operations Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/6329460002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "6440066002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Virtu is an industry-leading financial technology firm that operates both proprietary trading and client-facing businesses in the global financial marketplace. Our cutting edge, proprietary technology is core to everything we do. We trade in over 35 countries, across 235 financial exchanges and over 25% of retail order flow in the US. is serviced by Virtu.\nOur team is a dedicated group of traders, quants and developers that are inspired by the unique and exciting challenges we solve every day. Our culture combines the creativity of a fast paced start up, with the stability of a disciplined financial services firm. We are a flat organization and encourage our people to innovate and lean on their teammates for support and collaboration. We have fun, work hard and strive to be virtuous in all we do.\nCORE OPERATIONS ENGINEER INTERNSHIP\nVirtu's internship program offers students an extraordinary opportunity to learn about the firm and the world’s financial markets. We have built a thoughtful and challenging curriculum that introduces students to all aspects of Virtu's business through a company-curated global training week, real world development projects to complete and engaging…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:6440066002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2022-10-13",
+   "region": "Other",
+   "skills": [
+    "TCP/IP",
+    "Perl",
+    "Shell/Bash",
+    "Python",
+    "SQL",
+    "Linux",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "01f2e770",
+   "title": "Internship – Site Reliability Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/6440066002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8457186002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Virtu’s Research Technology team is looking for an experienced Machine Learning Engineer to join a small group of technologists whose primary function is building the infrastructure that powers our quantitative researchers. This is a unique opportunity to work at the intersection of machine learning and systematic trading — building tools that directly determine how fast our researchers can move, and how effectively our GPU cluster translates into research output.\nIn this role, you will be responsible for the development of our ML research platform: the systems that manage data and compute, track experiments, and enable researchers to go from idea to result as efficiently as possible. You will work closely with quants and engineers alike and will play a central role in shaping how ML is done at the firm as we scale our capabilities. We mostly use Python, C++ and Java with a variety of open-source tools along with proprietary solutions.\nTHE ROLE\nDesign and build experiment tracking, job orchestration, and reproducibility infrastructure so researchers can iterate quickly, compare runs reliably, and recover from failures without losing work\nCreate tools for all stages of the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:8457186002",
+   "last_seen": "2026-12-24",
+   "level": "Senior",
+   "level_basis": "years",
+   "locations": [
+    "New York"
+   ],
+   "min_years": 5,
+   "missing_days": [],
+   "posted_at": "2026-03-10",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "Linux",
+    "Machine learning",
+    "CUDA/GPU"
+   ],
+   "source": "greenhouse",
+   "text_hash": "87c573c3",
+   "title": "Machine Learning Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/8457186002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "5+ years of experience in ML engineering, research infrastructure, or HPC environments"
+  },
+  "8469926002": {
+   "city": "Austin",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "Virtu is a leading financial firm that leverages cutting edge technology to deliver liquidity to the global markets and innovative, transparent trading solutions to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nTHE ROLE\nVirtu's Hardware team builds custom FPGA solutions and infrastructure that power our competitive edge in ultra low latency trading. Our Hardware Platform Engineers are responsible for deploying, maintaining, and optimizing hardware platforms while developing software applications to control and monitor production systems. As a member of the team you will take a lead role in:\nTesting and troubleshooting hardware equipment\nDefining and implementing hardware platform deployment plans\nDeveloping and maintaining applications to control/monitor custom hardware platforms\nResearching and evaluating hardware providers, features, and capabilities\nVirtu offers a dynamic, meritocratic environment…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:8469926002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "Austin, TX"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-04-16",
+   "region": "Other",
+   "skills": [
+    "Python",
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "29524311",
+   "title": "Hardware Platform Engineer",
+   "track": "Other Relevant",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/8469926002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8516902002": {
+   "city": "New York",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "United States"
+   ],
+   "country": "United States",
+   "desc_complete": true,
+   "excerpt": "VIRTU\nAs a leading financial technology firm, we leverage cutting-edge technology to deliver liquidity to global markets as well as innovative, transparent trading solutions and industry standard-setting analytics tools to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nVirtu offers a dynamic, meritocratic environment with a flat hierarchy. No finance background is necessary or expected. This is a great opportunity for the right candidate to kick start a career in the financial technology space.\nTHE ROLE\nVirtu is looking for a Frontend Software Engineer to join our Core Development team. This team creates powerful trading tools, which facilitate the operation of a high-performance system, deployed in financial marketplaces around the world.\nWe are looking for passionate engineers who love delivering extraordinary software in a highly visible, front-office engineering role within the…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:8516902002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "assumed",
+   "locations": [
+    "New York"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-05-04",
+   "region": "Other",
+   "skills": [
+    "C#",
+    "Multithreading"
+   ],
+   "source": "greenhouse",
+   "text_hash": "7d34935f",
+   "title": "Software Engineer - Desktop Frontend Developer (C#)",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/8516902002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8551566002": {
+   "city": "Dublin",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Ireland"
+   ],
+   "country": "Ireland",
+   "desc_complete": true,
+   "excerpt": "Virtu is an industry-leading financial technology firm that operates both proprietary trading and client-facing businesses in the global financial marketplace. Our cutting edge, proprietary technology is core to everything we do. We trade in over 35 countries, across 235 financial exchanges and over 25% of retail order flow in the US is serviced by Virtu.\nOur team is a dedicated group of traders, quants and developers that are inspired by the unique and exciting challenges we solve every day. Our culture combines the creativity of a fast paced start up with the stability of a disciplined financial services firm. We are a flat organisation and encourage our people to innovate and lean on their teammates for support and collaboration. We have fun, work hard and strive to be virtuous in all we do.\nDeveloper Internship\nVirtu's internship programme offers students an extraordinary opportunity to learn about the firm and the world’s financial markets. We have built a thoughtful and challenging curriculum with projects that introduce students to the many complex and ever-changing problems to solve. Students can expect a company-curated global training week for our interns, real trading…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:8551566002",
+   "last_seen": "2026-12-24",
+   "level": "Intern",
+   "level_basis": "title",
+   "locations": [
+    "Dublin, Ireland"
+   ],
+   "min_years": null,
+   "missing_days": [],
+   "posted_at": "2026-07-20",
+   "region": "Other",
+   "skills": [
+    "Low latency"
+   ],
+   "source": "greenhouse",
+   "text_hash": "2e6d8e17",
+   "title": "2027 Internship - Software Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/8551566002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": null
+  },
+  "8950111002": {
+   "city": "Dublin",
+   "closed_at": null,
+   "company": "Virtu Financial",
+   "contact_email": null,
+   "countries": [
+    "Ireland"
+   ],
+   "country": "Ireland",
+   "desc_complete": true,
+   "excerpt": "Virtu is a leading financial firm that leverages cutting edge technology to deliver liquidity to the global markets and innovative, transparent trading solutions to our clients. As a market maker, Virtu provides deep liquidity that helps to create more efficient markets around the world. Our market structure expertise, broad diversification, and execution technology enables us to provide competitive bids and offers in over 19,000 securities, at over 235 venues, in 36 countries worldwide.\nTHE ROLE\nVirtu is looking for an enthusiastic and proactive Information Security Engineer to join our global security team. In this role, you'll perform security assessments and analysis, as well as design, implement, and coordinate with global IT teams to mitigate discovered risks. In this role, you'll get exposure to different technologies, such as breach detection and prevention, user and entity behavior analytics, network flow monitoring, vulnerability management, and security automation.\nThe Role\nEvaluate, design, and deploy security solutions including vulnerability management, anti-malware, IDS/IPS, SIEM systems, network flow technologies, and user behavior monitoring\nStay current on…",
+   "first_seen": "2026-12-24T08:11:30Z",
+   "id": "greenhouse-virtu:8950111002",
+   "last_seen": "2026-12-24",
+   "level": "Mid",
+   "level_basis": "years",
+   "locations": [
+    "Dublin, Ireland"
+   ],
+   "min_years": 4,
+   "missing_days": [],
+   "posted_at": "2026-12-03",
+   "region": "Other",
+   "skills": [
+    "Shell/Bash",
+    "Python",
+    "CI/CD"
+   ],
+   "source": "greenhouse",
+   "text_hash": "032bbafb",
+   "title": "Information Security Engineer",
+   "track": "Software",
+   "url": "https://job-boards.greenhouse.io/virtu/jobs/8950111002",
+   "version": "6-a5332a79",
+   "visa": "Not stated",
+   "visa_evidence": null,
+   "years_by_degree": {},
+   "years_evidence": "4-5 years in Information Security Engineering; background in IT is a plus"
+  }
+ },
+ "skipped": [],
+ "skipped_version": "6-a5332a79"
+}
