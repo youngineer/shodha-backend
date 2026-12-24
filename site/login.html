@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Sign in to śōdha</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="top"><h1>śōdha</h1></header>
+<main class="login">
+  <form method="post" action="/login">
+    <h2>Sign in</h2>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" aria-describedby="login-message" required autofocus>
+    <p id="login-message" role="alert"><!--message--></p>
+    <button type="submit" class="primary">Sign in</button>
+    <p class="muted">You stay signed in on this device for 30 days.</p>
+  </form>
+</main>
+</body>
+</html>

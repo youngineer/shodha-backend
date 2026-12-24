@@ -1,0 +1,17 @@
+// The private host of the page. See "Sign-in" in README.md.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "shodha",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false, // old versions must not stay reachable at their own addresses
+	"send_metrics": false,
+	"assets": {
+		"directory": "./_site",
+		"binding": "ASSETS",
+		"run_worker_first": true // without this the data files would be served to anyone
+	},
+	"durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }]
+}

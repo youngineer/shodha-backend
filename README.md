@@ -1,19 +1,20 @@
 # Job Radar
 
-A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from the public job feeds of employers and VC-backed startups, classifies them, and publishes a static page with a job list and market trends. GitHub Actions runs it every 6 hours and GitHub Pages hosts it, both free for a public repo. FPGA, chip, trading and Singapore employers are checked on every run, the rest once a day. Workday employers have a slower run of their own, twice a day.
+A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from the public job feeds of employers and VC-backed startups, classifies them, and publishes a private page with a job list and market trends. GitHub Actions runs it every 6 hours, and a Cloudflare Worker hosts the page behind a password. Both are free, GitHub Actions because the repo is public. FPGA, chip, trading and Singapore employers are checked on every run, the rest once a day. Workday employers have a slower run of their own, twice a day.
 
 ## Cost
 
 | Service | Needed? | Card, paid plan or trial? |
 |---|---|---|
-| GitHub Actions and Pages | Yes | No, for a public repo |
+| GitHub Actions | Yes | No, for a public repo |
+| Cloudflare Workers | Yes, to publish the page | No. The [free plan](https://developers.cloudflare.com/workers/platform/pricing/) allows 100,000 requests a day, and opening the page takes about 15. Cloudflare Access is not used, because it [asks for payment details](https://developers.cloudflare.com/cloudflare-one/setup/) even on its free plan |
 | Greenhouse, Lever, Ashby, Workday and SuccessFactors feeds | Yes | No key and no account |
 | Aiven for PostgreSQL | Optional | No card and no time limit on the [free plan](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier), with 1 GB of storage. Aiven can power off idle databases, and a run every 6 hours should keep yours active |
 | Telegram bot | Optional | No |
 | Gemini API | Optional | Has a free tier, see the [pricing page](https://ai.google.dev/gemini-api/docs/pricing). Don't link a billing account. Google may use free-tier prompts to improve its products. The text of public job postings and the totals on the page are sent, and nothing about you except the one-line search goal in `radar/enrich.py` |
 | JSearch on RapidAPI | Optional | **Check before subscribing.** [RapidAPI's docs](https://docs.rapidapi.com/v2.0/docs/api-pricing) say APIs with paid tiers need a card even for the free plan. If it asks for one, leave `RAPIDAPI_KEY` blank |
 
-Everything works with all the keys blank. Skipped features are listed on the page: open the "company feeds" link at the bottom.
+Collecting works with all the keys blank. Publishing needs the Cloudflare ones. Skipped features are listed on the page: open the "company feeds" link at the bottom.
 
 ## Where the data lives
 
@@ -41,7 +42,15 @@ cp -n .env.example .env          # fill in any keys you have; -n keeps an existi
 .venv/bin/python -m http.server 8000 --directory _site
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. This copy has no sign-in and keeps your marks in the browser only.
+
+To try it with the sign-in, you need Node 22.19 or later:
+
+```bash
+npm ci
+echo 'LOGIN_PASSWORD="a password for testing"' > .dev.vars   # ignored by git
+npx wrangler dev                                             # http://localhost:8787
+```
 
 | Command | What it does |
 |---|---|
@@ -56,6 +65,7 @@ Then open http://localhost:8000.
 | `python -m radar copy-to-db` | Copies existing JSON data into an empty database, once |
 | `python -m radar build` | Rebuilds the page from saved data, without the network |
 | `python -m radar check greenhouse imc` | Tests a company feed before you add it |
+| `npm test` | Runs the sign-in tests in Cloudflare's own runtime |
 | `python -m pytest` | Runs the tests. Set `RADAR_TEST_DB_URI` to also test Postgres, in a temporary schema |
 
 With the database, runs on your computer and on GitHub share the same data and JSearch counter. Without it, run `git pull` first and commit `data/` afterwards, so both count the same requests.
@@ -63,21 +73,45 @@ With the database, runs on your computer and on GitHub share the same data and J
 ## Set up GitHub
 
 1. Push this folder to a **public** repo.
-2. Go to **Settings > Pages** and set **Source** to **GitHub Actions**.
-3. Go to **Settings > Secrets and variables > Actions** and add the secrets you want to use. All are optional:
+2. Set up the page's private host at Cloudflare:
+   1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up) and open **Workers & Pages** once. It shows your subdomain, which ends in `workers.dev`, and your **Account ID**. If it asks you to choose a subdomain, do that.
+   2. Go to **Manage account > Account API tokens > Create Token**. Choose **Edit Cloudflare Workers** under **Custom**, limit it to your account, and copy the token.
+3. Go to **Settings > Secrets and variables > Actions** in the GitHub repo and add these secrets:
 
-   | Secret | Used for |
-   |---|---|
-   | `DB_SERVICE_URI` | Postgres storage |
-   | `RAPIDAPI_KEY` | JSearch |
-   | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Alerts for up to 10 new matching jobs per run |
-   | `GEMINI_API_KEY` | Reading new postings and the market overviews, see [below](#how-gemini-is-used) |
+   | Secret | Needed? | Used for |
+   |---|---|---|
+   | `CLOUDFLARE_ACCOUNT_ID` | Yes | Publishing the page |
+   | `CLOUDFLARE_API_TOKEN` | Yes | Publishing the page |
+   | `LOGIN_PASSWORD` | Yes | Signing in to the page. At least 12 characters. Use a long random one from a password manager |
+   | `DB_SERVICE_URI` | Optional | Postgres storage |
+   | `RAPIDAPI_KEY` | Optional | JSearch |
+   | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional | Alerts for up to 10 new matching jobs per run |
+   | `GEMINI_API_KEY` | Optional | Reading new postings and the market overviews, see [below](#how-gemini-is-used) |
 
 4. Go to **Actions > Job Radar > Run workflow** to start it straight away. Telegram alerts begin with the second run overall.
 
 For Telegram, open your bot and press **Start** first. A bot can't message you until you do. Then run `python -m radar telegram`, which prints your chat id, and put that number in `TELEGRAM_CHAT_ID` in `.env` and in the GitHub secret. "HTTP 400 chat not found" means this number is wrong.
 
-The page address appears in the `deploy` step. Each run commits to `data/`, which also stops GitHub from disabling the schedule after 60 days without activity.
+The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** step of a run prints the address. Each run commits to `data/`, which also stops GitHub from disabling the schedule after 60 days without activity.
+
+## Sign-in
+
+- **What is protected:** everything on the page, including the data files. `worker/index.js` checks every request. Without a sign-in it serves only the sign-in page with its style, theme script and font. If `LOGIN_PASSWORD` is missing or too short, nobody gets in.
+- **What is not protected:** the code, the company lists and the run logs, because the repo is public. With JSON storage the collected jobs in `data/` are public too, with Postgres they are not.
+- **Your marks:** Saved, Applied and Hidden are kept in a small database that belongs to the Worker, so every device you sign in on shows the same ones. The browser keeps a copy. Marks you make offline are sent later.
+- **Signing in** lasts 30 days on each device. **Sign out** is at the bottom of the page.
+- **Wrong passwords:** five from one address block that address for 15 minutes.
+- **Changing or resetting the password:** change the `LOGIN_PASSWORD` secret and run **Job Radar**. This also signs every device out. Your marks stay.
+- **After each publish** the run checks that the data can't be read without signing in, and fails if it can.
+
+### Moving from GitHub Pages
+
+The old public page stays online until you remove it, and its marks exist only in the browser you used.
+
+1. On the old page, open **Export and backup > Export marks**.
+2. Add the secrets above, run **Job Radar**, and sign in at the new address.
+3. Open **Export and backup > Import marks** there and choose the file.
+4. In the GitHub repo, go to **Settings > Pages** and choose **Unpublish site**.
 
 ## Add a company
 
@@ -396,6 +430,7 @@ Already covered by another entry: Airbus Defence and Space (Airbus), Juniper (HP
 config/    companies, startups, VC boards, failed boards, skills, exchange rates, scoring and limits
 radar/     Python code
 site/      the web page (design notes are in DESIGN.md)
+worker/    the sign-in in front of the page, and the saved marks
 data/      last run, or all the data when there is no database (committed)
 .cache/    full Workday descriptions when there is no database (never committed)
 _site/     the built page (never committed)

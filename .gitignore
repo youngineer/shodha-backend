@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 _site/
+node_modules/
+.wrangler/
+.dev.vars
