@@ -1,0 +1,153 @@
+// The private door in front of the page. Every request comes through here first (run_worker_first in wrangler.jsonc).
+// Without a valid sign-in only the sign-in page and its style, theme script and fonts are served.
+import { DurableObject } from "cloudflare:workers";
+
+const COOKIE = "__Host-session";
+const SESSION_SECONDS = 30 * 24 * 3600;
+const MIN_PASSWORD = 12;
+const TRIES = 5; // wrong passwords from one address
+const TRIES_WINDOW = 15 * 60 * 1000;
+const MARKS = new Set(["saved", "applied", "hidden"]);
+const MAX_BODY = 2_000_000;
+const MAX_CHANGES = 20_000;
+const OPEN = /^\/(style\.css|theme\.js|fonts\/[\w-]+\.woff2)$/;
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const MESSAGES = {
+  wrong: "That password is not right. Try again.",
+  wait: "Too many wrong passwords. Wait 15 minutes, then try again.",
+};
+
+const encoder = new TextEncoder();
+const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+function hmacKey(password) {
+  return crypto.subtle.importKey("raw", encoder.encode(password), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+
+async function samePassword(given, expected) {
+  const [a, b] = await Promise.all([given, expected].map((text) => crypto.subtle.digest("SHA-256", encoder.encode(text))));
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+// A session is its end time, signed with the password. A new password therefore signs every device out.
+async function newSession(password) {
+  const end = String(Math.floor(Date.now() / 1000) + SESSION_SECONDS);
+  return `${end}.${hex(await crypto.subtle.sign("HMAC", await hmacKey(password), encoder.encode(`session:${end}`)))}`;
+}
+
+async function signedIn(request, password) {
+  const value = (request.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  const [, end, signature] = /^(\d{1,12})\.([0-9a-f]{64})$/.exec(value || "") || [];
+  if (!end || Number(end) * 1000 <= Date.now()) return false;
+  return crypto.subtle.verify("HMAC", await hmacKey(password), Uint8Array.from(signature.match(/../g), (b) => parseInt(b, 16)), encoder.encode(`session:${end}`));
+}
+
+const cookie = (value, seconds) => `${COOKIE}=${value}; Path=/; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Lax`;
+
+// Browsers say where a request comes from. Anything that changes data has to come from this page.
+const fromThisPage = (request, url) => request.headers.get("origin") === url.origin || request.headers.get("sec-fetch-site") === "same-origin";
+
+// One IPv6 connection owns a whole /64, so those count as one address.
+function caller(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+}
+
+const store = (env) => env.STORE.get(env.STORE.idFromName("me"));
+const text = (body, status, headers = {}) => new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", ...headers } });
+const go = (path, headers = {}) => new Response(null, { status: 303, headers: { location: path, ...headers } });
+
+async function loginPage(env, url) {
+  const page = await env.ASSETS.fetch(new URL("/login", url));
+  const reason = url.searchParams.get("error");
+  const message = Object.hasOwn(MESSAGES, reason ?? "") ? MESSAGES[reason] : "";
+  return new Response((await page.text()).replace("<!--message-->", message), { status: message ? 401 : 200, headers: { "content-type": "text/html; charset=utf-8" } });
+}
+
+async function login(request, env, url) {
+  if (Number(request.headers.get("content-length") || 0) > 10_000) return text("Too large", 413);
+  let given;
+  try { given = (await request.formData()).get("password"); } catch { return text("Bad request", 400); }
+  if (typeof given !== "string") return text("Bad request", 400);
+  const who = caller(request);
+  if (!(await store(env).mayTry(who))) return go("/login?error=wait");
+  if (!(await samePassword(given, env.LOGIN_PASSWORD))) return go("/login?error=wrong");
+  await store(env).forget(who);
+  return go("/", { "set-cookie": cookie(await newSession(env.LOGIN_PASSWORD), SESSION_SECONDS) });
+}
+
+async function changeMarks(request, env) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return text("Too large", 413);
+  let changes;
+  try { changes = Object.entries((await request.json()).changes); } catch { return text("Bad request", 400); }
+  if (changes.length > MAX_CHANGES || !changes.every(([id, mark]) => id && id.length <= 300 && (mark === null || MARKS.has(mark)))) return text("Bad request", 400);
+  return Response.json({ marks: await store(env).change(changes) });
+}
+
+async function answer(request, env) {
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const reads = request.method === "GET" || request.method === "HEAD";
+  if ((env.LOGIN_PASSWORD || "").length < MIN_PASSWORD) return text(`This page is locked: LOGIN_PASSWORD is missing or shorter than ${MIN_PASSWORD} characters.`, 503);
+  if (!reads && request.method !== "POST") return text("Not allowed", 405);
+  if (!reads && !fromThisPage(request, url)) return text("Not allowed", 403);
+  if (reads && OPEN.test(pathname)) return env.ASSETS.fetch(request);
+  if (!reads && pathname === "/login") return login(request, env, url);
+
+  const inside = await signedIn(request, env.LOGIN_PASSWORD);
+  if (reads && pathname === "/login") return inside ? go("/") : loginPage(env, url);
+  if (!inside) return reads && request.headers.get("sec-fetch-mode") !== "cors" && (request.headers.get("accept") || "").includes("text/html") ? go("/login") : text("Sign in first", 401);
+
+  if (!reads && pathname === "/logout") return new Response(null, { status: 204, headers: { "set-cookie": cookie("", 0) } });
+  if (pathname === "/api/marks") return reads ? Response.json({ marks: await store(env).marks() }) : changeMarks(request, env);
+  return reads ? env.ASSETS.fetch(request) : text("Not found", 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const response = await answer(request, env);
+    const out = new Response(response.body, response);
+    out.headers.set("cache-control", "private, no-cache");
+    out.headers.set("content-security-policy", CSP);
+    out.headers.set("referrer-policy", "same-origin");
+    out.headers.set("strict-transport-security", "max-age=31536000");
+    out.headers.set("x-content-type-options", "nosniff");
+    out.headers.set("x-robots-tag", "noindex, nofollow");
+    return out;
+  },
+};
+
+// One small database: the marks, and the wrong passwords of the last 15 minutes.
+export class Store extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS marks (id TEXT PRIMARY KEY, mark TEXT NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tries (who TEXT PRIMARY KEY, since INTEGER NOT NULL, count INTEGER NOT NULL)");
+  }
+
+  marks() {
+    return Object.fromEntries(this.sql.exec("SELECT id, mark FROM marks").raw());
+  }
+
+  change(changes) {
+    this.ctx.storage.transactionSync(() => {
+      for (const [id, mark] of changes) {
+        if (mark === null) this.sql.exec("DELETE FROM marks WHERE id = ?", id);
+        else this.sql.exec("INSERT INTO marks (id, mark) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET mark = excluded.mark", id, mark);
+      }
+    });
+    return this.marks();
+  }
+
+  // Counted before the password is checked, so many tries at once can't slip through.
+  mayTry(who) {
+    this.sql.exec("DELETE FROM tries WHERE since < ?", Date.now() - TRIES_WINDOW);
+    this.sql.exec("INSERT INTO tries (who, since, count) VALUES (?, ?, 1) ON CONFLICT (who) DO UPDATE SET count = count + 1", who, Date.now());
+    return this.sql.exec("SELECT count FROM tries WHERE who = ?", who).one().count <= TRIES;
+  }
+
+  forget(who) {
+    this.sql.exec("DELETE FROM tries WHERE who = ?", who);
+  }
+}

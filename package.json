@@ -1,0 +1,11 @@
+{
+  "name": "shodha",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "test": "node --test worker/",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

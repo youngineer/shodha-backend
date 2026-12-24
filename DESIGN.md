@@ -28,3 +28,4 @@ Chart pair (checked for colour blindness and contrast): Entry and Mid `#0f8a5f` 
 - Every empty state says why it is empty and what to do next.
 - Follows the system theme, with a switch. It is read in daylight and at night.
 - No motion except the short message after marking a job.
+- Sign-in is one password field on the same flat surface. The page says when a mark has not reached the account yet, and stays quiet otherwise.

@@ -117,7 +117,9 @@
 <footer id="foot" hidden>
   <span id="updated"></span>
   <button type="button" id="health-button"></button>
+  <span id="sync" role="status"></span>
   <button type="button" id="data-button">Export and backup</button>
+  <button type="button" id="sign-out" hidden>Sign out</button>
 </footer>
 
 <dialog id="health-dialog" aria-labelledby="health-title">
@@ -132,7 +134,7 @@
   <p>Every job that matches your current filters, in the same order.</p>
   <button type="button" id="csv">Export CSV</button>
   <h3>Your marks</h3>
-  <p>Saved, Applied and Hidden are kept only in this browser. Export them to move to another device or to keep a copy.</p>
+  <p id="marks-where">Saved, Applied and Hidden are kept only in this browser. Export them to move to another device or to keep a copy.</p>
   <div class="buttons"><button type="button" id="marks-export">Export marks</button><button type="button" id="marks-import">Import marks</button></div>
   <input type="file" id="marks-file" accept="application/json,.json" aria-label="Marks file" hidden>
   <p id="data-message" role="status"></p>
