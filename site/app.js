@@ -1,44 +1,17 @@
-// Job text comes from other companies, so it is only ever inserted with textContent, never as HTML.
-const $ = (id) => document.getElementById(id);
-const LEVELS = ["Intern", "Entry", "Mid", "Senior", "Staff+", "Manager"];
-const TRACKS = ["FPGA/RTL", "Software", "ASIC/Verification", "Embedded/Firmware", "Other Relevant"];
-const REGIONS = ["APAC", "Other", "India"];
-const VISAS = ["Yes", "Not stated", "No"];
-const REGION_LABEL = { APAC: "APAC outside India", Other: "Rest of world", India: "India" };
+import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
+import { nextQuote } from "./quotes.js";
+import { setupTrends } from "./trends.js";
+
 const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
 const MARKS = { saved: "Saved", applied: "Applied", hidden: "Hidden" };
 const SOURCE_LABEL = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday", smartrecruiters: "SmartRecruiters", successfactors: "SuccessFactors", jsearch: "JSearch", a16z: "a16z job board" };
-const MODES = ["Remote", "Hybrid", "On-site", "Unspecified"];
-const MODE_LABEL = { Remote: "Remote", Hybrid: "Hybrid", "On-site": "On-site", Unspecified: "Work mode not stated" };
 const SCOPE_LABEL = { Global: "from anywhere", APAC: "from Asia-Pacific", "Country-Restricted": "from certain countries only" };
-const TYPES = ["Startup / VC-Backed", "Enterprise", "HFT / Quant"];
-const MODEL_LABEL = { "gemini-3.5-flash-lite": "Gemini 3.5 Flash Lite", "gemini-helium": "Gemini Helium" };
+// visa_path from radar/worth.py: [words in the table, true when it is our estimate and not the posting's words]
+const VISA_PATH = {
+  confirmed: ["Sponsors visa"], home: ["No visa needed"], likely: ["Pay qualifies", true], possible: ["Possible", true], below: ["Pay too low", true], no: ["No visa support"],
+};
 const PERIOD_LABEL = { yearly: "a year", monthly: "a month", hourly: "an hour" };
-// key: [button, days, words in a sentence]
-const WINDOWS = {
-  daily: ["Daily", 1, "24 hours"], weekly: ["Weekly", 7, "7 days"], biweekly: ["Bi-weekly", 14, "14 days"],
-  monthly: ["Monthly", 30, "30 days"], quarterly: ["Quarterly", 90, "90 days"], yearly: ["Yearly", 365, "365 days"],
-};
 const PAGE = 60;
-const MIN_HISTORY_DAYS = 14;
-const MIN_SAMPLE = 20;
-
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (key === "class") node.className = value;
-    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
-    else if (key in node && key !== "role") node[key] = value;
-    else node.setAttribute(key, value);
-  }
-  node.append(...children.filter((c) => c !== null && c !== undefined && c !== ""));
-  return node;
-}
-
-const store = {
-  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
-};
 
 function safeUrl(url) {
   try { const u = new URL(url); return u.protocol === "https:" || u.protocol === "http:" ? u.href : null; } catch { return null; }
@@ -49,35 +22,18 @@ function link(href, text, cls = "") {
   return url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", class: cls }, text) : null;
 }
 
-function fillSelect(select, options, all) {
-  select.replaceChildren(...(all === undefined ? [] : [el("option", { value: "" }, all)]),
-    ...options.map(([value, label]) => el("option", { value }, label ?? value)));
-}
-
-function countBy(items, pick) {
-  const counts = new Map();
-  for (const item of items) for (const key of [].concat(pick(item) ?? [])) counts.set(key, (counts.get(key) || 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
-}
-
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 const yearsText = (j) => (j.min_years === undefined ? "Years not stated" : j.min_years === 0 ? "No experience needed" : `${j.min_years}+ ${j.min_years === 1 ? "year" : "years"}`);
 const placeText = (j) => [j.city, j.country].filter((p, i, a) => p && a.indexOf(p) === i).join(", ") || (j.region === "APAC" ? "APAC" : "Location not stated");
 const morePlaces = (j) => (j.countries.length > 1 ? ` and ${plural(j.countries.length - 1, "other country", "other countries")}` : "");
-const dateText = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
-const timeText = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-const wide = matchMedia("(min-width: 900px)");
-const usd = (n) => `US$${Math.round(n / 1000).toLocaleString()}K`;
 
-// Short pay for the list, such as "$150K to $210K" or "₹25L to ₹40L". The reader quotes the posting's own words.
-const SYMBOL = { USD: "$", SGD: "S$", AUD: "A$", NZD: "NZ$", HKD: "HK$", CAD: "C$", EUR: "€", GBP: "£", JPY: "¥", INR: "₹", KRW: "₩" };
+const PER_YEAR = { yearly: 1, monthly: 12, hourly: 2080 }; // as in radar/pay.py
+
+// Stated pay as a yearly amount in the chosen currency, such as "$150K–$210K" or "₹92.9L–₹1.2Cr". The reader quotes the posting's own words.
 function payText(job) {
   if (job.salary_raw === undefined) return "";
-  const { salary_min: low, salary_max: high, salary_currency: currency } = job;
-  const sign = SYMBOL[currency] ?? (currency ? `${currency} ` : "");
-  const short = (n) => (currency === "INR" && n >= 1e5 ? `${+(n / 1e5).toFixed(1)}L` : n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `${+(n / 1e3).toFixed(1)}K` : n.toLocaleString());
-  const range = low === undefined ? `up to ${sign}${short(high)}` : high === undefined ? `from ${sign}${short(low)}` : low === high ? sign + short(low) : `${sign}${short(low)} to ${sign}${short(high)}`;
-  return range + ({ monthly: " a month", hourly: " an hour" }[job.salary_period] || "");
+  if (!job.salary_usd_annual_est) return job.salary_raw; // the currency or the period is unclear, so it can't be converted
+  const [low, high] = [job.salary_min, job.salary_max].map((n) => (n === undefined ? n : short(convert(n * PER_YEAR[job.salary_period], job.salary_currency))));
+  return low === undefined ? `up to ${high}` : high === undefined ? `from ${low}` : low === high ? low : `${low}–${high}`;
 }
 
 const modeText = (j) => MODE_LABEL[j.work_mode ?? "Unspecified"] + (j.work_mode === "Remote" && j.remote_scope ? `, ${SCOPE_LABEL[j.remote_scope]}` : "");
@@ -88,14 +44,8 @@ const investorText = (j) => (j.investor_tags || []).map((tag) => (tag === "Y Com
 let jobs = [];
 let byId = new Map();
 let scoreMax = {};
+let living = {}; // how the living costs were worked out, for the reader
 let maxAge = 180; // older postings are not in "Fits me"
-let snapshots = [];
-let closedJobs = []; // only the fields the trends need
-let insights = {};
-let generatedAt = "";
-let now = 0; // the time of the data, so the windows match what was collected
-let trendWindow = store.get("jr.window", "weekly");
-if (!Object.hasOwn(WINDOWS, trendWindow)) trendWindow = "weekly";
 let marks = store.get("jr.marks", {});
 let unsent = store.get("jr.unsent", {}); // marks the server does not have yet, null for a removed one
 let account = null; // true: marks are kept on the server too. false: this copy of the page has no server part. null: not known yet
@@ -125,15 +75,28 @@ const isNew = (j) => Boolean(lastVisit) && Date.parse(j.first_seen) > Date.parse
 const SORTS = {
   score: ["Score", (j) => j.score, -1, "Lowest first", "Highest first"],
   first_seen: ["First seen", (j) => j.first_seen, -1, "Oldest first", "Newest first"],
-  salary: ["Salary", (j) => j.salary_usd_annual_est, -1, "Low to high", "High to low"], // in rough US dollars a year, undisclosed last
+  // Compared in US dollars a year, so the order is the same in every currency. Unknown values come last in both directions.
+  salary: ["Salary", (j) => j.salary_usd_annual_est, -1, "Low to high", "High to low"],
+  value: ["Pay after living costs", (j) => j.value_points, -1, "Least left first", "Most left first"],
+  living: ["Living costs", (j) => j.living_usd, 1, "Cheapest first", "Dearest first"],
+  path: ["Work visa", (j) => (j.visa_path ? Object.keys(VISA_PATH).indexOf(j.visa_path) : undefined), 1, "Best odds first", "Worst odds first"],
   title: ["Title", (j) => j.title.toLowerCase(), 1, "A to Z", "Z to A"],
   company: ["Company", (j) => j.company.toLowerCase(), 1, "A to Z", "Z to A"],
   location: ["Location", (j) => placeText(j).toLowerCase(), 1, "A to Z", "Z to A"],
   track: ["Track", (j) => TRACKS.indexOf(j.track), 1, "FPGA first", "FPGA last"],
   level: ["Level", (j) => LEVELS.indexOf(j.level), 1, "Junior first", "Senior first"],
   years: ["Years", (j) => j.min_years, 1, "Fewest first", "Most first"],
-  visa: ["Visa", (j) => VISAS.indexOf(j.visa), 1, "Sponsors first", "Sponsors last"],
 };
+
+// The columns of the table: [sort key, heading, what it says on hover]
+const COLUMNS = [
+  ["title", "Job", ""],
+  ["score", "Fit", "How well it fits you, out of 100"],
+  ["salary", "Salary", "A year, before tax, as the posting states it"],
+  ["value", "Left over", "Of every 100 earned after tax, how many are left after living costs"],
+  ["living", "Living costs", "Estimated yearly costs of one person living there"],
+  ["path", "Work visa", "What the posting says, or an estimate from the country's visa rules"],
+];
 
 // ---------------------------------------------------------------- filtering
 
@@ -189,29 +152,63 @@ function clearFilters() {
 // ---------------------------------------------------------------- list
 
 function facts(job) {
-  const pay = payText(job);
   return el("span", { class: "facts" },
     isNew(job) && el("b", { class: "new" }, "New") || "",
-    pay ? el("span", { class: "tag pay" }, pay) : "",
     job.work_mode === "Unspecified" ? "" : el("span", { class: "tag" }, job.work_mode),
-    job.investor_tags.length ? el("span", {}, investorText(job)) : "",
     el("span", {}, job.track),
     job.level_basis === "assumed" || job.level === "Mid" ? "" : el("span", {}, job.level),
     el("span", { class: job.min_years === undefined ? "unknown" : "" }, yearsText(job)),
-    job.visa === "Not stated" ? "" : el("span", {}, VISA_LABEL[job.visa]),
+    job.investor_tags.length ? el("span", {}, investorText(job)) : "",
     job.trends_only ? el("span", { class: "unknown" }, "Trends only") : "",
     job.unlisted ? el("span", { class: "unknown" }, "Probably closed") : job.old ? el("span", { class: "unknown" }, "Old posting") : "");
 }
 
-function listItem(job) {
-  return el("li", {}, el("button", { type: "button", class: "item", "data-id": job.id, "aria-current": String(job === current), onclick: () => openJob(job) },
-    el("span", { class: "item-title" }, job.title),
-    el("span", { class: "item-score", title: "Score out of 100" }, String(job.score)),
-    el("span", { class: "item-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${job.countries.length > 1 ? ` +${job.countries.length - 1}` : ""}`),
-    facts(job)));
+const tierBadge = (job) => el("span", { class: `tier tier-${job.value_tier.toLowerCase()}` }, `${job.value_tier} ${job.value_points}`);
+// How many times the pay after tax covers the living costs.
+const covers = (job) => `${(job.take_home_usd / job.living_usd).toFixed(1)}×`;
+
+// A cell with a main line and a quieter second one. Unknown values stay readable but step back, and leave the phone layout.
+function cell(name, main, sub, known = true) {
+  return el("td", { role: "cell", class: `c-${name}${known ? "" : " unknown"}` }, el("span", { class: "main" }, main), sub ? el("span", { class: "sub" }, sub) : "");
 }
 
-const button = (text, onclick, cls = "") => el("button", { type: "button", class: cls, onclick }, text);
+const visaWords = (job) => { const [words, estimated] = VISA_PATH[job.visa_path] || []; return words && words + (estimated ? " (estimate)" : ""); };
+
+function visaCell(job) {
+  const [words, estimated] = VISA_PATH[job.visa_path] || [];
+  return words ? cell("path", words, estimated ? `Estimate, ${job.visa_route}` : job.visa_path === "home" ? "" : "Says the posting") : cell("path", "Not stated", "", false);
+}
+
+function listItem(job) {
+  const paid = job.salary_raw !== undefined;
+  return el("tr", { role: "row", class: "item", "aria-current": String(job === current) },
+    el("th", { role: "rowheader", scope: "row", class: "c-title" },
+      el("button", { type: "button", class: "item-title", "data-id": job.id, onclick: () => openJob(job) }, job.title),
+      el("span", { class: "item-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${job.countries.length > 1 ? ` +${job.countries.length - 1}` : ""}`),
+      facts(job)),
+    el("td", { role: "cell", class: "c-score" }, String(job.score)),
+    paid ? cell("salary", payText(job), job.salary_usd_annual_est ? "" : "As stated") : cell("salary", "Not stated", "", false),
+    job.value_tier ? cell("value", tierBadge(job)) : cell("value", "No pay to compare", "", false),
+    job.living_usd ? cell("living", money(job.living_usd), job.value_tier ? `Pay covers ${covers(job)}` : "") : cell("living", "Not known", "", false),
+    visaCell(job));
+}
+
+function sortBy(key) {
+  state.dir = state.sort === key ? -state.dir : SORTS[key][2];
+  state.sort = key;
+  refresh();
+}
+
+function renderColumns() {
+  const focused = [...$("columns").children].findIndex((th) => th.contains(document.activeElement));
+  $("columns").replaceChildren(...COLUMNS.map(([key, name, about]) => {
+    const on = state.sort === key;
+    const tip = (e) => about && showTip(e, about, [on ? `Sorted: ${SORTS[key][state.dir > 0 ? 3 : 4].toLowerCase()}` : "Press to sort by this"]);
+    return el("th", { role: "columnheader", scope: "col", class: `c-${key === "title" ? "title" : key}`, "aria-sort": on ? (state.dir > 0 ? "ascending" : "descending") : "none" },
+      el("button", { type: "button", onclick: () => { hideTip(); sortBy(key); }, onpointerenter: tip, onpointerleave: hideTip, onfocus: tip, onblur: hideTip }, name));
+  }));
+  if (focused >= 0) $("columns").children[focused].firstChild.focus();
+}
 
 function emptyMessage() {
   const say = (title, text, ...actions) => el("div", { class: "empty" }, el("p", { class: "empty-title" }, title), el("p", {}, text), el("div", { class: "buttons" }, ...actions));
@@ -244,7 +241,7 @@ function renderJobs() {
   pressed("scope-fit", !state.all);
   pressed("scope-all", state.all);
   $("only-new").hidden = !lastVisit;
-  $("only-new").textContent = `New since ${lastVisit ? dateText(lastVisit) : ""} (${filteredJobs({ onlyNew: true }).length})`;
+  $("only-new").textContent = `New since ${lastVisit ? new Date(lastVisit).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""} (${filteredJobs({ onlyNew: true }).length})`;
   pressed("only-new", state.onlyNew);
   pressed("only-paid", state.onlyPaid);
   for (const name of FIELDS) $(`f-${name}`).classList.toggle("on", field(name) !== "");
@@ -255,24 +252,26 @@ function renderJobs() {
   $("sort-key").value = state.sort;
   $("sort-dir").textContent = SORTS[state.sort][state.dir > 0 ? 3 : 4];
   $("sort-dir").title = "Reverse the order";
+  renderColumns();
 
   $("list").replaceChildren(...list.slice(0, state.shown).map(listItem));
   const closed = state.view === "todo" ? 0 : Object.entries(marks).filter(([id, m]) => m === state.view && !byId.has(id)).length;
   $("list-end").replaceChildren(
     list.length ? "" : emptyMessage(),
-    list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => { state.shown += PAGE; renderJobs(); $("list").children[state.shown - PAGE]?.firstChild.focus(); }, "more") : "",
+    list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => { state.shown += PAGE; renderJobs(); $("list").children[state.shown - PAGE]?.querySelector(".item-title").focus(); }, "more") : "",
     closed ? el("p", { class: "muted closed" }, `${plural(closed, "more job")} you marked ${closed === 1 ? "is" : "are"} no longer open.`) : "");
   if (focused) itemOf(focused)?.focus({ preventScroll: true });
   return list;
 }
 
-const itemOf = (id) => [...$("list").querySelectorAll(".item")].find((b) => b.dataset.id === id);
+const itemOf = (id) => [...$("list").querySelectorAll(".item-title")].find((b) => b.dataset.id === id);
+const setCurrent = (id, on) => itemOf(id)?.closest(".item").setAttribute("aria-current", String(on));
 
 // Filters changed: start at the top of the list. On a wide screen the reader follows if its job is gone from the list.
 function refresh() {
   state.shown = PAGE;
   const list = renderJobs();
-  $("list-pane").scrollTop = 0;
+  $("list-scroll").scrollTop = 0;
   if (wide.matches && !list.includes(current)) showJob(list[0] ?? null);
 }
 
@@ -301,6 +300,33 @@ function fact(name, value, quote) {
   return value ? [el("dt", {}, name), el("dd", {}, value, quote ? el("q", {}, quote.replace(/^[\s\-–•*·]+/, "")) : "")] : [];
 }
 
+// What the posting says about visas, then what the country's own rules add to it.
+function visaFact(job, detail) {
+  return el("span", {}, job.visa_path === "home" ? "No visa needed, the job is in India" : VISA_LABEL[job.visa], detail.visa_note ? el("span", { class: "note" }, detail.visa_note, " ", link(detail.visa_source, "Official rules") || "") : "");
+}
+
+// Pay after tax as one bar: living costs, and what is left of it.
+function valuePart(job) {
+  const title = el("h3", {}, "Pay against living costs");
+  if (!job.living_usd) return [title, el("p", { class: "muted" }, "There is no living cost for this place, so the pay can't be compared.")];
+  const place = job.living_place || placeText(job);
+  const costs = `Living costs of one person, ${place}`;
+  if (!job.value_tier) return [title, el("p", {}, `${costs}: about ${money(job.living_usd)} a year. The posting does not state a pay we can compare, so it gets no points.`)];
+  const left = job.take_home_usd - job.living_usd;
+  const spent = el("span", { class: "split-spent" }), rest = el("span", { class: `split-left tier-${job.value_tier.toLowerCase()}` });
+  spent.style.width = `${Math.min(100, (100 * job.living_usd) / job.take_home_usd)}%`;
+  const row = (name, value) => el("tr", {}, el("th", { scope: "row" }, name), el("td", { class: "num" }, value));
+  return [title,
+    el("p", { class: "verdict" }, tierBadge(job), left > 0 ? ` Of every 100 earned after tax, ${job.value_points} are left.` : " The pay does not cover the living costs."),
+    el("div", { class: "split", "aria-hidden": "true" }, spent, rest),
+    el("table", { class: "sums" }, el("tbody", {}, row("Pay after tax, about", money(job.take_home_usd)), row(costs, money(job.living_usd)), row(left < 0 ? "Missing" : "Left over", money(Math.abs(left))))),
+    el("details", { class: "method" }, el("summary", {}, "How this is worked out"),
+      el("p", {}, `${living.method || ""} ${tierWords()}`.trim()),
+      el("p", { class: "links" }, ...(living.sources || []).map((x) => link(x.url, x.name) || x.name)))];
+}
+
+const tierWords = () => (living.tiers ? `${Object.entries(living.tiers).map(([name, from], i, all) => (i + 1 < all.length ? `${name} is ${from} to ${all[i + 1][1] - 1} points` : `${name} is ${from} or more`)).join(", ")}.` : "");
+
 function renderReader() {
   const job = current, body = $("reader-body");
   $("actions").hidden = !job;
@@ -317,15 +343,15 @@ function renderReader() {
     const mail = d.contact_email && el("a", { href: `mailto:${encodeURIComponent(d.contact_email).replace("%40", "@")}` }, d.contact_email);
     const places = (d.locations || []).join("; ");
     const paid = job.salary_raw && job.salary_raw + (job.salary_period && !/year|month|hour|annu|\/|per |lpa|p\.a/i.test(job.salary_raw) ? ` ${PERIOD_LABEL[job.salary_period]}` : "");
-    const rough = job.salary_usd_annual_est && (job.salary_currency !== "USD" || job.salary_period !== "yearly") ? `. Roughly ${usd(job.salary_usd_annual_est)} a year` : "";
-    const employer = [job.company_type, investorText(job) && `backed by ${investorText(job)}`, d.about].filter(Boolean).join(". ");
+    const rough = job.salary_usd_annual_est && (job.salary_currency !== currency() || job.salary_period !== "yearly") ? `. Roughly ${payText(job)} a year` : "";
+    const employer = [[job.company_type, investorText(job) && `backed by ${investorText(job)}`].filter(Boolean).join(", "), d.about].filter(Boolean).join(". ");
     known.replaceChildren(
       ...fact("In short", d.summary),
       ...fact("Your fit", job.fit && `${job.fit}. ${d.fit_reason || ""}`),
       ...fact("Pay", paid ? paid + rough : "Not stated"),
       ...fact("Work mode", modeText(job)),
       ...fact("Experience", yearsText(job) + (byDegree ? ` (${byDegree})` : ""), d.years_evidence),
-      ...fact("Visa", VISA_LABEL[job.visa], d.visa_evidence),
+      ...fact("Visa", visaFact(job, d), d.visa_evidence),
       ...fact("Moving", { Yes: "Helps with relocation", No: "No relocation help" }[job.relocation], d.relocation_evidence),
       ...fact("Skills", [...job.skills, ...(d.more_skills || [])].join(", ")),
       ...fact("Level", level),
@@ -343,6 +369,7 @@ function renderReader() {
         : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : ""),
     known,
     job.fit ? el("p", { class: "muted small" }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.") : "",
+    el("section", { id: "value" }, ...valuePart(job)),
     el("section", {}, el("h3", {}, `Why it scores ${job.score}`), scoreParts(job)),
     el("section", {}, el("h3", {}, "From the posting"), posting),
     el("section", {}, el("h3", {}, "Find someone to ask"), el("p", { class: "links" },
@@ -365,14 +392,14 @@ function renderReader() {
 function renderActions() {
   const mark = marks[current.id];
   const markButton = (name, label) => el("button", { type: "button", "aria-pressed": String(mark === name), onclick: () => setMark(current, name) }, label);
-  $("actions").replaceChildren(link(current.url, "Apply", "apply") || "", markButton("saved", "Save"), markButton("applied", "Applied"), markButton("hidden", "Hide"));
+  $("actions").replaceChildren(button("List", closeReader, "back"), link(current.url, "Apply", "apply") || "", markButton("saved", "Save"), markButton("applied", "Applied"), markButton("hidden", "Hide"));
 }
 
 // Put a job in the reader without touching the address or, on a phone, opening the reader screen.
 function showJob(job) {
-  itemOf(current?.id)?.setAttribute("aria-current", "false");
+  setCurrent(current?.id, false);
   current = job;
-  itemOf(job?.id)?.setAttribute("aria-current", "true");
+  setCurrent(job?.id, true);
   renderReader();
 }
 
@@ -388,10 +415,10 @@ function openJob(job) {
 function setReading(on) {
   const phone = on && !wide.matches;
   const was = document.body.classList.contains("reading");
-  if (phone && !was) listScroll = scrollY;
+  if (phone && !was) listScroll = $("main").scrollTop;
   document.body.classList.toggle("reading", phone);
   if (phone) $("job-title").focus({ preventScroll: true });
-  else if (was) { scrollTo(0, listScroll); itemOf(current?.id)?.focus({ preventScroll: true }); }
+  else if (was) { $("main").scrollTop = listScroll; itemOf(current?.id)?.focus({ preventScroll: true }); }
 }
 
 function closeReader() {
@@ -503,7 +530,7 @@ function onKey(event) {
   const mark = { s: "saved", a: "applied", h: "hidden" }[event.key.toLowerCase()];
   if (mark && current) { event.preventDefault(); setMark(current, mark); return; }
   if (event.currentTarget !== $("list") || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
-  const items = [...$("list").querySelectorAll(".item")];
+  const items = [...$("list").querySelectorAll(".item-title")];
   const target = items[items.indexOf(document.activeElement) + (event.key === "ArrowDown" ? 1 : -1)];
   if (!target) return;
   event.preventDefault();
@@ -525,9 +552,9 @@ function exportCsv() {
     if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`; // stop spreadsheets running it as a formula
     return `"${text.replaceAll('"', '""')}"`;
   };
-  const head = ["Score", "Title", "Company", "City", "Country", "Region", "Track", "Level", "Min years", "Visa", "Work mode", "Remote from", "Salary", "Salary min", "Salary max", "Currency", "Salary period", "Rough USD a year", "Company type", "Investors", "Skills", "Source", "First seen", "Posted", "My mark", "Link"];
+  const head = ["Score", "Title", "Company", "City", "Country", "Region", "Track", "Level", "Min years", "Visa", "Work mode", "Remote from", "Salary", "Salary min", "Salary max", "Currency", "Salary period", "Rough USD a year", "USD a year after tax (estimate)", "Living costs USD a year (estimate)", "Points left over", "Rating", "Work visa", "Visa route", "Company type", "Investors", "Skills", "Source", "First seen", "Posted", "My mark", "Link"];
   const lines = sortedJobs().map((j) => [j.score, j.title, j.company, j.city, j.country, REGION_LABEL[j.region], j.track, j.level, j.min_years, j.visa,
-    j.work_mode, j.remote_scope, j.salary_raw, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.salary_usd_annual_est, j.company_type, investorText(j),
+    j.work_mode, j.remote_scope, j.salary_raw, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.salary_usd_annual_est, j.take_home_usd, j.living_usd, j.value_points, j.value_tier, visaWords(j), j.visa_route, j.company_type, investorText(j),
     j.skills.join("; "), j.sources.join("; "), j.first_seen, j.posted_at, marks[j.id], j.url].map(cell).join(","));
   download("job-radar.csv", "\ufeff" + [head.map(cell).join(","), ...lines].join("\r\n"), "text/csv");
   $("data-message").textContent = `Exported ${plural(lines.length, "job")}.`;
@@ -574,271 +601,12 @@ function setupJobs() {
   $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
   $("list").addEventListener("keydown", onKey);
   $("reader").addEventListener("keydown", onKey);
-  $("back").addEventListener("click", closeReader);
   $("csv").addEventListener("click", exportCsv);
   $("marks-export").addEventListener("click", () => download("job-radar-marks.json", JSON.stringify({ exported_at: new Date().toISOString(), marks }, null, 1), "application/json"));
   $("sign-out").addEventListener("click", signOut);
   $("marks-import").addEventListener("click", () => $("marks-file").click());
   $("marks-file").addEventListener("change", (e) => { if (e.target.files[0]) importMarks(e.target.files[0]); e.target.value = ""; });
-  wide.addEventListener("change", () => { renderTrends(); setReading(false); if (wide.matches && !current) showJob(sortedJobs()[0] ?? null); });
-}
-
-// ---------------------------------------------------------------- trends
-
-const pct = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
-
-function showTip(event, title, lines) {
-  const tip = $("tip");
-  tip.replaceChildren(el("b", {}, title), ...lines.map((line) => el("div", {}, line)));
-  tip.hidden = false;
-  const box = event.currentTarget.getBoundingClientRect();
-  const x = event.clientX || box.left + box.width / 2, y = event.clientY || box.top;
-  tip.style.left = `${Math.max(6, Math.min(x + 12, innerWidth - tip.offsetWidth - 8))}px`;
-  tip.style.top = `${Math.max(6, y - tip.offsetHeight - 10)}px`;
-}
-const hideTip = () => { $("tip").hidden = true; };
-const tipEvents = (title, lines) => ({
-  tabIndex: 0, onpointermove: (e) => showTip(e, title, lines), onpointerleave: hideTip, onfocus: (e) => showTip(e, title, lines), onblur: hideTip,
-});
-
-function dataTable(head, rows) {
-  return el("details", { class: "data" }, el("summary", {}, "View as table"),
-    el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
-      el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c) => el("td", {}, String(c))))))));
-}
-
-function fillBar(value, max, cls = "") {
-  const bar = el("div", { class: `fill ${cls}` });
-  bar.style.width = `calc((100% - 46px) * ${max ? value / max : 0})`;
-  return bar;
-}
-
-// rows: [name, value, label, tooltip lines]
-function bars(target, rows, head, empty = "No data for this selection.") {
-  if (!rows.length) return target.replaceChildren(el("p", { class: "muted" }, empty));
-  const max = Math.max(...rows.map((r) => r[1]));
-  target.replaceChildren(...rows.map(([name, value, label, lines]) => el("div", { class: "hbar", ...tipEvents(name, lines) },
-    el("span", { class: "name" }, name), el("div", { class: "track" }, el("div", { class: "line" }, fillBar(value, max), el("span", { class: "val" }, label))))),
-  dataTable(head, rows.map(([name, , label, , count]) => (count === undefined ? [name, label] : [name, label, count]))));
-}
-
-function sampleText(n) {
-  return `From ${plural(n, "job")} with a complete description${n < MIN_SAMPLE ? ". Small sample, treat with care" : ""}.`;
-}
-
-const TREND_FIELDS = { track: "track", region: "region", level: "level", mode: "work_mode", type: "company_type" };
-const DAY = 86400000;
-const median = (sorted) => (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2);
-
-// How much of the window we have really watched. Older jobs still count by the date the employer posted them.
-function historyNote(days, words) {
-  if (!insights.started) return "";
-  const collected = Math.floor((now - Date.parse(insights.started)) / DAY);
-  if (collected >= days) return "";
-  const since = dateText(insights.started);
-  return `Based on ${collected < 1 ? "less than a day" : plural(collected, "day")} of collected data. Older jobs count by the date the employer posted them, but jobs that closed before ${since} are missing. The ${words} are complete from ${dateText(new Date(Date.parse(insights.started) + days * DAY).toISOString())}.`;
-}
-
-function renderTrends() {
-  const f = Object.fromEntries(Object.keys(TREND_FIELDS).map((name) => [name, $(`t-${name}`).value]));
-  for (const name of Object.keys(TREND_FIELDS)) $(`t-${name}`).classList.toggle("on", f[name] !== "");
-  const filtered = Object.values(f).some(Boolean);
-  $("t-clear").hidden = !filtered;
-  const [, days, words] = WINDOWS[trendWindow];
-  $("windows").replaceChildren(...Object.entries(WINDOWS).map(([key, [label]], i) => el("button", { type: "button", "aria-pressed": String(key === trendWindow),
-    onclick: () => { trendWindow = key; store.set("jr.window", key); renderTrends(); $("windows").children[i].focus(); } }, label)));
-
-  const match = (j, skipLevel) => Object.entries(TREND_FIELDS).every(([name, key]) => !f[name] || (skipLevel && name === "level") || j[key] === f[name]);
-  const all = [...jobs, ...closedJobs];
-  const start = now - days * DAY;
-  const inside = (j) => j.opened >= start;
-  const picked = all.filter((j) => inside(j) && match(j));
-  const openNow = jobs.filter((j) => match(j)).length;
-  const full = picked.filter((j) => j.desc_complete);
-  const stated = full.filter((j) => j.min_years !== undefined).sort((a, b) => a.min_years - b.min_years);
-  const visa = Object.fromEntries(VISAS.map((v) => [v, full.filter((j) => j.visa === v).length]));
-  // A change needs both periods watched from start to end.
-  const comparable = insights.started && Date.parse(insights.started) <= now - 2 * days * DAY;
-  const before = comparable ? all.filter((j) => j.opened >= now - 2 * days * DAY && !inside(j) && match(j)) : [];
-  const fullBefore = before.filter((j) => j.desc_complete);
-
-  const text = insights.overviews?.[trendWindow];
-  $("insight-text").textContent = text || "No overview yet. One is written at the end of the next run that finds new jobs, once GEMINI_API_KEY is set.";
-  $("insight-date").textContent = text ? `Last updated ${timeText(insights.generated_at)} by ${MODEL_LABEL[insights.model] || insights.model}. It covers all jobs in the last ${words}, whatever you filter here.` : "";
-
-  const parts = [`${plural(picked.length, "job")} opened in the last ${words}.`, `${openNow.toLocaleString()} ${openNow === 1 ? "is" : "are"} open now.`];
-  if (comparable) parts.push(`The ${words} before had ${before.length.toLocaleString()}.`);
-  $("lead").textContent = parts.join(" ");
-  $("t-history").textContent = historyNote(days, `last ${words}`);
-  $("t-note").textContent = `Everything below is about the jobs that opened in this window. Skills, years, visa and relocation use the ${plural(full.length, "job")} with a complete description. Numbers updated ${timeText(generatedAt)}.`;
-  $("t-note").hidden = !picked.length;
-  $("questions").hidden = !picked.length;
-  $("t-empty").hidden = picked.length > 0;
-  if (!picked.length) {
-    $("t-empty").replaceChildren(el("p", { class: "empty-title" }, `Nothing opened in the last ${words}${filtered ? " with these filters" : ""}`),
-      el("p", {}, trendWindow === "yearly" ? "Try fewer filters." : "Try a longer window" + (filtered ? " or fewer filters." : ".")),
-      el("div", { class: "buttons" }, filtered ? button("Clear filters", clearTrendFilters) : "", trendWindow === "yearly" ? "" : button("Show the last 365 days", () => { trendWindow = "yearly"; store.set("jr.window", trendWindow); renderTrends(); })));
-    return renderHistory(f);
-  }
-
-  const change = (skill, share) => {
-    if (!fullBefore.length) return "";
-    const points = share - pct(fullBefore.filter((j) => j.skills.includes(skill)).length, fullBefore.length);
-    return ` (${points > 0 ? "+" : ""}${points})`;
-  };
-  $("skills-sub").textContent = `The 20 most common. ${sampleText(full.length)} ${fullBefore.length ? `In brackets: change in percentage points against the ${words} before.` : comparable ? "" : `Changes appear once two full periods of ${words} have been collected.`}`;
-  bars($("skills-chart"), countBy(full, (j) => j.skills).slice(0, 20).map(([name, n]) => [name, pct(n, full.length), `${pct(n, full.length)}%${change(name, pct(n, full.length))}`, [`${pct(n, full.length)}% of jobs`, `${n} of ${full.length}`], n]), ["Skill", "Share", "Jobs"]);
-
-  renderGap(all.filter((j) => j.desc_complete && inside(j) && match(j, true)));
-  renderPay(picked, f);
-
-  const shares = (target, names, pick, group, head) => bars($(target), names.map(([value, label]) => [label, group.filter((j) => pick(j) === value).length]).filter(([, n]) => n)
-    .map(([label, n]) => [label, pct(n, group.length), `${pct(n, group.length)}%`, [`${n.toLocaleString()} of ${plural(group.length, "job")}`], n]), [head, "Share", "Jobs"]);
-  const known = picked.filter((j) => j.work_mode && j.work_mode !== "Unspecified");
-  $("mode-sub").textContent = `${known.length.toLocaleString()} of ${plural(picked.length, "job")} say how the work is done.`;
-  shares("mode-chart", MODES.map((m) => [m, m === "Unspecified" ? "Not stated" : m]), (j) => j.work_mode ?? "Unspecified", picked, "Work mode");
-  shares("relocation-chart", [["Yes", "Offered"], ["Not stated", "Not stated"], ["No", "Ruled out"]], (j) => j.relocation ?? "Not stated", full, "Relocation help");
-
-  const typed = picked.filter((j) => j.company_type);
-  $("type-sub").textContent = `Known for ${typed.length.toLocaleString()} of ${plural(picked.length, "job")}. Startups are companies in the portfolio of an investor we follow.`;
-  shares("type-chart", [...TYPES.map((t) => [t, t]), [undefined, "Not known"]], (j) => j.company_type, picked, "Company type");
-  const investors = countBy(picked, (j) => j.investor_tags).slice(0, 10);
-  $("investor-part").hidden = !investors.length;
-  bars($("investor-chart"), investors.map(([name, n]) => [name, n, n.toLocaleString(), [plural(n, "job")]]), ["Investor", "Jobs opened"]);
-
-  $("years-sub").textContent = `${stated.length.toLocaleString()} of ${plural(full.length, "job")} state a minimum. The rest are not in this chart.`;
-  const buckets = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n === 1 ? "1 year" : `${n} years`, stated.filter((j) => j.min_years === n).length]);
-  buckets.push(["10 or more", stated.filter((j) => j.min_years >= 10).length]);
-  bars($("years-chart"), stated.length ? buckets.map(([name, n]) => [name, pct(n, stated.length), `${pct(n, stated.length)}%`, [`${n} of ${stated.length} jobs`], n]) : [], ["Minimum", "Share", "Jobs"]);
-
-  $("visa-sub").textContent = sampleText(full.length);
-  bars($("visa-chart"), full.length ? VISAS.map((v) => [{ Yes: "Offered", No: "Ruled out", "Not stated": "Not stated" }[v], pct(visa[v], full.length), `${pct(visa[v], full.length)}%`, [`${visa[v]} of ${full.length} jobs`], visa[v]]) : [], ["Visa support", "Share", "Jobs"]);
-
-  const plain = (target, sub, pick, one, many) => {
-    const counts = countBy(picked, pick);
-    $(sub).textContent = `The top 12 of ${plural(counts.length, one, many)}, by jobs opened in this window that are still open.`;
-    if (counts.length <= 12) $(sub).textContent = `${plural(counts.length, one, many)}, by jobs opened in this window that are still open.`;
-    bars($(target), counts.slice(0, 12).map(([name, n]) => [name, n, n.toLocaleString(), [plural(n, "job")]]), ["Name", "Jobs"]);
-  };
-  plain("companies-chart", "companies-sub", (j) => j.company, "company", "companies");
-  plain("cities-chart", "cities-sub", (j) => j.city, "city", "cities");
-  renderHistory(f);
-}
-
-function clearTrendFilters() {
-  for (const name of Object.keys(TREND_FIELDS)) $(`t-${name}`).value = "";
-  renderTrends();
-}
-
-function renderPay(picked, f) {
-  const paid = picked.filter((j) => j.salary_usd_annual_est);
-  $("pay-sub").textContent = `${paid.length.toLocaleString()} of ${plural(picked.length, "job")} disclose pay we can compare. Amounts are rough US dollars a year, from the middle of each stated range, before tax and at one exchange rate.`;
-  if (!paid.length) return $("pay-table").replaceChildren(el("p", { class: "muted" }, "None of these jobs disclose their pay."));
-  const row = (name, group) => {
-    const values = group.map((j) => j.salary_usd_annual_est).sort((a, b) => a - b);
-    const small = values.length < 3;
-    return el("tr", {}, el("th", { scope: "row" }, name), ...[small ? "" : usd(median(values)), small ? "" : usd(values.reduce((a, b) => a + b, 0) / values.length), values.length.toLocaleString()].map((c) => el("td", { class: "num" }, c)));
-  };
-  const part = (title, key, names, label = (x) => x) => {
-    const rows = names.map((v) => [label(v), paid.filter((j) => j[key] === v)]).filter(([, group]) => group.length);
-    return rows.length > 1 ? el("tbody", {}, el("tr", { class: "group" }, el("th", { colSpan: 4, scope: "rowgroup" }, title)), ...rows.map(([name, group]) => row(name, group))) : "";
-  };
-  $("pay-table").replaceChildren(el("table", { class: "pay-table" },
-    el("thead", {}, el("tr", {}, el("td", {}), ...["Median", "Average", "Jobs (n)"].map((h) => el("th", { scope: "col", class: "num" }, h)))),
-    el("tbody", {}, row("All of these jobs", paid)), part("By track", "track", TRACKS), part("By level", "level", LEVELS), part("By region", "region", REGIONS, (r) => REGION_LABEL[r])),
-    el("p", { class: "muted small" }, "Median and average need at least 3 jobs."));
-}
-
-function renderGap(pool) {
-  const entry = pool.filter((j) => j.level === "Entry" || j.level === "Mid"), senior = pool.filter((j) => j.level === "Senior");
-  const target = $("gap-chart");
-  $("learn-list").replaceChildren();
-  $("gap-sub").textContent = `Compares ${plural(entry.length, "Entry or Mid job")} with ${plural(senior.length, "Senior job")}. The level filter does not apply here.`;
-  if (entry.length < 5 || senior.length < 5) {
-    $("learn").textContent = "There are not enough jobs here to compare. It takes at least 5 Entry or Mid jobs and 5 Senior jobs.";
-    return target.replaceChildren();
-  }
-  const share = (list, skill) => pct(list.filter((j) => j.skills.includes(skill)).length, list.length);
-  const rows = countBy([...entry, ...senior], (j) => j.skills).map(([skill]) => ({ skill, e: share(entry, skill), s: share(senior, skill) }));
-  const next = rows.filter((r) => r.s >= 10 && r.s - r.e >= 5).sort((a, b) => b.s - b.e - (a.s - a.e)).slice(0, 5);
-  $("learn").textContent = next.length ? "Senior jobs ask for these much more often than Entry and Mid jobs:" : "No skill grows by 5 points or more from Entry and Mid to Senior.";
-  $("learn-list").replaceChildren(...next.map((r) => el("li", {}, el("b", {}, r.skill), ` ${r.e}% to ${r.s}%`)));
-  if (Math.min(entry.length, senior.length) < MIN_SAMPLE) $("gap-sub").textContent += " Small sample, treat with care.";
-  if (!$("t-track").value) $("gap-sub").textContent += " Pick a track above for advice that fits one kind of job.";
-  const top = rows.sort((a, b) => Math.max(b.e, b.s) - Math.max(a.e, a.s)).slice(0, 15);
-  const max = Math.max(...top.map((r) => Math.max(r.e, r.s)));
-  target.replaceChildren(
-    el("div", { class: "legend" }, el("span", {}, el("i"), "Entry and Mid"), el("span", {}, el("i", { class: "s2" }), "Senior")),
-    ...top.map((r) => el("div", { class: "hbar pair", ...tipEvents(r.skill, [`${r.e}% Entry and Mid`, `${r.s}% Senior`]) }, el("span", { class: "name" }, r.skill),
-      el("div", { class: "track" }, el("div", { class: "line" }, fillBar(r.e, max), el("span", { class: "val" }, `${r.e}%`)), el("div", { class: "line" }, fillBar(r.s, max, "s2"), el("span", { class: "val" }, `${r.s}%`))))),
-    dataTable(["Skill", "Entry and Mid", "Senior", "Difference"], top.map((r) => [r.skill, `${r.e}%`, `${r.s}%`, `${r.s - r.e > 0 ? "+" : ""}${r.s - r.e}`])));
-}
-
-function renderHistory(f) {
-  const target = $("history");
-  const skill = $("t-skill").value;
-  const ready = snapshots.length >= MIN_HISTORY_DAYS;
-  $("skill-pick").hidden = !ready;
-  if (!ready) {
-    const runs = insights.runs || [];
-    $("history-sub").textContent = `Daily counts by skill start after ${MIN_HISTORY_DAYS} days. ${snapshots.length} collected so far.${runs.length > 1 ? " Until then, this is the number of open jobs at each run. It covers all jobs, whatever you filter." : ""}`;
-    return target.replaceChildren(runs.length > 1 ? lineChart(runs.map((r) => ({ day: r.at, y: r.open, lines: [timeText(r.at), `${r.open.toLocaleString()} open jobs`, `${r.added_24h.toLocaleString()} opened in 24 hours`] })), (v) => v.toLocaleString()) : "");
-  }
-  $("history-sub").textContent = `${snapshots.length} daily counts. ${f.mode || f.type ? "The work mode and company type filters do not apply here. " : ""}The time window does not apply either.`;
-  const points = snapshots.map(({ day, cells }) => {
-    let n = 0, d = 0, hit = 0;
-    for (const [key, cell] of Object.entries(cells)) {
-      const [track, region, level] = key.split("|");
-      if ((f.track && track !== f.track) || (f.region && region !== f.region) || (f.level && level !== f.level)) continue;
-      n += cell.n; d += cell.d; hit += cell.skills[skill] || 0;
-    }
-    return { day, n, d, share: d ? (100 * hit) / d : null };
-  });
-  target.replaceChildren(
-    el("h3", {}, "Open jobs"), lineChart(points.map((p) => ({ day: p.day, y: p.n, lines: [`${p.n.toLocaleString()} open jobs`] })), (v) => v.toLocaleString()),
-    el("h3", {}, `Share of jobs asking for ${skill}`), lineChart(points.filter((p) => p.share !== null).map((p) => ({ day: p.day, y: p.share, lines: [`${p.share.toFixed(1)}%`, `from ${p.d} jobs`] })), (v) => `${v}%`),
-    dataTable(["Day", "Open jobs", `${skill} share`, "Sample"], points.map((p) => [p.day, p.n, p.share === null ? "–" : `${p.share.toFixed(1)}%`, p.d])));
-}
-
-function lineChart(points, format) {
-  if (points.length < 2) return el("p", { class: "muted" }, "No data for this selection.");
-  const W = wide.matches ? 660 : Math.max(280, innerWidth - 32), H = 220, // drawn near its real size, so the text stays readable
-     L = 52, R = 60, T = 12, B = 26, NS = "http://www.w3.org/2000/svg";
-  const s = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; return n; };
-  const top = Math.max(...points.map((p) => p.y), 1);
-  const raw = top / 4, power = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 5, 10].find((m) => m * power >= raw) * power);
-  const max = Math.ceil(top / step) * step;
-  const times = points.map((p) => Date.parse(p.day)), t0 = times[0], t1 = times.at(-1);
-  const x = (i) => L + ((times[i] - t0) / (t1 - t0 || 1)) * (W - L - R), y = (v) => T + (1 - v / max) * (H - T - B);
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Line chart from ${points[0].day} to ${points.at(-1).day}` });
-  for (let v = 0; v <= max; v += step) svg.append(s("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid-line" }), s("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, format(v)));
-  svg.append(s("text", { x: L, y: H - 6 }, dateText(points[0].day)), s("text", { x: W - R, y: H - 6, "text-anchor": "end" }, dateText(points.at(-1).day)));
-  svg.append(s("polyline", { class: "series", points: points.map((p, i) => `${x(i)},${y(p.y)}`).join(" ") }));
-  const cross = s("line", { class: "cross", y1: T, y2: H - B, visibility: "hidden" });
-  const dot = s("circle", { class: "dot", r: 5, cx: x(points.length - 1), cy: y(points.at(-1).y) });
-  svg.append(cross, dot, s("text", { x: W - R + 10, y: y(points.at(-1).y) + 4 }, format(Math.round(points.at(-1).y))));
-  svg.addEventListener("pointermove", (e) => {
-    const box = svg.getBoundingClientRect(), at = ((e.clientX - box.left) / box.width) * W;
-    let i = 0;
-    points.forEach((_, k) => { if (Math.abs(x(k) - at) < Math.abs(x(i) - at)) i = k; });
-    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
-    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(points[i].y));
-    showTip(e, dateText(points[i].day), points[i].lines);
-  });
-  svg.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("cx", x(points.length - 1)); dot.setAttribute("cy", y(points.at(-1).y)); });
-  return svg;
-}
-
-function setupTrends() {
-  fillSelect($("t-track"), TRACKS.map((t) => [t]), "Any track");
-  fillSelect($("t-region"), REGIONS.map((r) => [r, REGION_LABEL[r]]), "Everywhere");
-  fillSelect($("t-level"), LEVELS.map((l) => [l]), "Any level");
-  fillSelect($("t-mode"), MODES.map((m) => [m, MODE_LABEL[m]]), "Any work mode");
-  fillSelect($("t-type"), TYPES.map((t) => [t]), "Any company type");
-  fillSelect($("t-skill"), countBy(jobs, (j) => j.skills).map(([k]) => [k]));
-  for (const id of [...Object.keys(TREND_FIELDS), "skill"]) $(`t-${id}`).addEventListener("change", renderTrends);
-  $("t-clear").addEventListener("click", () => { clearTrendFilters(); $("t-track").focus(); });
-  renderTrends();
+  wide.addEventListener("change", () => { setReading(false); if (wide.matches && !current) showJob(sortedJobs()[0] ?? null); });
 }
 
 // ---------------------------------------------------------------- footer, theme and tabs
@@ -866,16 +634,36 @@ function renderHealth(health, generated) {
 }
 
 function setupPage() {
+  const showQuote = () => { const [words, by] = nextQuote(); $("quote").textContent = words; $("quote-by").textContent = by; };
   const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-  const name = () => { $("theme").replaceChildren(dark() ? "Light" : "Dark", el("span", { class: "on-wide" }, " theme")); $("theme").ariaLabel = dark() ? "Light theme" : "Dark theme"; };
-  $("theme").addEventListener("click", () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; store.set("jr.theme", document.documentElement.dataset.theme); name(); });
+  const words = () => (dark() ? "Switch to light theme" : "Switch to dark theme");
+  const name = () => { $("icon-sun").toggleAttribute("hidden", !dark()); $("icon-moon").toggleAttribute("hidden", dark()); $("theme").ariaLabel = words(); };
+  $("theme").addEventListener("click", () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; store.set("jr.theme", document.documentElement.dataset.theme); name(); hideTip(); });
+  for (const type of ["pointerenter", "focus"]) $("theme").addEventListener(type, (e) => showTip(e, words()));
+  for (const type of ["pointerleave", "blur"]) $("theme").addEventListener(type, hideTip);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", name);
   name();
+
+  const showCurrency = () => {
+    $("currency").replaceChildren(...Object.entries(CURRENCIES).map(([code, long], i) => el("button", { type: "button", "aria-pressed": String(code === currency()), ariaLabel: long, onclick: () => { setCurrency(code); $("currency").children[i].focus(); } }, code)));
+    $("currency-select").value = currency();
+  };
+  fillSelect($("currency-select"), Object.keys(CURRENCIES).map((code) => [code]));
+  $("currency-select").addEventListener("change", (e) => setCurrency(e.target.value));
+  onCurrency(() => { showCurrency(); if (jobs.length) { renderJobs(); renderReader(); } });
+  showCurrency();
+  showQuote();
+
+  const openTools = (on) => { $("tools").classList.toggle("open", on); $("tools-button").setAttribute("aria-expanded", String(on)); };
+  $("tools-button").addEventListener("click", () => openTools(!$("tools").classList.contains("open")));
+  $("foot").addEventListener("keydown", (e) => { if (e.key === "Escape") { openTools(false); $("tools-button").focus(); } });
+  document.addEventListener("click", (e) => { if (!$("foot").contains(e.target)) openTools(false); });
+
   for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
   for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   for (const tab of ["jobs", "trends"]) {
-    $(`tab-${tab}`).addEventListener("click", () => goTo(tab));
+    $(`tab-${tab}`).addEventListener("click", () => { goTo(tab); showQuote(); });
     $(`tab-${tab}`).addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       const other = tab === "jobs" ? "trends" : "jobs";
@@ -936,22 +724,20 @@ async function start() {
     return;
   }
   const [past, health, overview, gone] = await Promise.all([getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", []), synced]);
-  snapshots = past;
-  insights = overview;
-  generatedAt = data.generated_at;
-  now = Date.parse(generatedAt);
+  setRates(data.rates || {});
   scoreMax = data.score_max || {};
   maxAge = data.max_age_days ?? maxAge;
+  living = data.living || {};
   const whole = (j) => ({ ...j, countries: j.countries || [], skills: j.skills || [], investor_tags: j.investor_tags || [], work_mode: j.work_mode || "Unspecified", opened: Date.parse(j.opened_at || j.first_seen) });
-  closedJobs = gone.map(whole);
   jobs = data.jobs.map(whole).map((j) => ({ ...j, text: [j.title, j.company, j.city, ...j.countries, ...j.skills, j.track, ...j.investor_tags].join(" ").toLowerCase() }));
   byId = new Map(jobs.map((j) => [j.id, j]));
   setupJobs();
   renderJobs();
-  setupTrends();
+  setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) });
   renderHealth(health, data.generated_at);
   $("load-state").hidden = true;
-  $("foot").hidden = false;
+  $("tools").hidden = $("tools-button").hidden = false;
+  window.history.scrollRestoration = "manual"; // otherwise going back jumps to the element called "jobs"
   addEventListener("hashchange", route);
   addEventListener("popstate", route);
   addEventListener("online", syncMarks);

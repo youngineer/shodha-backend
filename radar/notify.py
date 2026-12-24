@@ -1,7 +1,11 @@
-"""Telegram alerts. Optional."""
+"""Telegram alerts. Optional. The words are in message.py."""
+import time
+from datetime import datetime, timedelta, timezone
+
 import requests
 
-from .util import redact, secret
+from . import classify, marks, message
+from .util import iso, redact, secret
 
 
 HINTS = {
@@ -48,30 +52,107 @@ def telegram_check(timeout, get=requests.get):
         return [redact(f"Telegram did not answer: {type(exc).__name__}")]
 
 
-def telegram(jobs, settings, first_run, timeout, post=requests.post):
+def best_unapplied(jobs, marked):
+    """The highest score among open jobs for me that are neither applied to nor hidden. `jobs` is sorted by score, then newest first."""
+    open_ones = [j for j in jobs if j.get("for_me") and marked.get(j["id"]) not in ("applied", "hidden")]
+    # max() returns the first of equals, which is the newest.
+    return max(open_ones, key=lambda j: (j["score"], marked.get(j["id"]) == "saved", -1 if j.get("value_points") is None else j["value_points"]), default=None)
+
+
+def pick_due(last, now, settings):
+    """Whether a pick may go out without new jobs around it."""
+    if not last.get("sent"):
+        return True
+    sent = datetime.strptime(last["sent"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return now - sent >= timedelta(hours=settings["telegram"]["pick_every_hours"])
+
+
+def compose(fresh, pick, marked, last, settings, now):
+    """Every message of one run, in order. The pick is always the last one."""
+    seed = f"{iso(now)[:13]}|{'|'.join(sorted(str(j.get('id')) for j in fresh))}"
+    texts = message.job_messages(fresh, pick, settings, max(2, settings["telegram"]["messages_per_run"]) - bool(pick))
+    if pick:
+        same = last.get("pick") == pick["id"]
+        texts.append(message.pick_message(pick, settings, now, seed, sum(classify.score_max(settings).values()), marked.get(pick["id"]) == "saved",
+                                          any(j is pick for j in fresh), last.get("since") if same else None, same and not pick_due(last, now, settings)))
+    if fresh:
+        texts[0] = f"{message.opening(fresh, pick, seed)}\n\n{texts[0]}"
+    return texts
+
+
+def _send(texts, token, chat, timeout, pause, post, sleep):
+    """Send in order and stop at the first refusal. Returns how many arrived and why it stopped."""
+    may_wait = True
+    for n, text in enumerate(texts):
+        if n:
+            sleep(pause)  # Telegram allows about one message a second in a chat
+        body = {"chat_id": chat, "text": text, "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}, "disable_notification": n > 0}
+        try:
+            response = post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=timeout, json=body)
+            wait = _retry_after(response) if response.status_code == 429 and may_wait else None
+            if wait is not None:
+                may_wait = False
+                sleep(wait)
+                response = post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=timeout, json=body)
+        except requests.RequestException as exc:
+            return n, type(exc).__name__
+        if response.status_code != 200:
+            return n, _why(response)
+    return len(texts), ""
+
+
+def _retry_after(response):
+    """The seconds Telegram asks for, or None when it does not say or wants more than half a minute."""
+    try:
+        seconds = float(response.json()["parameters"]["retry_after"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    return seconds if 0 <= seconds <= 30 else None
+
+
+def telegram(fresh, jobs, settings, first_run, timeout, storage, now, post=requests.post, sleep=time.sleep, read_marks=marks.read):
+    """Send the new jobs and the best job not applied to yet. Returns a health entry and never raises, so the run always goes on."""
     token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return {"status": "skipped", "note": "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set"}
     if first_run:
         return {"status": "ok", "note": "first run, no message sent"}
-    if not jobs:
-        return {"status": "ok", "note": "no new matching jobs"}
-    top = sorted(jobs, key=lambda j: -j["score"])[: settings["telegram"]["max_jobs_per_run"]]
-    lines = [f"Job Radar: {len(jobs)} new matching job{'s' if len(jobs) != 1 else ''}"]
-    for job in top:
-        years = "years not stated" if job["min_years"] is None else f"{job['min_years']}+ years"
-        place = ", ".join(p for p in (job["city"], job["country"]) if p) or "Location not stated"
-        extra = "".join(f" · {p}" for p in (job.get("work_mode") if job.get("work_mode") != "Unspecified" else None, job.get("salary_raw")) if p)
-        lines.append(f"\n{job['score']} · {job['title'][:90]}\n{job['company'][:60]} · {place} · {years}{extra}\n{job['url']}")
-    if len(jobs) > len(top):
-        lines.append(f"\n…and {len(jobs) - len(top)} more on the site.")
+    sent = 0
     try:
-        # Sent as plain text with no parse_mode, so job titles cannot inject formatting.
-        response = post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=timeout, json={
-            "chat_id": chat, "text": "\n".join(lines)[:4000], "link_preview_options": {"is_disabled": True}})
-    except requests.RequestException as exc:
-        return {"status": "failed", "note": type(exc).__name__}
-    if response.status_code != 200:
-        return {"status": "failed", "note": _why(response)}
-    return {"status": "ok", "note": f"sent {len(top)} jobs"}
+        last = storage.load_doc("telegram")
+        if not fresh and not pick_due(last, now, settings):
+            return {"status": "ok", "note": "no new matching jobs"}
+        pick, marked, why = None, {}, ""
+        try:
+            marked = read_marks(settings)
+            pick = best_unapplied(jobs, marked)
+            why = "" if pick else ". No pick: no open job is left without an application"
+        except Exception as exc:  # without the marks a pick could be a job already applied to
+            why = f". No pick: {exc if isinstance(exc, marks.MarksError) else type(exc).__name__}"
+        texts = compose(fresh, pick, marked, last, settings, now)
+        if not texts:
+            return {"status": "ok", "note": redact(f"no new matching jobs{why}")}
+        sent, problem = _send(texts, token, chat, timeout, settings["telegram"]["pause_seconds"], post, sleep)
+        if problem:
+            return {"status": "failed", "note": redact(f"sent {sent} of {len(texts)} messages. {problem}{why}")}
+        if pick:
+            storage.save_doc("telegram", {"pick": pick["id"], "since": last["since"] if last.get("pick") == pick["id"] and last.get("since") else iso(now), "sent": iso(now)})
+        parts = [f"{len(fresh)} new job{'s' if len(fresh) != 1 else ''}"] * bool(fresh) + ["the top pick"] * bool(pick)
+        return {"status": "ok", "note": redact(f"sent {sent} message{'s' if sent != 1 else ''} for {' and '.join(parts)}{why}")}
+    except Exception as exc:
+        return {"status": "failed", "note": redact(f"{type(exc).__name__} after {sent} messages")}
 
+
+def preview(jobs, settings, storage, now, read_marks=marks.read):
+    """The messages for the saved data as text, with the newest jobs of both tracks treated as new. Nothing is sent or saved."""
+    newest = sorted((j for j in jobs if j["for_me"]), key=lambda j: j["opened_at"], reverse=True)
+    chosen = {j["id"] for name, count in (("hardware", 2), ("software", 12)) for j in [j for j in newest if message.group(j) == name][:count]}
+    fresh = [j for j in jobs if j["id"] in chosen]
+    marked, lines = {}, [f"Preview, nothing is sent. The {len(fresh)} newest jobs for you stand in for new ones."]
+    try:
+        marked = read_marks(settings)
+        lines.append(f"Marks read: {', '.join(f'{sum(m == kind for m in marked.values())} {kind}' for kind in ('saved', 'applied', 'hidden'))}.")
+    except marks.MarksError as exc:
+        lines.append(redact(f"Marks not read: {exc}. A real run would send no pick. The pick below is chosen AS IF NOTHING WERE MARKED."))
+    texts = compose(fresh, best_unapplied(jobs, marked), marked, storage.load_doc("telegram"), settings, now)
+    return lines + [f"\n[{n} of {len(texts)}, {message.length(text)} characters{'' if n == 1 else ', silent'}]\n{message.readable(text)}" for n, text in enumerate(texts, 1)]

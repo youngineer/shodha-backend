@@ -62,6 +62,7 @@ npx wrangler dev                                             # http://localhost:
 | `python -m radar run --force-overview` | Writes the market overview even when no job is new |
 | `python -m radar run --dry-run --only greenhouse-imc` | Uses temporary files in `.cache/dry-run`: no database and no alerts. It still makes real requests and replaces `_site/` |
 | `python -m radar telegram` | Checks the Telegram settings without sending a message, and prints the chat ids the bot can write to |
+| `python -m radar telegram --preview` | Prints the alerts for the saved jobs without sending them |
 | `python -m radar copy-to-db` | Copies existing JSON data into an empty database, once |
 | `python -m radar build` | Rebuilds the page from saved data, without the network |
 | `python -m radar check greenhouse imc` | Tests a company feed before you add it |
@@ -82,10 +83,10 @@ With the database, runs on your computer and on GitHub share the same data and J
    |---|---|---|
    | `CLOUDFLARE_ACCOUNT_ID` | Yes | Publishing the page |
    | `CLOUDFLARE_API_TOKEN` | Yes | Publishing the page |
-   | `LOGIN_PASSWORD` | Yes | Signing in to the page. At least 12 characters. Use a long random one from a password manager |
+   | `LOGIN_PASSWORD` | Yes | Signing in to the page, and reading your marks for the alerts. At least 12 characters. Use a long random one from a password manager |
    | `DB_SERVICE_URI` | Optional | Postgres storage |
    | `RAPIDAPI_KEY` | Optional | JSearch |
-   | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional | Alerts for up to 10 new matching jobs per run |
+   | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional | New matching jobs, and the best one you have not applied to, see [Telegram alerts](#telegram-alerts) |
    | `GEMINI_API_KEY` | Optional | Reading new postings and the market overviews, see [below](#how-gemini-is-used) |
 
 4. Go to **Actions > Job Radar > Run workflow** to start it straight away. Telegram alerts begin with the second run overall.
@@ -96,7 +97,7 @@ The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** 
 
 ## Sign-in
 
-- **What is protected:** everything on the page, including the data files. `worker/index.js` checks every request. Without a sign-in it serves only the sign-in page with its style, theme script and font. If `LOGIN_PASSWORD` is missing or too short, nobody gets in.
+- **What is protected:** everything on the page, including the data files. `worker/index.js` checks every request. Without a sign-in it serves only the sign-in page with its style, icon, theme script and font. If `LOGIN_PASSWORD` is missing or too short, nobody gets in.
 - **What is not protected:** the code, the company lists and the run logs, because the repo is public. With JSON storage the collected jobs in `data/` are public too, with Postgres they are not.
 - **Your marks:** Saved, Applied and Hidden are kept in a small database that belongs to the Worker, so every device you sign in on shows the same ones. The browser keeps a copy. Marks you make offline are sent later.
 - **Signing in** lasts 30 days on each device. **Sign out** is at the bottom of the page.
@@ -112,6 +113,13 @@ The old public page stays online until you remove it, and its marks exist only i
 2. Add the secrets above, run **Job Radar**, and sign in at the new address.
 3. Open **Export and backup > Import marks** there and choose the file.
 4. In the GitHub repo, go to **Settings > Pages** and choose **Unpublish site**.
+
+## Telegram alerts
+
+- **New jobs:** after each run you get the new jobs that suit you, FPGA and hardware first and software after. Up to five jobs are one message. More are split by track, five to a message, with at most four messages per run. Only the first one makes a sound.
+- **Your top pick:** the last message is the open job with the highest score that you have not marked Applied or Hide. When nothing is new, it comes on its own, 20 hours or more after the last one.
+- **How it knows:** the run signs in to your page with `LOGIN_PASSWORD` and reads your marks. If it can't, you still get the new jobs, but no pick, because it could be one you applied to already.
+- **Settings:** the limits are under `telegram` in `config/settings.json`. `site_url` there is the address of your page, change it if you use your own copy.
 
 ## Add a company
 
@@ -204,6 +212,7 @@ Edit `config/settings.json`:
 | `startups` | How many new startup websites and a16z company pages each run looks at |
 | `schedule` | Which groups are checked on every run, and how the rest are spread over the day |
 | `jsearch` | Countries, queries and request caps |
+| `telegram`, `site_url` | How the alerts are split, and the address of your page |
 | `close_after_missing_days` | Days a job can be missing from its feed before it closes |
 
 Skills are in `config/skills.json`. Each name has a list of regular expressions, and a pattern starting with `(?-i)` is case-sensitive. The next run classifies saved jobs again.
@@ -217,7 +226,10 @@ If you change the rules in `radar/classify.py` or `radar/geo.py`, raise the numb
 - **Visa:** "No" includes jobs open only to citizens or permanent residents. The matching sentence is shown in the open row.
 - **Contacts:** an email appears only if the posting prints one for applicants. LinkedIn links are plain searches that you open yourself.
 - **Work mode:** from the feed's own field when it has one, then the location and title, then the text. "Not stated" is a real answer and stays visible.
-- **Pay:** only when the posting states it. A range is kept as written, with a rough yearly amount in US dollars for sorting, using the European Central Bank rates saved in `config/fx.json`. Currencies without a rate there keep their pay but no dollar amount. Nothing is ever estimated.
+- **Pay:** only when the posting states it. A range is kept as written, with a rough yearly amount in US dollars for sorting, using the European Central Bank rates saved in `config/fx.json`. Currencies without a rate there keep their pay but no dollar amount. A salary is never estimated. The switch at the top of the page shows amounts in US dollars, rupees or Singapore dollars at those same rates.
+- **Pay against living costs:** when a posting states its pay, the page shows how much is left after tax and living costs. The points are how many of every 100 earned after tax remain: under 25 is Low, 25 to 44 is Medium, 45 to 64 is High, and 65 or more is Best. A job without stated pay gets no points.
+- **Living costs** are for one person and come from official statistics for the country and, for some places, the city. In US cities, six German cities and Tokyo, rent counts as much as it does in a single person's budget. The figure is an average of people who rent and people who own their home, so a new lease in an expensive city can still cost more.
+- **Work visa:** the column shows what the posting says. When it says nothing, the page compares the pay with the official minimum for the country's main work visa and marks the result as an estimate. None of this changes the score. The figures and their sources are in `config/living.json` and `config/visas.json`. Check the visa minimums every January and July, when many of them change.
 - **Closed jobs:** a job closes after 3 separate days of successful fetches without it. From the first check without it, it is marked "Probably closed" and is out of "Fits me" and Telegram. JSearch jobs close when no search has returned them for 21 days. A copy on a job board disappears together with the employer's own posting.
 - **Old postings:** jobs posted more than 180 days ago are marked "Old posting" and left out of "Fits me" and Telegram. They stay under "All jobs" and in Market trends. Without a posting date, the day the job was first seen counts. Among jobs with the same score, the newest comes first.
 - **Deciding:** Save, Applied and Hide move a job out of "To decide" and open the next one. Each mark can be undone, and each has its own list.
@@ -428,7 +440,7 @@ Already covered by another entry: Airbus Defence and Space (Airbus), Juniper (HP
 ## Folders
 
 ```
-config/    companies, startups, VC boards, failed boards, skills, exchange rates, scoring and limits
+config/    companies, startups, VC boards, failed boards, skills, exchange rates, living costs, visa rules, scoring and limits
 radar/     Python code
 site/      the web page (design notes are in DESIGN.md)
 worker/    the sign-in in front of the page, and the saved marks

@@ -1,7 +1,7 @@
 """Market numbers for six rolling windows, and the overview written from them.
 
 All counting is done here. The model only gets finished figures. The page repeats the same counting in the browser
-(site/app.js) because there it has to follow the filters.
+(site/trends.js) because there it has to follow the filters.
 """
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -12,7 +12,7 @@ from .util import iso
 
 WINDOWS = {"daily": 1, "weekly": 7, "biweekly": 14, "monthly": 30, "quarterly": 90, "yearly": 365}
 CLOSED_FIELDS = ("track", "region", "level", "work_mode", "company_type", "skills", "visa", "relocation", "desc_complete",
-                 "salary_usd_annual_est", "posted_at", "first_seen", "closed_at")
+                 "salary_usd_annual_est", "posted_at", "first_seen", "closed_at", "company", "country", "living_usd", "value_points", "value_tier")
 
 
 def opened_at(job):

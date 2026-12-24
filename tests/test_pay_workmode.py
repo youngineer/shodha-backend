@@ -71,3 +71,8 @@ def test_relocation():
     assert parse_relocation("We are unable to offer relocation assistance.")[0] == "No"
     assert parse_relocation("Relocation support is not provided.")[0] == "No"
     assert parse_relocation("You will write RTL.") == ("Not stated", None)
+
+
+def test_a_monthly_allowance_is_not_a_salary():
+    assert pay.parse("Perks and pay: $500 per month for wellness", "United States") == pay.NONE
+    assert pay.parse("Pay: INR 40,000 per month", "India")["salary_usd_annual_est"]

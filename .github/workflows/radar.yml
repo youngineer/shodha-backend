@@ -35,6 +35,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
         run: python -m radar run --no-workday
       - name: Commit data
         if: always() # with JSON storage, keeps the JSearch counter even when the run failed

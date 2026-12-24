@@ -1,0 +1,94 @@
+// Shared by the job list (app.js) and Market trends (trends.js).
+// Job text comes from other companies, so it is only ever inserted with textContent, never as HTML.
+export const $ = (id) => document.getElementById(id);
+export const LEVELS = ["Intern", "Entry", "Mid", "Senior", "Staff+", "Manager"];
+export const TRACKS = ["FPGA/RTL", "Software", "ASIC/Verification", "Embedded/Firmware", "Other Relevant"];
+export const REGIONS = ["APAC", "Other", "India"];
+export const VISAS = ["Yes", "Not stated", "No"];
+export const REGION_LABEL = { APAC: "APAC outside India", Other: "Rest of world", India: "India" };
+export const MODES = ["Remote", "Hybrid", "On-site", "Unspecified"];
+export const MODE_LABEL = { Remote: "Remote", Hybrid: "Hybrid", "On-site": "On-site", Unspecified: "Work mode not stated" };
+export const TYPES = ["Startup / VC-Backed", "Enterprise", "HFT / Quant"];
+export const TIERS = ["Low", "Medium", "High", "Best"]; // pay against living costs, see radar/worth.py
+
+export function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key in node && key !== "role") node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.filter((c) => c !== null && c !== undefined && c !== ""));
+  return node;
+}
+
+export const button = (text, onclick, cls = "") => el("button", { type: "button", class: cls, onclick }, text);
+
+export const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+};
+
+export function fillSelect(select, options, all) {
+  select.replaceChildren(...(all === undefined ? [] : [el("option", { value: "" }, all)]),
+    ...options.map(([value, label]) => el("option", { value }, label ?? value)));
+}
+
+export function countBy(items, pick) {
+  const counts = new Map();
+  for (const item of items) for (const key of [].concat(pick(item) ?? [])) counts.set(key, (counts.get(key) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+}
+
+export const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+export const dateText = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
+export const timeText = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+export const wide = matchMedia("(min-width: 1200px)"); // the list and the reader fit side by side
+
+// ---------------------------------------------------------------- currency
+
+export const CURRENCIES = { USD: "US dollars", INR: "Indian rupees", SGD: "Singapore dollars" };
+const SIGN = { USD: "$", INR: "₹", SGD: "S$" };
+let rates = { USD: 1 }; // units for one US dollar, from config/fx.json
+let chosen = store.get("jr.currency", "USD");
+if (!Object.hasOwn(CURRENCIES, chosen)) chosen = "USD";
+const listeners = [];
+
+export const currency = () => chosen;
+export const setRates = (table) => { rates = { ...table, USD: 1 }; };
+export const onCurrency = (listener) => listeners.push(listener);
+export function setCurrency(code) {
+  chosen = code;
+  store.set("jr.currency", code);
+  for (const listener of listeners) listener(code);
+}
+
+export const convert = (amount, from, to = chosen) => (rates[from] && rates[to] ? (amount / rates[from]) * rates[to] : null);
+
+// Short amounts in the chosen currency: 150000 dollars is "$150K", "₹1.39Cr" or "S$195K".
+export function short(amount, code = chosen) {
+  const cut = (n, digits) => +n.toFixed(digits);
+  const n = Math.abs(amount);
+  const text = code === "INR" ? (n >= 1e7 ? `${cut(n / 1e7, 2)}Cr` : n >= 1e5 ? `${cut(n / 1e5, 1)}L` : cut(n, 0).toLocaleString())
+    : n >= 1e6 ? `${cut(n / 1e6, 2)}M` : n >= 1e3 ? `${cut(n / 1e3, 0)}K` : cut(n, 0).toLocaleString();
+  return `${amount < 0 ? "-" : ""}${SIGN[code]}${text}`;
+}
+export const money = (usd) => short(convert(usd, "USD") ?? usd, rates[chosen] ? chosen : "USD");
+
+// ---------------------------------------------------------------- tooltip
+
+export function showTip(event, title, lines = []) {
+  const tip = $("tip");
+  tip.replaceChildren(el("b", {}, title), ...lines.map((line) => el("div", {}, line)));
+  tip.hidden = false;
+  const box = event.currentTarget.getBoundingClientRect();
+  const x = event.clientX || box.left + box.width / 2, y = event.clientY || box.top;
+  const above = y - tip.offsetHeight - 10;
+  tip.style.left = `${Math.max(6, Math.min(x + 12, innerWidth - tip.offsetWidth - 8))}px`;
+  tip.style.top = `${above < 6 ? Math.max(y, box.bottom) + 10 : above}px`;
+}
+export const hideTip = () => { $("tip").hidden = true; };
+export const tipEvents = (title, lines) => ({
+  tabIndex: 0, onpointermove: (e) => showTip(e, title, lines), onpointerleave: hideTip, onfocus: (e) => showTip(e, title, lines), onblur: hideTip,
+});

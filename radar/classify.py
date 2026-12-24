@@ -7,7 +7,7 @@ from .util import ROOT, load_config
 
 # Raise the number when parsing or location rules change, so stored jobs are classified again.
 # Edits to config/skills.json are picked up through the checksum.
-CLASSIFIER_VERSION = f"9-{zlib.crc32((ROOT / 'config' / 'skills.json').read_bytes()):08x}"
+CLASSIFIER_VERSION = f"10-{zlib.crc32((ROOT / 'config' / 'skills.json').read_bytes()):08x}"
 
 TRACKS = ["FPGA/RTL", "ASIC/Verification", "Embedded/Firmware", "Software", "Other Relevant"]
 LEVELS = ["Intern", "Entry", "Mid", "Senior", "Staff+", "Manager"]

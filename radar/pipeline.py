@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 from . import classify as c
-from . import boards, enrich, notify, pay, stats, trends, workmode
+from . import boards, enrich, notify, pay, stats, trends, workmode, worth
 from .dedupe import AGGREGATORS, listing_keys, merge, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
@@ -440,15 +440,16 @@ def open_jobs(storage, settings, now):
         job["for_me"] = not (job["trends_only"] or job["old"] or job["unlisted"]) and c.is_for_me(job, settings)
         job["points"] = c.score_points(job, settings)
         job["score"] = sum(job["points"].values())
+        worth.add(job)  # shown and sorted by, but never part of the score
     newest = sorted(sorted(merged, key=lambda j: j["id"]), key=lambda j: j["opened_at"], reverse=True)
     return sorted(newest, key=lambda j: -j["score"])
 
 
 _TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years", "years_by_degree",
                  "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "last_seen", "opened_at", "desc_complete", "old", "unlisted", "trends_only", "for_me", "score", "points",
-                 "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", "fit")
+                 "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", "fit", *worth.TABLE_KEYS)
 _DETAIL_FIELDS = ("excerpt", "locations", "visa_evidence", "years_evidence", "contact_email", "relocation_evidence", "summary", "fit_reason", "contact_name", "more_skills", "about",
-                  "work_mode_basis")
+                  "work_mode_basis", *worth.DETAIL_KEYS)
 
 
 def compact(job):
@@ -469,13 +470,14 @@ def publish(storage, settings, now, jobs=None):
         group = job["id"].split(":", 1)[0]
         details.setdefault(group, {})[job["id"]] = {k: job[k] for k in _DETAIL_FIELDS if job.get(k)}
         table.append(compact(job))
-    save_json(out / "jobs.json", {"generated_at": iso(now), "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"], "jobs": table}, compact=True)
+    save_json(out / "jobs.json", {"generated_at": iso(now), "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"],
+                                  **worth.about(), "jobs": table}, compact=True)
     for group, items in details.items():
         save_json(out / "details" / f"{group}.json", items, compact=True)
     save_json(out / "history.json", stats.load_history(storage), compact=True)
     save_json(out / "health.json", storage.load_doc("health"), compact=True)
     since = iso(now - timedelta(days=2 * trends.WINDOWS["yearly"]))
-    closed = [{k: j[k] for k in trends.CLOSED_FIELDS if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in storage.closed_jobs(since)]
+    closed = [{k: j[k] for k in trends.CLOSED_FIELDS if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, storage.closed_jobs(since))]
     save_json(out / "closed.json", closed, compact=True)
     insights = storage.load_doc("insights")
     save_json(out / "insights.json", {**{k: insights.get(k) for k in ("overviews", "model", "generated_at", "collected_days")},
@@ -545,7 +547,7 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
                                 "overview_from": insights.get("generated_at"), "model": insights.get("model"),
                                 **({"overviews": insights["overviews"]} if insights.get("generated_at") == iso(now) else {})})
     fresh = [j for j in jobs if j["for_me"] and j["first_seen"] == iso(now)]
-    features["telegram"] = notify.telegram(fresh, settings, first_run, timeout) if use_notify and not dry_run else skipped
+    features["telegram"] = notify.telegram(fresh, jobs, settings, first_run, timeout, storage, now) if use_notify and not dry_run else skipped
 
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features, "boards": board_health})
     storage.save_doc("state", state)

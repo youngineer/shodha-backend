@@ -1,5 +1,5 @@
 // The private door in front of the page. Every request comes through here first (run_worker_first in wrangler.jsonc).
-// Without a valid sign-in only the sign-in page and its style, theme script and fonts are served.
+// Without a valid sign-in only the sign-in page and its style, icon, theme script and fonts are served.
 import { DurableObject } from "cloudflare:workers";
 
 const COOKIE = "__Host-session";
@@ -10,7 +10,7 @@ const TRIES_WINDOW = 15 * 60 * 1000;
 const MARKS = new Set(["saved", "applied", "hidden"]);
 const MAX_BODY = 2_000_000;
 const MAX_CHANGES = 20_000;
-const OPEN = /^\/(style\.css|theme\.js|fonts\/[\w-]+\.woff2)$/;
+const OPEN = /^\/(style\.css|theme\.js|favicon\.svg|fonts\/[\w-]+\.woff2)$/;
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const MESSAGES = {
   wrong: "That password is not right. Try again.",

@@ -51,7 +51,7 @@ test("nothing but the sign-in page is readable without signing in", async () => 
     assert.equal(response.status, 401, path);
     assert.equal(await response.text(), "Sign in first", path);
   }
-  for (const path of ["/login", "/style.css", "/theme.js", "/fonts/archivo-latin-standard-normal.woff2"]) assert.equal((await ask(path)).status, 200, path);
+  for (const path of ["/login", "/style.css", "/theme.js", "/favicon.svg", "/fonts/archivo-latin-standard-normal.woff2"]) assert.equal((await ask(path)).status, 200, path);
   const visit = await ask("/", { headers: { accept: "text/html" } });
   assert.equal(visit.status, 303);
   assert.equal(visit.headers.get("location"), "/login");

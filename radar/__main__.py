@@ -51,7 +51,8 @@ def main():
     run_cmd.add_argument("--workday-only", action="store_true", help="only Workday, slowly. It has its own workflow")
     run_cmd.add_argument("--force-overview", action="store_true", help="write the market overview even when no job is new")
     run_cmd.add_argument("--dry-run", action="store_true", help="use temporary files in .cache/dry-run: no database, no alerts")
-    commands.add_parser("telegram", help="check the Telegram settings without sending a message")
+    telegram_cmd = commands.add_parser("telegram", help="check the Telegram settings without sending a message")
+    telegram_cmd.add_argument("--preview", action="store_true", help="print the messages for the saved jobs, without sending them")
     commands.add_parser("copy-to-db", help="copy the JSON files in data/ into the database, once")
     commands.add_parser("build", help="rebuild _site from saved data, no network")
     check_cmd = commands.add_parser("check", help="test a company feed before adding it")
@@ -60,7 +61,7 @@ def main():
     args = parser.parse_args()
     if args.command == "check":
         return check(args.source, args.parts)
-    if args.command == "telegram":
+    if args.command == "telegram" and not args.preview:
         from .notify import telegram_check
         return print("\n".join(telegram_check(20)))
     from . import pipeline
@@ -70,6 +71,10 @@ def main():
             return pipeline.run(args.only, not args.no_jsearch, not args.no_notify, not args.no_gemini, not args.no_workday, args.all,
                                 args.workday_only, not args.no_boards, args.force_overview, args.dry_run)
         storage = open_storage(pipeline.DATA, pipeline.CACHE)
+        if args.command == "telegram":
+            from .notify import preview
+            settings, now = load_config("settings.json"), now_utc()
+            return print("\n".join(preview(pipeline.open_jobs(storage, settings, now), settings, storage, now)))
         if args.command == "build":
             jobs = pipeline.publish(storage, load_config("settings.json"), now_utc())
             return print(f"Built _site with {len(jobs)} jobs")

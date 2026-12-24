@@ -8,9 +8,10 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>śōdha</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='18' width='48' height='36' rx='7' fill='%232e8b57'/%3E%3Cpath d='M24 18v-5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v5' fill='none' stroke='%232e8b57' stroke-width='5'/%3E%3Cpath d='M8 32h48M27 31v6h10v-6' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="trends.css">
 <script src="theme.js"></script>
 <script src="app.js" type="module"></script>
 </head>
@@ -21,7 +22,12 @@
     <button type="button" role="tab" id="tab-jobs" aria-controls="jobs" aria-selected="true">Jobs</button>
     <button type="button" role="tab" id="tab-trends" aria-controls="trends" aria-selected="false" tabindex="-1"><span class="on-wide">Market trends</span><span class="on-phone">Trends</span></button>
   </div>
-  <button type="button" id="theme" class="theme">Dark theme</button>
+  <div class="currency on-wide" id="currency" role="group" aria-label="Currency"></div>
+  <select id="currency-select" class="on-phone" aria-label="Currency"></select>
+  <button type="button" id="theme" class="theme">
+    <svg id="icon-moon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.2 2.2a8 8 0 1 0 9.6 9.6A6.6 6.6 0 0 1 8.2 2.2Z"/></svg>
+    <svg id="icon-sun" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" hidden><path d="M10 5.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8ZM9 1h2v3H9ZM9 16h2v3H9ZM1 9h3v2H1ZM16 9h3v2h-3ZM2.9 4.3l1.4-1.4 2.2 2.1-1.5 1.5ZM13.5 15l1.5-1.5 2.1 2.2-1.4 1.4ZM15 6.5 13.5 5l2.2-2.1 1.4 1.4ZM5 13.5 6.5 15l-2.2 2.1-1.4-1.4Z"/></svg>
+  </button>
 </header>
 
 <main id="main">
@@ -38,7 +44,7 @@
           <button type="button" id="scope-fit" aria-pressed="true">Fits me</button><button type="button" id="scope-all" aria-pressed="false">All jobs</button>
         </div>
         <button type="button" id="only-new" class="quiet" aria-pressed="false" hidden></button>
-        <button type="button" id="only-paid" class="quiet" aria-pressed="false">Salary disclosed only</button>
+        <button type="button" id="only-paid" class="quiet" aria-pressed="false">Salary stated only</button>
         <button type="button" id="filters-button" class="quiet" aria-expanded="false" aria-controls="filters-main filters-more"></button>
         <div class="fields" id="filters-main">
           <select id="f-track" aria-label="Track"></select>
@@ -63,16 +69,20 @@
         <div class="list-head">
           <div class="views" id="views" role="group" aria-label="My marks"></div>
           <div class="sort">
-            <span id="count" role="status"></span>
             <label>Sort by <select id="sort-key"></select></label>
             <button type="button" id="sort-dir" class="quiet"></button>
           </div>
+          <p id="count" class="sr-only" role="status"></p>
         </div>
-        <ol id="list" class="list"></ol>
-        <div id="list-end"></div>
+        <div class="list-scroll" id="list-scroll">
+          <table class="jobs-table" id="jobs-table" role="table" aria-label="Jobs">
+            <thead role="rowgroup"><tr role="row" id="columns"></tr></thead>
+            <tbody id="list" role="rowgroup"></tbody>
+          </table>
+          <div id="list-end"></div>
+        </div>
       </div>
       <article class="reader" id="reader" aria-labelledby="job-title">
-        <button type="button" id="back" class="back">Back to the list</button>
         <div class="reader-body" id="reader-body"></div>
         <div class="actions" id="actions" role="group" aria-label="Decide on this job"></div>
       </article>
@@ -81,6 +91,7 @@
 
   <section id="trends" role="tabpanel" aria-labelledby="tab-trends" hidden>
     <div class="trends">
+      <h2 class="sr-only">Market trends</h2>
       <div class="windows" id="windows" role="group" aria-label="Time window"></div>
       <div class="fields trend-filters">
         <select id="t-track" aria-label="Track"></select>
@@ -91,35 +102,71 @@
         <button type="button" id="t-clear" class="quiet" hidden>Clear filters</button>
       </div>
       <p id="lead" class="lead" role="status"></p>
-      <p id="t-history" class="muted"></p>
-      <p id="t-note" class="muted"></p>
-      <section id="insight" class="question">
-        <div><h2>What stands out?</h2><p class="muted" id="insight-date"></p></div>
-        <p id="insight-text" class="insight"></p>
-      </section>
       <div id="t-empty" class="empty" hidden></div>
-      <div id="questions">
-      <section class="question"><div><h2>What should I learn next?</h2><p id="learn"></p><ol id="learn-list" class="learn"></ol><p class="muted" id="gap-sub"></p></div><div id="gap-chart"></div></section>
-      <section class="question"><div><h2>Which skills do they ask for?</h2><p class="muted" id="skills-sub"></p></div><div id="skills-chart"></div></section>
-      <section class="question"><div><h2>What do they pay?</h2><p class="muted" id="pay-sub"></p></div><div id="pay-table" class="scroll"></div></section>
-      <section class="question"><div><h2>Can I work remotely?</h2><p class="muted" id="mode-sub"></p></div><div id="mode-chart"></div></section>
-      <section class="question"><div><h2>Will they help me move?</h2><p class="muted" id="visa-sub"></p></div><div><h3>Visa support</h3><div id="visa-chart"></div><h3 class="second">Relocation help</h3><div id="relocation-chart"></div></div></section>
-      <section class="question"><div><h2>Startups or established employers?</h2><p class="muted" id="type-sub"></p></div><div><div id="type-chart"></div><div id="investor-part"><h3 class="second">Investors behind the startups</h3><div id="investor-chart"></div></div></div></section>
-      <section class="question"><div><h2>How many years do they want?</h2><p class="muted" id="years-sub"></p></div><div id="years-chart"></div></section>
-      <section class="question"><div><h2>Who opened the most jobs?</h2><p class="muted" id="companies-sub"></p></div><div id="companies-chart"></div></section>
-      <section class="question"><div><h2>Which cities are they in?</h2><p class="muted" id="cities-sub"></p></div><div id="cities-chart"></div></section>
-      </div>
-      <section class="question"><div><h2>Is demand changing?</h2><p class="muted" id="history-sub"></p><label id="skill-pick" class="stack">Skill to follow <select id="t-skill"></select></label></div><div id="history"></div></section>
+
+      <section id="rising" class="rising" aria-labelledby="rising-title">
+        <h2 id="rising-title">Which skills are rising?</h2>
+        <p id="rising-sub" class="answer"></p>
+        <div class="rising-body">
+          <div id="rising-chart"></div>
+          <div class="aside">
+            <div id="falling"><h3>Asked for less often</h3><ul id="falling-list" class="pairs"></ul></div>
+            <div id="home-track"></div>
+          </div>
+        </div>
+        <p id="rising-note" class="note"></p>
+      </section>
+
+      <section id="levels" class="levels" aria-labelledby="levels-title">
+        <div>
+          <h2 id="levels-title">How do Entry and Mid compare with Senior?</h2>
+          <p id="levels-count" class="answer"></p>
+          <div id="learn" class="learn"></div>
+          <p id="levels-note" class="note"></p>
+        </div>
+        <div id="levels-chart"></div>
+      </section>
+
+      <section id="worth" class="worth-part" aria-labelledby="worth-title">
+        <h2 id="worth-title">Where does pay beat living costs?</h2>
+        <p id="worth-answer" class="answer"></p>
+        <div id="worth-chart"></div>
+        <button type="button" id="worth-all" class="quiet" hidden></button>
+        <p class="note">Yearly medians of all open jobs, whatever the window. Pay is the middle of the stated range. Tax and living costs for one person are estimates.</p>
+      </section>
+
+      <section id="shifted" class="shifted" aria-labelledby="shifted-title">
+        <h2 id="shifted-title"></h2>
+        <p id="shifted-answer" class="answer"></p>
+        <dl id="shifted-counts" class="tally"></dl>
+        <div id="shifted-chart"></div>
+        <p id="shifted-note" class="note"></p>
+      </section>
+
+      <section id="more" class="more-detail" aria-labelledby="more-title">
+        <h2 id="more-title">More about these jobs</h2>
+        <details><summary><b>Most asked skills</b><span id="most-answer"></span></summary><div id="most-chart" class="narrow"></div></details>
+        <details><summary><b>Help with moving</b><span id="help-answer"></span></summary><div class="two"><div><h3>Visa</h3><div id="visa-chart"></div></div><div><h3>Relocation</h3><div id="relocation-chart"></div></div></div></details>
+        <details><summary><b>Years asked for</b><span id="years-answer"></span></summary><div id="years-chart" class="narrow"></div></details>
+        <details><summary><b>Work mode</b><span id="mode-answer"></span></summary><div id="mode-chart" class="narrow"></div></details>
+        <details><summary><b>Employers and cities</b><span id="who-answer"></span></summary><div class="two"><div><h3>Employers, by jobs opened</h3><div id="companies-chart"></div></div><div><h3>Cities</h3><div id="cities-chart"></div></div><div><h3>Kind of employer</h3><div id="type-chart"></div></div><div id="investor-part"><h3>Investors behind the startups</h3><div id="investor-chart"></div></div></div></details>
+        <details id="history-part" hidden><summary><b>Day by day</b><span id="history-answer"></span></summary><p id="history-sub" class="note"></p><div class="two"><div><h3>Open jobs</h3><div id="history-open"></div></div><div><label class="follow">Share asking for <select id="t-skill"></select></label><div id="history-skill"></div></div></div></details>
+        <details><summary><b>Written overview</b><span id="overview-answer"></span></summary><p id="insight-text" class="insight"></p><p id="insight-date" class="note"></p></details>
+      </section>
     </div>
   </section>
 </main>
 
-<footer id="foot" hidden>
-  <span id="updated"></span>
-  <button type="button" id="health-button"></button>
-  <span id="sync" role="status"></span>
-  <button type="button" id="data-button">Export and backup</button>
-  <button type="button" id="sign-out" hidden>Sign out</button>
+<footer id="foot">
+  <p id="sync" role="status"></p>
+  <p class="quote"><q id="quote"></q> <cite id="quote-by"></cite></p>
+  <button type="button" id="tools-button" aria-expanded="false" aria-controls="tools" hidden>Data and account</button>
+  <div class="tools" id="tools" hidden>
+    <span id="updated"></span>
+    <button type="button" id="health-button"></button>
+    <button type="button" id="data-button">Export and backup</button>
+    <button type="button" id="sign-out" hidden>Sign out</button>
+  </div>
 </footer>
 
 <dialog id="health-dialog" aria-labelledby="health-title">

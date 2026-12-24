@@ -81,6 +81,9 @@ _NOT_PAY = re.compile(
     r"reimburse\w*|allowance|budgets?|customers|401|insurance|stipends?|perks?|credits?|donat\w+|matching|contribution|transactions?|savings|equipment|prize|fees?|tuition)\b|\$\s?\d[\d.,]*\s?(?:m|b|mm|bn)\b", re.I)
 
 
+_STRONG = {"USD", "EUR", "GBP", "CHF", "CAD", "AUD", "NZD", "SGD"}
+
+
 def _currency(token, country):
     token = (token or "").strip()
     if not token:
@@ -124,6 +127,8 @@ def _read(match, around, country, need_range):
         return None
     if estimate is None and period is None and (high or low) < 500:
         return None
+    if period == "monthly" and currency in _STRONG and (high or low) < 1000:
+        return None  # "$500 a month" is an allowance for meals or sport, not a salary
     words = "up to " if low is None else "from " if high is None else ""
     return make(low, high, currency, period, words + match.group(0).strip(" ,;.-"))
 

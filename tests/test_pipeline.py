@@ -39,7 +39,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": Adapter})
     monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies.json": {"companies": [GOOD, BAD]}, "startups.json": {"companies": [], "checked_hosts": []},
                                                                   "vc_boards.json": {"boards": BOARDS}}.get(name, SETTINGS))
-    for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI"):
+    for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI", "LOGIN_PASSWORD", "SITE_URL"):
         monkeypatch.delenv(name, raising=False)
     return feed, tmp_path
 
@@ -87,18 +87,29 @@ class Reply:
         return {"candidates": [{"content": {"parts": [{"text": "Summary."}]}}]}
 
 
+class NoDocs:
+    """Storage without a saved pick."""
+    load_doc = staticmethod(lambda name: {})
+    save_doc = staticmethod(lambda name, value: None)
+
+
+def alert(jobs, first_run, post):
+    return notify.telegram(jobs, jobs, SETTINGS, first_run, 5, NoDocs, NOW, post, lambda seconds: None, lambda settings: {})
+
+
 def test_telegram_skips_first_run_and_caps_jobs(monkeypatch):
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abc")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "99999")
     sent = []
     post = lambda url, **kw: sent.append(kw["json"]) or Reply()
     job = {"title": "T", "company": "C", "city": None, "country": "Japan", "min_years": None, "url": "https://x.example/1"}
-    jobs = [{**job, "score": n} for n in range(15)]
-    notify.telegram(jobs, SETTINGS, True, 5, post)
+    jobs = [{**job, "id": f"x:{n}", "score": n} for n in range(15)]
+    alert(jobs, True, post)
     assert sent == []
-    notify.telegram(jobs, SETTINGS, False, 5, post)
-    assert len(sent) == 1 and sent[0]["text"].count("https://x.example/1") == 10
-    assert "parse_mode" not in sent[0]
+    alert(jobs, False, post)
+    config = SETTINGS["telegram"]
+    assert 1 < len(sent) <= config["messages_per_run"]
+    assert "".join(m["text"] for m in sent).count("https://x.example/1") == config["jobs_per_message"] * config["messages_per_track"]
 
 
 def test_a_telegram_refusal_is_explained(monkeypatch):
@@ -111,11 +122,11 @@ def test_a_telegram_refusal_is_explained(monkeypatch):
         @staticmethod
         def json():
             return {"ok": False, "description": "Bad Request: chat not found"}
-    job = {"score": 1, "title": "T", "company": "C", "city": None, "country": "Japan", "min_years": None, "url": "https://x.example", "work_mode": "Remote", "salary_raw": "$1"}
+    job = {"id": "x:1", "score": 1, "title": "T", "company": "C", "city": None, "country": "Japan", "min_years": None, "url": "https://x.example", "work_mode": "Remote", "salary_raw": "$1"}
     sent = []
-    got = notify.telegram([job], SETTINGS, False, 5, lambda url, **kw: sent.append(kw["json"]["text"]) or Refusal())
+    got = alert([job], False, lambda url, **kw: sent.append(kw["json"]["text"]) or Refusal())
     assert got["status"] == "failed" and "chat not found" in got["note"] and "press Start" in got["note"] and "abcdef" not in got["note"]
-    assert "Remote · $1" in sent[0]
+    assert "Japan · Remote" in sent[0] and "Pay: $1" in sent[0]
 
 
 def published(root):
