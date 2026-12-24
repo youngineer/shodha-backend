@@ -1,4 +1,5 @@
 """One run: fetch, classify, store, publish, notify."""
+import os
 import shutil
 import threading
 import time
@@ -251,12 +252,13 @@ def open_jobs(storage, settings, now):
     for job in merged:
         job["stale"] = job["source"] == "jsearch" and job["last_seen"] < stale
         job["for_me"] = c.is_for_me(job, settings)
-        job["score"] = c.score_job(job, settings)
+        job["points"] = c.score_points(job, settings)
+        job["score"] = sum(job["points"].values())
     return sorted(merged, key=lambda j: (-j["score"], j["first_seen"], j["id"]))
 
 
 _TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years", "years_by_degree",
-                 "visa", "skills", "sources", "posted_at", "first_seen", "last_seen", "desc_complete", "stale", "for_me", "score")
+                 "visa", "skills", "sources", "posted_at", "first_seen", "last_seen", "desc_complete", "stale", "for_me", "score", "points")
 _DETAIL_FIELDS = ("excerpt", "locations", "visa_evidence", "years_evidence", "contact_email")
 
 
@@ -278,7 +280,7 @@ def publish(storage, settings, now, jobs=None):
         group = job["id"].split(":", 1)[0]
         details.setdefault(group, {})[job["id"]] = {k: job[k] for k in _DETAIL_FIELDS if job.get(k)}
         table.append(compact(job))
-    save_json(out / "jobs.json", {"generated_at": iso(now), "jobs": table}, compact=True)
+    save_json(out / "jobs.json", {"generated_at": iso(now), "score_max": c.score_max(settings), "jobs": table}, compact=True)
     for group, items in details.items():
         save_json(out / "details" / f"{group}.json", items, compact=True)
     save_json(out / "history.json", stats.load_history(storage), compact=True)
@@ -327,8 +329,9 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features})
     storage.save_doc("state", {"first_run_at": state.get("first_run_at") or iso(now), "last_run_at": iso(now)})
     publish(storage, settings, now, jobs)
-    if storage.name == "Postgres":
-        # The data is in the database. This small file gives each run something to commit, which keeps the schedule alive.
+    if storage.name == "Postgres" and os.environ.get("GITHUB_ACTIONS"):
+        # The data is in the database. This small file gives each scheduled run something to commit, which keeps the schedule
+        # alive. Local runs leave it alone, so they never get in the way of git pull.
         save_json(DATA / "last_run.json", {"finished": iso(now), "open_jobs": len(jobs), "for_me": sum(j["for_me"] for j in jobs)})
     storage.close()
     bad = [s["name"] for s in sources.values() if s["status"] != "ok"]

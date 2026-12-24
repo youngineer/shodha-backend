@@ -2,97 +2,128 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Job Radar</title>
+<meta name="color-scheme" content="light dark">
+<title>ಶೋಧ</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" type="module"></script>
 </head>
 <body>
-<header class="top">
-  <h1>Job Radar</h1>
-  <nav role="tablist" aria-label="Views">
-    <button role="tab" id="tab-jobs" aria-controls="jobs" aria-selected="true">Jobs</button>
-    <button role="tab" id="tab-trends" aria-controls="trends" aria-selected="false" tabindex="-1">Market trends</button>
-  </nav>
+<header class="top" id="top">
+  <h1>ಶೋಧ</h1>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-jobs" aria-controls="jobs" aria-selected="true">Jobs</button>
+    <button type="button" role="tab" id="tab-trends" aria-controls="trends" aria-selected="false" tabindex="-1"><span class="on-wide">Market trends</span><span class="on-phone">Trends</span></button>
+  </div>
+  <button type="button" id="theme" class="theme">Dark theme</button>
 </header>
 
-<main>
-  <p id="load-error" class="notice" role="alert" hidden></p>
+<main id="main">
+  <div id="load-state" class="load-state" role="status"><p>Loading jobs…</p></div>
 
-  <section id="jobs" role="tabpanel" aria-labelledby="tab-jobs">
-    <div class="bar">
-      <input type="search" id="q" placeholder="Search title, company, city or skill" aria-label="Search jobs">
-      <label class="switch"><input type="checkbox" id="show-all"> Show all jobs</label>
-      <label class="switch"><input type="checkbox" id="f-new"> New since last visit <span id="new-count"></span></label>
-    </div>
-    <details id="filters" class="filters">
-      <summary>Filters <span id="filter-count"></span></summary>
-      <div class="grid">
-        <label>Region <select id="f-region"></select></label>
-        <label>Country <select id="f-country"></select></label>
-        <label>Track <select id="f-track"></select></label>
-        <label>Level <select id="f-level"></select></label>
-        <label>Max years <select id="f-years"></select></label>
-        <label>Visa support <select id="f-visa"></select></label>
-        <label>Skill <select id="f-skill"></select></label>
-        <label>Source <select id="f-source"></select></label>
-        <label>My marks <select id="f-mark">
-          <option value="">All except hidden</option><option value="saved">Saved</option><option value="applied">Applied</option>
-          <option value="unmarked">Not marked</option><option value="hidden">Hidden</option></select></label>
-        <label class="phone-only">Sort by <select id="sort-select"></select></label>
-        <button type="button" id="clear">Clear filters</button>
+  <section id="jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden>
+    <div class="toolbar" id="toolbar">
+      <div class="row">
+        <div class="regions" id="regions" role="group" aria-label="Region"></div>
+        <input type="search" id="q" placeholder="Search title, company, city or skill" aria-label="Search jobs" autocomplete="off">
       </div>
-    </details>
-    <div class="bar small">
-      <span id="count" role="status"></span>
-      <span class="spacer"></span>
-      <button type="button" id="csv">Export CSV</button>
-      <button type="button" id="marks-export">Export marks</button>
-      <button type="button" id="marks-import">Import marks</button>
-      <input type="file" id="marks-file" accept="application/json,.json" hidden>
+      <div class="row filters">
+        <div class="switch" role="group" aria-label="Which jobs">
+          <button type="button" id="scope-fit" aria-pressed="true">Fits me</button><button type="button" id="scope-all" aria-pressed="false">All jobs</button>
+        </div>
+        <button type="button" id="only-new" class="quiet" aria-pressed="false" hidden></button>
+        <button type="button" id="filters-button" class="quiet" aria-expanded="false" aria-controls="filters-main filters-more"></button>
+        <div class="fields" id="filters-main">
+          <select id="f-track" aria-label="Track"></select>
+          <select id="f-years" aria-label="Most years of experience"></select>
+          <select id="f-visa" aria-label="Visa support"></select>
+          <select id="f-country" aria-label="Country"></select>
+        </div>
+        <div class="fields" id="filters-more">
+          <select id="f-level" aria-label="Level"></select>
+          <select id="f-skill" aria-label="Skill"></select>
+          <select id="f-source" aria-label="Source"></select>
+        </div>
+        <button type="button" id="clear" class="quiet" hidden>Clear filters</button>
+      </div>
     </div>
-    <table id="table">
-      <thead><tr id="head"></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <button type="button" id="more" hidden>Show more</button>
+
+    <div class="panes">
+      <div class="list-pane" id="list-pane">
+        <div class="list-head">
+          <div class="views" id="views" role="group" aria-label="My marks"></div>
+          <div class="sort">
+            <span id="count" role="status"></span>
+            <label>Sort by <select id="sort-key"></select></label>
+            <button type="button" id="sort-dir" class="quiet"></button>
+          </div>
+        </div>
+        <ol id="list" class="list"></ol>
+        <div id="list-end"></div>
+      </div>
+      <article class="reader" id="reader" aria-labelledby="job-title">
+        <button type="button" id="back" class="back">Back to the list</button>
+        <div class="reader-body" id="reader-body"></div>
+        <div class="actions" id="actions" role="group" aria-label="Decide on this job"></div>
+      </article>
+    </div>
   </section>
 
   <section id="trends" role="tabpanel" aria-labelledby="tab-trends" hidden>
-    <div class="bar trends-filters">
-      <label>Track <select id="t-track"></select></label>
-      <label>Region <select id="t-region"></select></label>
-      <label>Level <select id="t-level"></select></label>
-    </div>
-    <p id="t-note" class="muted"></p>
-    <div id="tiles" class="tiles"></div>
-    <article id="insight" class="card" hidden>
-      <h2>This week's summary</h2>
-      <p id="insight-text"></p>
-      <p class="muted" id="insight-date"></p>
-    </article>
-    <div class="cards">
-      <article class="card"><h2>Skills asked for</h2><p class="muted" id="skills-sub"></p><div id="skills-chart"></div></article>
-      <article class="card"><h2>Entry vs Senior skills</h2><p class="muted" id="gap-sub"></p><p id="learn"></p><div id="gap-chart"></div></article>
-      <article class="card"><h2>Minimum years required</h2><p class="muted" id="years-sub"></p><div id="years-chart"></div></article>
-      <article class="card"><h2>Visa support</h2><p class="muted" id="visa-sub"></p><div id="visa-chart"></div></article>
-      <article class="card"><h2>Top companies</h2><p class="muted" id="companies-sub"></p><div id="companies-chart"></div></article>
-      <article class="card"><h2>Top cities</h2><p class="muted" id="cities-sub"></p><div id="cities-chart"></div></article>
-      <article class="card wide"><h2>Change over time</h2>
-        <label class="inline">Skill <select id="t-skill"></select></label>
-        <div id="history"></div></article>
+    <div class="trends">
+      <div class="fields trend-filters">
+        <select id="t-track" aria-label="Track"></select>
+        <select id="t-region" aria-label="Region"></select>
+        <select id="t-level" aria-label="Level"></select>
+      </div>
+      <p id="lead" class="lead"></p>
+      <p id="t-note" class="muted"></p>
+      <section id="insight" class="question" hidden>
+        <h2>What stood out this week?</h2>
+        <div><p id="insight-text" class="insight"></p><p class="muted" id="insight-date"></p></div>
+      </section>
+      <section class="question"><div><h2>What should I learn next?</h2><p id="learn"></p><ol id="learn-list" class="learn"></ol><p class="muted" id="gap-sub"></p></div><div id="gap-chart"></div></section>
+      <section class="question"><div><h2>Which skills do they ask for?</h2><p class="muted" id="skills-sub"></p></div><div id="skills-chart"></div></section>
+      <section class="question"><div><h2>How many years do they want?</h2><p class="muted" id="years-sub"></p></div><div id="years-chart"></div></section>
+      <section class="question"><div><h2>Will they support a visa?</h2><p class="muted" id="visa-sub"></p></div><div id="visa-chart"></div></section>
+      <section class="question"><div><h2>Who has the most open jobs?</h2><p class="muted" id="companies-sub"></p></div><div id="companies-chart"></div></section>
+      <section class="question"><div><h2>Which cities are they in?</h2><p class="muted" id="cities-sub"></p></div><div id="cities-chart"></div></section>
+      <section class="question"><div><h2>Is demand changing?</h2><p class="muted" id="history-sub"></p><label id="skill-pick" class="stack">Skill to follow <select id="t-skill"></select></label></div><div id="history"></div></section>
     </div>
   </section>
 </main>
 
-<footer>
-  <p id="updated"></p>
-  <details><summary id="health-summary">Source health</summary><div id="health"></div></details>
+<footer id="foot" hidden>
+  <span id="updated"></span>
+  <button type="button" id="health-button"></button>
+  <button type="button" id="data-button">Export and backup</button>
 </footer>
+
+<dialog id="health-dialog" aria-labelledby="health-title">
+  <div class="dialog-head"><h2 id="health-title">Where the jobs come from</h2><button type="button" class="quiet" data-close>Close</button></div>
+  <p id="health-summary"></p>
+  <div id="health"></div>
+</dialog>
+
+<dialog id="data-dialog" aria-labelledby="data-title">
+  <div class="dialog-head"><h2 id="data-title">Export and backup</h2><button type="button" class="quiet" data-close>Close</button></div>
+  <h3>This list as a spreadsheet</h3>
+  <p>Every job that matches your current filters, in the same order.</p>
+  <button type="button" id="csv">Export CSV</button>
+  <h3>Your marks</h3>
+  <p>Saved, Applied and Hidden are kept only in this browser. Export them to move to another device or to keep a copy.</p>
+  <div class="buttons"><button type="button" id="marks-export">Export marks</button><button type="button" id="marks-import">Import marks</button></div>
+  <input type="file" id="marks-file" accept="application/json,.json" aria-label="Marks file" hidden>
+  <p id="data-message" role="status"></p>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
-<script src="app.js" type="module"></script>
 </body>
 </html>

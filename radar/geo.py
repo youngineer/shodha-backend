@@ -133,6 +133,8 @@ def _segment_places(segment):
     countries = {code for code, pattern in _COUNTRY_RE.items() if pattern.search(segment)}
     if "CA" in countries and re.search(r"\bCAN\b", segment, re.I) and not re.search(r"\bCAN\b", segment):
         countries.discard("CA")
+    if "GB" in countries and "AU" in countries and not _COUNTRY_RE["GB"].search(re.sub(r"new south wales", "", segment, flags=re.I)):
+        countries.discard("GB")
     if "MX" in countries and re.search(r"new mexico", segment, re.I) and not re.search(r"(?<!new )mexico", segment, re.I):
         countries.discard("MX")
     if _CA_CODES.search(segment):

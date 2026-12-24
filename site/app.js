@@ -5,7 +5,10 @@ const TRACKS = ["FPGA/RTL", "Software", "ASIC/Verification", "Embedded/Firmware"
 const REGIONS = ["APAC", "Other", "India"];
 const VISAS = ["Yes", "Not stated", "No"];
 const REGION_LABEL = { APAC: "APAC outside India", Other: "Rest of world", India: "India" };
-const PAGE = 100;
+const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
+const MARKS = { saved: "Saved", applied: "Applied", hidden: "Hidden" };
+const SOURCE_LABEL = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday", jsearch: "JSearch" };
+const PAGE = 60;
 const MIN_HISTORY_DAYS = 14;
 const MIN_SAMPLE = 20;
 
@@ -46,18 +49,25 @@ function countBy(items, pick) {
   return [...counts].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
 }
 
-const yearsText = (j) => (j.min_years === undefined ? "Not stated" : j.min_years === 0 ? "0" : `${j.min_years}+`);
-const placeText = (j) => [j.city, j.country].filter((p, i, a) => p && a.indexOf(p) === i).join(", ") || (j.region === "APAC" ? "APAC" : "Not stated");
+const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+const yearsText = (j) => (j.min_years === undefined ? "Years not stated" : j.min_years === 0 ? "No experience needed" : `${j.min_years}+ ${j.min_years === 1 ? "year" : "years"}`);
+const placeText = (j) => [j.city, j.country].filter((p, i, a) => p && a.indexOf(p) === i).join(", ") || (j.region === "APAC" ? "APAC" : "Location not stated");
+const morePlaces = (j) => (j.countries.length > 1 ? ` and ${plural(j.countries.length - 1, "other country", "other countries")}` : "");
 const dateText = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
+const timeText = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+const wide = matchMedia("(min-width: 900px)");
 
 // ---------------------------------------------------------------- state
 
 let jobs = [];
-let history = [];
+let byId = new Map();
+let scoreMax = {};
+let snapshots = [];
 let marks = store.get("jr.marks", {});
-let shown = PAGE;
-let sort = { key: "score", dir: -1 };
-const openRows = new Set();
+let current = null; // the job in the reader
+let pushed = false; // the phone reader was opened from the list, so Back can use the browser history
+let listScroll = 0;
+const state = { view: "todo", all: false, region: "", onlyNew: false, sort: "score", dir: -1, shown: PAGE };
 const detailCache = new Map();
 
 // "Last visit" stays fixed for this browser session, so reloading does not clear the new jobs.
@@ -76,33 +86,35 @@ function previousVisit() {
 const lastVisit = previousVisit();
 const isNew = (j) => Boolean(lastVisit) && Date.parse(j.first_seen) > Date.parse(lastVisit);
 
-const COLUMNS = [
-  ["score", "Score", (j) => j.score],
-  ["title", "Title", (j) => j.title.toLowerCase()],
-  ["company", "Company", (j) => j.company.toLowerCase()],
-  ["location", "Location", (j) => placeText(j).toLowerCase()],
-  ["track", "Track", (j) => TRACKS.indexOf(j.track)],
-  ["level", "Level", (j) => LEVELS.indexOf(j.level)],
-  ["years", "Years", (j) => j.min_years],
-  ["visa", "Visa", (j) => VISAS.indexOf(j.visa)],
-  ["first_seen", "First seen", (j) => j.first_seen],
-];
+// key: [label, value, first direction, name when ascending, name when descending]
+const SORTS = {
+  score: ["Score", (j) => j.score, -1, "Lowest first", "Highest first"],
+  first_seen: ["First seen", (j) => j.first_seen, -1, "Oldest first", "Newest first"],
+  title: ["Title", (j) => j.title.toLowerCase(), 1, "A to Z", "Z to A"],
+  company: ["Company", (j) => j.company.toLowerCase(), 1, "A to Z", "Z to A"],
+  location: ["Location", (j) => placeText(j).toLowerCase(), 1, "A to Z", "Z to A"],
+  track: ["Track", (j) => TRACKS.indexOf(j.track), 1, "FPGA first", "FPGA last"],
+  level: ["Level", (j) => LEVELS.indexOf(j.level), 1, "Junior first", "Senior first"],
+  years: ["Years", (j) => j.min_years, 1, "Fewest first", "Most first"],
+  visa: ["Visa", (j) => VISAS.indexOf(j.visa), 1, "Sponsors first", "Sponsors last"],
+};
 
-// ---------------------------------------------------------------- jobs tab
+// ---------------------------------------------------------------- filtering
 
-const FILTERS = ["region", "country", "track", "level", "years", "visa", "skill", "source", "mark"];
+const FIELDS = ["track", "years", "visa", "country", "level", "skill", "source"];
+const MORE_FIELDS = ["level", "skill", "source"];
+const field = (name) => $(`f-${name}`).value;
 
-function filteredJobs() {
-  const f = Object.fromEntries(FILTERS.map((name) => [name, $(`f-${name}`).value]));
+function filteredJobs(change = {}) {
+  const s = { ...state, ...change };
+  const f = Object.fromEntries(FIELDS.map((name) => [name, field(name)]));
   const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const all = $("show-all").checked;
-  const onlyNew = $("f-new").checked;
-  const list = jobs.filter((j) => {
+  return jobs.filter((j) => {
     const mark = marks[j.id];
-    if (f.mark === "" ? mark === "hidden" : f.mark === "unmarked" ? mark : mark !== f.mark) return false;
-    if (!all && !j.for_me && !["saved", "applied", "hidden"].includes(f.mark)) return false;
-    if (onlyNew && !isNew(j)) return false;
-    if (f.region && j.region !== f.region) return false;
+    if (s.view === "todo" ? mark : mark !== s.view) return false;
+    if (s.view === "todo" && !s.all && !j.for_me) return false;
+    if (s.onlyNew && !isNew(j)) return false;
+    if (s.region && j.region !== s.region) return false;
     if (f.country && !j.countries.includes(f.country)) return false;
     if (f.track && j.track !== f.track) return false;
     if (f.level && j.level !== f.level) return false;
@@ -112,40 +124,112 @@ function filteredJobs() {
     if (f.source && !j.sources.includes(f.source)) return false;
     return words.every((w) => j.text.includes(w));
   });
-  const value = COLUMNS.find((c) => c[0] === sort.key)[2];
-  return list.sort((a, b) => {
+}
+
+function sortedJobs() {
+  const value = SORTS[state.sort][1];
+  return filteredJobs().sort((a, b) => {
     const x = value(a), y = value(b);
     if (x === undefined || y === undefined) return (x === undefined) - (y === undefined) || b.score - a.score; // unknown years last
-    return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || b.score - a.score || (a.first_seen < b.first_seen ? 1 : -1);
+    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || b.score - a.score || (a.first_seen < b.first_seen ? 1 : -1);
   });
 }
 
-function setMark(job, mark) {
-  if (marks[job.id] === mark) delete marks[job.id]; else marks[job.id] = mark;
-  if (!store.set("jr.marks", marks)) alert("Your browser blocked local storage, so this mark will be lost when you close the page.");
-  renderJobs();
+const narrowed = () => FIELDS.some((n) => field(n)) || $("q").value.trim() !== "" || state.region !== "" || state.onlyNew;
+
+function clearFilters() {
+  for (const name of FIELDS) $(`f-${name}`).value = "";
+  $("q").value = "";
+  state.region = "";
+  state.onlyNew = false;
+  refresh();
 }
 
-function rowFor(job) {
-  const open = openRows.has(job.id);
-  const tags = [
-    isNew(job) && el("span", { class: "tag new" }, "New"),
-    marks[job.id] && el("span", { class: "tag mark" }, marks[job.id][0].toUpperCase() + marks[job.id].slice(1)),
-    job.stale && el("span", { class: "tag stale" }, "Not seen recently"),
-    job.for_me && job.min_years === undefined && el("span", { class: "tag" }, "Years not stated"),
-  ].filter(Boolean);
-  const more = job.countries.length > 1 ? ` +${job.countries.length - 1} more` : "";
-  return el("tr", { class: `job${open ? " open" : ""}` },
-    el("td", { class: "num score" }, String(job.score)),
-    el("td", { class: "job-title" }, el("button", { type: "button", class: "title", "aria-expanded": String(open), onclick: () => toggleRow(job) }, job.title), tags.length ? el("div", {}, ...tags) : ""),
-    el("td", {}, job.company),
-    el("td", {}, placeText(job) + more),
-    el("td", { class: "nowrap" }, job.track),
-    el("td", { "data-label": "Level", title: { years: "Based on the years required", assumed: "Not stated, assumed Mid", description: "Based on the description" }[job.level_basis] || "" }, job.level + (job.level_basis === "assumed" ? "?" : "")),
-    el("td", { class: "num nowrap", "data-label": "Years" }, yearsText(job)),
-    el("td", { class: `nowrap ${{ Yes: "yes", No: "no" }[job.visa] || ""}`, "data-label": "Visa" }, job.visa),
-    el("td", { class: "nowrap", "data-label": "First seen" }, dateText(job.first_seen)));
+// ---------------------------------------------------------------- list
+
+function facts(job) {
+  return el("span", { class: "facts" },
+    isNew(job) && el("b", { class: "new" }, "New") || "",
+    el("span", {}, job.track),
+    job.level_basis === "assumed" || job.level === "Mid" ? "" : el("span", {}, job.level),
+    el("span", { class: job.min_years === undefined ? "unknown" : "" }, yearsText(job)),
+    job.visa === "Not stated" ? "" : el("span", {}, VISA_LABEL[job.visa]),
+    job.stale ? el("span", { class: "unknown" }, "Not seen recently") : "");
 }
+
+function listItem(job) {
+  return el("li", {}, el("button", { type: "button", class: "item", "data-id": job.id, "aria-current": String(job === current), onclick: () => openJob(job) },
+    el("span", { class: "item-title" }, job.title),
+    el("span", { class: "item-score", title: "Score out of 100" }, String(job.score)),
+    el("span", { class: "item-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${job.countries.length > 1 ? ` +${job.countries.length - 1}` : ""}`),
+    facts(job)));
+}
+
+const button = (text, onclick, cls = "") => el("button", { type: "button", class: cls, onclick }, text);
+
+function emptyMessage() {
+  const say = (title, text, ...actions) => el("div", { class: "empty" }, el("p", { class: "empty-title" }, title), el("p", {}, text), el("div", { class: "buttons" }, ...actions));
+  if (!jobs.length) return say("No jobs collected yet", "The page is working, but the last run saved no jobs. Start the “Job Radar” workflow in GitHub Actions, then reload.");
+  const clear = button("Clear filters", clearFilters);
+  if (state.view !== "todo") {
+    if (narrowed()) return say("Nothing here with these filters", `Your ${MARKS[state.view].toLowerCase()} jobs do not match the filters above.`, clear);
+    return {
+      saved: say("No saved jobs yet", "Press Save on a job to keep it here while you decide."),
+      applied: say("No applications marked yet", "After you apply on the employer's site, press Applied to keep track of it here."),
+      hidden: say("Nothing hidden", "Press Hide on a job you do not want to see again. You can bring it back from here."),
+    }[state.view];
+  }
+  if (state.all) return narrowed() ? say("No open job matches", "None of the jobs you have not marked yet match these filters.", clear) : say("You have been through every job", "New ones arrive every 6 hours.");
+  const others = filteredJobs({ all: true }).length;
+  const showAll = others ? button(`Show ${plural(others, "job")} outside your fit`, () => { state.all = true; refresh(); }) : "";
+  if (!narrowed()) return say("You have been through every job that fits you", "New ones arrive every 6 hours. Until then, look through what you saved.", button("Open saved jobs", () => { state.view = "saved"; refresh(); }), showAll);
+  return say(state.onlyNew && !others ? "Nothing new since your last visit" : "None of the jobs that fit you match", others ? "“Fits me” means FPGA or software roles asking for 2 years or less. Other jobs do match." : "Try fewer filters.", clear, showAll);
+}
+
+function pressed(id, on) { $(id).setAttribute("aria-pressed", String(on)); }
+
+function renderJobs() {
+  const list = sortedJobs();
+  const focused = document.activeElement?.dataset?.id;
+  $("regions").replaceChildren(...["", ...REGIONS].map((r) => el("button", { type: "button", "aria-pressed": String(state.region === r), onclick: () => { state.region = r; refresh(); $("regions").children[["", ...REGIONS].indexOf(r)].focus(); } },
+    r === "APAC" ? "APAC" : r ? REGION_LABEL[r] : "Everywhere", " ", el("span", { class: "n" }, filteredJobs({ region: r }).length.toLocaleString()))));
+  $("views").replaceChildren(...["todo", "saved", "applied", "hidden"].map((v, i) => el("button", { type: "button", "aria-pressed": String(state.view === v), onclick: () => { state.view = v; refresh(); $("views").children[i].focus(); } },
+    v === "todo" ? "To decide" : MARKS[v], " ", el("span", { class: "n" }, filteredJobs({ view: v }).length.toLocaleString()))));
+  pressed("scope-fit", !state.all);
+  pressed("scope-all", state.all);
+  $("only-new").hidden = !lastVisit;
+  $("only-new").textContent = `New since ${lastVisit ? dateText(lastVisit) : ""} (${filteredJobs({ onlyNew: true }).length})`;
+  pressed("only-new", state.onlyNew);
+  for (const name of FIELDS) $(`f-${name}`).classList.toggle("on", field(name) !== "");
+  const count = (names) => { const n = names.filter((x) => field(x)).length; return n ? ` (${n})` : ""; };
+  $("filters-button").replaceChildren(el("span", { class: "on-wide" }, `More filters${count(MORE_FIELDS)}`), el("span", { class: "on-phone" }, `Filters${count(FIELDS)}`));
+  $("clear").hidden = !narrowed();
+  $("count").textContent = plural(list.length, "job");
+  $("sort-key").value = state.sort;
+  $("sort-dir").textContent = SORTS[state.sort][state.dir > 0 ? 3 : 4];
+  $("sort-dir").title = "Reverse the order";
+
+  $("list").replaceChildren(...list.slice(0, state.shown).map(listItem));
+  const closed = state.view === "todo" ? 0 : Object.entries(marks).filter(([id, m]) => m === state.view && !byId.has(id)).length;
+  $("list-end").replaceChildren(
+    list.length ? "" : emptyMessage(),
+    list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => { state.shown += PAGE; renderJobs(); $("list").children[state.shown - PAGE]?.firstChild.focus(); }, "more") : "",
+    closed ? el("p", { class: "muted closed" }, `${plural(closed, "more job")} you marked ${closed === 1 ? "is" : "are"} no longer open.`) : "");
+  if (focused) itemOf(focused)?.focus({ preventScroll: true });
+  return list;
+}
+
+const itemOf = (id) => [...$("list").querySelectorAll(".item")].find((b) => b.dataset.id === id);
+
+// Filters changed: start at the top of the list. On a wide screen the reader follows if its job is gone from the list.
+function refresh() {
+  state.shown = PAGE;
+  const list = renderJobs();
+  $("list-pane").scrollTop = 0;
+  if (wide.matches && !list.includes(current)) showJob(list[0] ?? null);
+}
+
+// ---------------------------------------------------------------- reader
 
 async function loadDetail(job) {
   const group = job.id.split(":")[0];
@@ -155,64 +239,161 @@ async function loadDetail(job) {
   try { return (await detailCache.get(group))[job.id] || {}; } catch { detailCache.delete(group); return { failed: true }; }
 }
 
-function detailRow(job) {
-  const cell = el("td", { colSpan: COLUMNS.length }, "Loading…");
-  loadDetail(job).then((d) => {
-    const facts = el("dl");
-    const fact = (name, value) => value && facts.append(el("dt", {}, name), el("dd", {}, value));
-    fact("Skills", job.skills.join(", "));
-    fact("Locations", (d.locations || []).join("; "));
-    const byDegree = Object.entries(job.years_by_degree || {}).map(([k, v]) => `${k}: ${v}+`).join(", ");
-    fact("Years", d.years_evidence && `“${d.years_evidence}”${byDegree ? ` (${byDegree})` : ""}`);
-    fact("Visa", d.visa_evidence && `“${d.visa_evidence}”`);
-    fact("Contact", d.contact_email && el("a", { href: `mailto:${encodeURIComponent(d.contact_email).replace("%40", "@")}` }, d.contact_email));
-    fact("Posted", dateText(job.posted_at));
-    fact("Source", job.sources.join(", "));
-    const where = job.city || job.country || "";
-    const linkedin = (kind, words) => `https://www.linkedin.com/search/results/${kind}/?keywords=${encodeURIComponent(words)}`;
-    const markButton = (mark, label) => el("button", { type: "button", "aria-pressed": String(marks[job.id] === mark), onclick: () => setMark(job, mark) }, label);
-    const text = d.failed ? "The details could not be loaded. Check your connection and open the row again."
-      : d.excerpt || "The full description has not been fetched yet. Open the posting to read it.";
-    cell.replaceChildren(el("p", { class: "excerpt" }, text), facts,
-      el("div", { class: "actions" }, link(job.url, "Apply on employer site", "primary") || "",
-        link(linkedin("people", `${job.company} technical recruiter ${where}`.trim()), "Find recruiters on LinkedIn"),
-        link(linkedin("companies", job.company), "Company on LinkedIn"),
-        markButton("saved", "Saved"), markButton("applied", "Applied"), markButton("hidden", "Hidden")));
-    if (!job.sources.some((s) => s !== "jsearch")) cell.querySelector(".primary")?.replaceChildren("Apply");
+const linkedin = (kind, words) => `https://www.linkedin.com/search/results/${kind}/?keywords=${encodeURIComponent(words)}`;
+
+function scoreParts(job) {
+  const names = { region: ["Place", REGION_LABEL[job.region]], experience: ["Experience", job.min_years === undefined ? `${job.level} level` : yearsText(job)], track: ["Track", job.track], visa: ["Visa", VISA_LABEL[job.visa]] };
+  return el("table", { class: "score-parts" }, el("tbody", {}, ...Object.entries(names).filter(([key]) => job.points && scoreMax[key]).map(([key, [name, why]]) => {
+    const fill = el("span", { class: "meter-fill" });
+    fill.style.width = `${(100 * job.points[key]) / scoreMax[key]}%`;
+    return el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, why), el("td", { class: "meter-cell", "aria-hidden": "true" }, el("span", { class: "meter" }, fill)), el("td", { class: "num" }, `${job.points[key]} of ${scoreMax[key]}`));
+  })));
+}
+
+function fact(name, value, quote) {
+  return value ? [el("dt", {}, name), el("dd", {}, value, quote ? el("q", {}, quote.replace(/^[\s\-–•*·]+/, "")) : "")] : [];
+}
+
+function renderReader() {
+  const job = current, body = $("reader-body");
+  $("actions").hidden = !job;
+  if (!job) {
+    body.replaceChildren(el("p", { class: "muted", id: "job-title" }, "When the list has a job in it, you can read it here."));
+    return;
+  }
+  const level = job.level + ({ assumed: ", assumed because the posting does not say", years: ", from the years asked for" }[job.level_basis] || "");
+  const dates = [job.posted_at && `Posted ${dateText(job.posted_at)}`, `First seen ${dateText(job.first_seen)}`].filter(Boolean).join(". ");
+  const byDegree = Object.entries(job.years_by_degree || {}).map(([k, v]) => `${v}+ with ${k}`).join(", ");
+  const known = el("dl", { class: "known" });
+  const posting = el("div", { class: "posting" }, el("p", { class: "muted" }, "Loading the posting…"));
+  const fill = (d) => {
+    const mail = d.contact_email && el("a", { href: `mailto:${encodeURIComponent(d.contact_email).replace("%40", "@")}` }, d.contact_email);
+    const places = (d.locations || []).join("; ");
+    known.replaceChildren(
+      ...fact("Experience", yearsText(job) + (byDegree ? ` (${byDegree})` : ""), d.years_evidence),
+      ...fact("Visa", VISA_LABEL[job.visa], d.visa_evidence),
+      ...fact("Skills", job.skills.join(", ")),
+      ...fact("Level", level),
+      ...fact("Locations", places && places !== placeText(job) ? places : ""),
+      ...fact("Contact", mail),
+      ...fact("Listing", `${dates}. Found on ${job.sources.map((x) => SOURCE_LABEL[x] || x).join(", ")}.`));
+  };
+  fill({});
+  body.replaceChildren(
+    el("header", { class: "job-head" },
+      el("h2", { id: "job-title", tabIndex: -1 }, job.title),
+      el("p", { class: "job-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${morePlaces(job)}`),
+      job.stale ? el("p", { class: "muted" }, "Not seen in recent searches. It may have closed.") : ""),
+    known,
+    el("section", {}, el("h3", {}, `Why it scores ${job.score}`), scoreParts(job)),
+    el("section", {}, el("h3", {}, "From the posting"), posting),
+    el("section", {}, el("h3", {}, "Find someone to ask"), el("p", { class: "links" },
+      link(linkedin("people", `${job.company} technical recruiter ${job.city || job.country || ""}`.trim()), "Recruiters on LinkedIn"),
+      link(linkedin("companies", job.company), "Company on LinkedIn"))));
+  body.scrollTop = 0;
+  renderActions();
+  const load = () => loadDetail(job).then((d) => {
+    if (current !== job) return;
+    if (d.failed) {
+      posting.replaceChildren(el("p", {}, "The posting text could not be loaded. Check your connection."), button("Try again", () => { posting.replaceChildren(el("p", { class: "muted" }, "Loading the posting…")); load(); }));
+      return;
+    }
+    fill(d);
+    posting.replaceChildren(el("p", { class: "excerpt" }, d.excerpt || "The full description has not been collected yet."), link(job.url, "Read the full posting") || "");
   });
-  return el("tr", { class: "detail" }, cell);
+  load();
 }
 
-function toggleRow(job) {
-  if (!openRows.delete(job.id)) openRows.add(job.id);
-  renderJobs();
+function renderActions() {
+  const mark = marks[current.id];
+  const markButton = (name, label) => el("button", { type: "button", "aria-pressed": String(mark === name), onclick: () => setMark(current, name) }, label);
+  $("actions").replaceChildren(link(current.url, "Apply", "apply") || "", markButton("saved", "Save"), markButton("applied", "Applied"), markButton("hidden", "Hide"));
 }
 
-function renderJobs() {
-  const focused = document.activeElement?.closest?.("tr.job")?.dataset.id;
-  const list = filteredJobs();
-  const active = FILTERS.filter((n) => $(`f-${n}`).value).length;
-  $("filter-count").textContent = active ? `(${active} active)` : "";
-  $("count").textContent = `${list.length.toLocaleString()} ${list.length === 1 ? "job" : "jobs"}${$("show-all").checked ? "" : " that fit you"}`;
-  $("head").replaceChildren(...COLUMNS.map(([key, label]) => el("th", { scope: "col", "aria-sort": sort.key === key ? (sort.dir > 0 ? "ascending" : "descending") : "none" },
-    el("button", { type: "button", onclick: () => { sort = { key, dir: sort.key === key ? -sort.dir : ["score", "first_seen"].includes(key) ? -1 : 1 }; renderJobs(); } },
-      label + (sort.key === key ? (sort.dir > 0 ? " ▲" : " ▼") : "")))));
-  $("sort-select").value = sort.key;
-  const rows = [];
-  for (const job of list.slice(0, shown)) {
-    const row = rowFor(job);
-    row.dataset.id = job.id;
-    rows.push(row);
-    if (openRows.has(job.id)) rows.push(detailRow(job));
-  }
-  if (!rows.length) {
-    rows.push(el("tr", {}, el("td", { colSpan: COLUMNS.length, class: "empty" },
-      $("show-all").checked ? "No jobs match these filters." : "No jobs match. Clear a filter or turn on “Show all jobs”.")));
-  }
-  $("rows").replaceChildren(...rows);
-  $("more").hidden = list.length <= shown;
-  if (focused) [...$("rows").children].find((r) => r.dataset.id === focused)?.querySelector(".title")?.focus({ preventScroll: true });
+// Put a job in the reader without touching the address or, on a phone, opening the reader screen.
+function showJob(job) {
+  itemOf(current?.id)?.setAttribute("aria-current", "false");
+  current = job;
+  itemOf(job?.id)?.setAttribute("aria-current", "true");
+  renderReader();
 }
+
+function openJob(job) {
+  const hash = `#jobs/${encodeURIComponent(job.id)}`;
+  if (wide.matches || document.body.classList.contains("reading")) window.history.replaceState(null, "", hash);
+  else { window.history.pushState(null, "", hash); pushed = true; }
+  showJob(job);
+  setReading(true);
+}
+
+// On a phone the reader covers the list. The list keeps its place underneath.
+function setReading(on) {
+  const phone = on && !wide.matches;
+  const was = document.body.classList.contains("reading");
+  if (phone && !was) listScroll = scrollY;
+  document.body.classList.toggle("reading", phone);
+  if (phone) $("job-title").focus({ preventScroll: true });
+  else if (was) { scrollTo(0, listScroll); itemOf(current?.id)?.focus({ preventScroll: true }); }
+}
+
+function closeReader() {
+  if (pushed) { pushed = false; window.history.back(); return; }
+  window.history.replaceState(null, "", "#jobs");
+  setReading(false);
+}
+
+function setMark(job, mark) {
+  const before = marks[job.id];
+  const list = sortedJobs();
+  const at = list.indexOf(job);
+  const apply = (value) => {
+    if (value) marks[job.id] = value; else delete marks[job.id];
+    return store.set("jr.marks", marks);
+  };
+  const kept = apply(before === mark ? null : mark);
+  const inReader = $("actions").contains(document.activeElement);
+  const after = renderJobs();
+  // Move on to the job that took this one's place.
+  const next = at < 0 || after.includes(job) ? job : after[Math.min(at, after.length - 1)] ?? null;
+  if (next && document.body.classList.contains("reading")) openJob(next);
+  else { showJob(next); if (!next) { if (document.body.classList.contains("reading")) closeReader(); } else if (wide.matches) window.history.replaceState(null, "", `#jobs/${encodeURIComponent(next.id)}`); }
+  if (wide.matches) {
+    if (inReader) [...$("actions").children].find((b) => b.textContent === { saved: "Save", applied: "Applied", hidden: "Hide" }[mark])?.focus();
+    else itemOf(next?.id)?.focus();
+    itemOf(next?.id)?.scrollIntoView({ block: "nearest" });
+  }
+  const done = marks[job.id] ? { saved: "Saved", applied: "Marked as applied", hidden: "Hidden" }[mark] : "Moved back to “To decide”";
+  toast(kept ? `${done}: ${job.title}` : "Your browser blocks storage, so this mark is lost when you close the page.", () => {
+    apply(before);
+    renderJobs();
+    if (wide.matches || document.body.classList.contains("reading")) openJob(job);
+  });
+}
+
+let toastTimer;
+function toast(text, undo) {
+  const hide = () => { $("toast").hidden = true; };
+  $("toast").replaceChildren(el("span", {}, text), undo ? button("Undo", () => { hide(); undo(); }) : "");
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hide, 7000);
+}
+
+// Shortcuts work only while the list or the reader has the focus, so they never catch normal typing.
+function onKey(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("select, input")) return;
+  const mark = { s: "saved", a: "applied", h: "hidden" }[event.key.toLowerCase()];
+  if (mark && current) { event.preventDefault(); setMark(current, mark); return; }
+  if (event.currentTarget !== $("list") || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+  const items = [...$("list").querySelectorAll(".item")];
+  const target = items[items.indexOf(document.activeElement) + (event.key === "ArrowDown" ? 1 : -1)];
+  if (!target) return;
+  event.preventDefault();
+  target.focus();
+  if (wide.matches) openJob(byId.get(target.dataset.id));
+}
+
+// ---------------------------------------------------------------- export and import
 
 function download(name, text, type) {
   const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
@@ -227,53 +408,59 @@ function exportCsv() {
     return `"${text.replaceAll('"', '""')}"`;
   };
   const head = ["Score", "Title", "Company", "City", "Country", "Region", "Track", "Level", "Min years", "Visa", "Skills", "Source", "First seen", "Posted", "My mark", "Link"];
-  const lines = filteredJobs().map((j) => [j.score, j.title, j.company, j.city, j.country, REGION_LABEL[j.region], j.track, j.level, j.min_years, j.visa,
+  const lines = sortedJobs().map((j) => [j.score, j.title, j.company, j.city, j.country, REGION_LABEL[j.region], j.track, j.level, j.min_years, j.visa,
     j.skills.join("; "), j.sources.join("; "), j.first_seen, j.posted_at, marks[j.id], j.url].map(cell).join(","));
   download("job-radar.csv", "\ufeff" + [head.map(cell).join(","), ...lines].join("\r\n"), "text/csv");
+  $("data-message").textContent = `Exported ${plural(lines.length, "job")}.`;
 }
 
 async function importMarks(file) {
   try {
     const data = JSON.parse(await file.text());
-    const entries = Object.entries(data.marks ?? {}).filter(([, v]) => ["saved", "applied", "hidden"].includes(v));
+    const entries = Object.entries(data.marks ?? {}).filter(([, v]) => Object.hasOwn(MARKS, v));
     if (!entries.length) throw new Error("empty");
     marks = { ...marks, ...Object.fromEntries(entries) };
     store.set("jr.marks", marks);
-    renderJobs();
-    alert(`Imported ${entries.length} marks.`);
-  } catch { alert("That file has no Job Radar marks in it. Choose a file made with “Export marks”."); }
+    refresh();
+    if (current) renderActions();
+    $("data-message").textContent = `Imported ${plural(entries.length, "mark")}.`;
+  } catch { $("data-message").textContent = "That file has no Job Radar marks in it. Choose a file made with “Export marks”."; }
 }
 
 function setupJobs() {
   const values = (pick) => countBy(jobs, pick).map(([k, n]) => [k, `${k} (${n})`]);
-  fillSelect($("f-region"), REGIONS.map((r) => [r, REGION_LABEL[r]]), "All regions");
-  fillSelect($("f-country"), values((j) => j.countries).sort((a, b) => a[0].localeCompare(b[0])), "All countries");
-  fillSelect($("f-track"), TRACKS.map((t) => [t]), "All tracks");
-  fillSelect($("f-level"), LEVELS.map((l) => [l]), "All levels");
-  fillSelect($("f-years"), [...[0, 1, 2, 3, 5, 8].map((n) => [String(n), `Up to ${n}`]), ["unknown", "Not stated"]], "Any");
-  fillSelect($("f-visa"), VISAS.map((v) => [v]), "Any");
+  fillSelect($("f-track"), TRACKS.map((t) => [t]), "Any track");
+  fillSelect($("f-years"), [...[0, 1, 2, 3, 5, 8].map((n) => [String(n), n ? `Up to ${plural(n, "year")}` : "No experience"]), ["unknown", "Years not stated"]], "Any experience");
+  fillSelect($("f-visa"), VISAS.map((v) => [v, VISA_LABEL[v]]), "Any visa status");
+  fillSelect($("f-country"), values((j) => j.countries).sort((a, b) => a[0].localeCompare(b[0])), "Any country");
+  fillSelect($("f-level"), LEVELS.map((l) => [l]), "Any level");
   fillSelect($("f-skill"), values((j) => j.skills), "Any skill");
-  fillSelect($("f-source"), values((j) => j.sources), "All sources");
-  fillSelect($("sort-select"), COLUMNS.map(([k, label]) => [k, label]));
-  $("new-count").textContent = lastVisit ? `(${jobs.filter((j) => j.for_me && isNew(j)).length})` : "";
-  const refresh = () => { shown = PAGE; renderJobs(); };
-  for (const name of FILTERS) $(`f-${name}`).addEventListener("change", refresh);
-  $("show-all").addEventListener("change", refresh);
-  $("f-new").addEventListener("change", refresh);
-  $("sort-select").addEventListener("change", (e) => { sort = { key: e.target.value, dir: ["score", "first_seen"].includes(e.target.value) ? -1 : 1 }; refresh(); });
+  fillSelect($("f-source"), countBy(jobs, (j) => j.sources).map(([k, n]) => [k, `${SOURCE_LABEL[k] || k} (${n})`]), "Any source");
+  fillSelect($("sort-key"), Object.entries(SORTS).map(([k, [label]]) => [k, label]));
+  for (const name of FIELDS) $(`f-${name}`).addEventListener("change", refresh);
+  $("scope-fit").addEventListener("click", () => { state.all = false; refresh(); });
+  $("scope-all").addEventListener("click", () => { state.all = true; refresh(); });
+  $("only-new").addEventListener("click", () => { state.onlyNew = !state.onlyNew; refresh(); });
+  $("filters-button").addEventListener("click", () => {
+    const open = $("toolbar").classList.toggle("open");
+    $("filters-button").setAttribute("aria-expanded", String(open));
+  });
+  $("clear").addEventListener("click", () => { clearFilters(); $("q").focus(); });
+  $("sort-key").addEventListener("change", (e) => { state.sort = e.target.value; state.dir = SORTS[state.sort][2]; refresh(); });
+  $("sort-dir").addEventListener("click", () => { state.dir = -state.dir; refresh(); });
   let timer;
   $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
-  $("clear").addEventListener("click", () => { FILTERS.forEach((n) => { $(`f-${n}`).value = ""; }); $("q").value = ""; $("f-new").checked = false; refresh(); });
-  $("more").addEventListener("click", () => { shown += PAGE; renderJobs(); });
+  $("list").addEventListener("keydown", onKey);
+  $("reader").addEventListener("keydown", onKey);
+  $("back").addEventListener("click", closeReader);
   $("csv").addEventListener("click", exportCsv);
   $("marks-export").addEventListener("click", () => download("job-radar-marks.json", JSON.stringify({ exported_at: new Date().toISOString(), marks }, null, 1), "application/json"));
   $("marks-import").addEventListener("click", () => $("marks-file").click());
   $("marks-file").addEventListener("change", (e) => { if (e.target.files[0]) importMarks(e.target.files[0]); e.target.value = ""; });
-  if (matchMedia("(min-width: 761px)").matches) $("filters").open = true;
-  renderJobs();
+  wide.addEventListener("change", () => { renderTrends(); setReading(false); if (wide.matches && !current) showJob(sortedJobs()[0] ?? null); });
 }
 
-// ---------------------------------------------------------------- trends tab
+// ---------------------------------------------------------------- trends
 
 const pct = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 
@@ -313,11 +500,12 @@ function bars(target, rows, head, empty = "No data for this selection.") {
 }
 
 function sampleText(n) {
-  return `From ${n.toLocaleString()} ${n === 1 ? "job" : "jobs"} with a complete description${n < MIN_SAMPLE ? ". Small sample, treat with care" : ""}.`;
+  return `From ${plural(n, "job")} with a complete description${n < MIN_SAMPLE ? ". Small sample, treat with care" : ""}.`;
 }
 
 function renderTrends() {
   const f = { track: $("t-track").value, region: $("t-region").value, level: $("t-level").value };
+  for (const id of ["t-track", "t-region", "t-level"]) $(id).classList.toggle("on", $(id).value !== "");
   const live = jobs.filter((j) => !j.stale);
   const match = (j, skipLevel) => (!f.track || j.track === f.track) && (!f.region || j.region === f.region) && (skipLevel || !f.level || j.level === f.level);
   const picked = live.filter((j) => match(j));
@@ -325,21 +513,18 @@ function renderTrends() {
   const stated = full.filter((j) => j.min_years !== undefined).sort((a, b) => a.min_years - b.min_years);
   const visa = Object.fromEntries(VISAS.map((v) => [v, full.filter((j) => j.visa === v).length]));
 
-  $("t-note").textContent = "Open jobs only. Skills, years and visa figures count only jobs with a complete description.";
-  const tile = (label, value) => el("div", { class: "tile" }, el("div", { class: "label" }, label), el("div", { class: "value" }, value));
-  $("tiles").replaceChildren(
-    tile("Open jobs", picked.length.toLocaleString()),
-    tile("With full description", full.length.toLocaleString()),
-    tile("Median years required", stated.length ? String(stated[Math.floor(stated.length / 2)].min_years) : "–"),
-    tile("Offer visa support", full.length ? `${pct(visa.Yes, full.length)}%` : "–"),
-    tile("Rule out visa support", full.length ? `${pct(visa.No, full.length)}%` : "–"));
+  const parts = [`${plural(picked.length, "open job")}.`];
+  if (stated.length) parts.push(`The typical one asks for ${plural(stated[Math.floor(stated.length / 2)].min_years, "year")}.`);
+  if (full.length) parts.push(`${pct(visa.Yes, full.length)}% offer visa support and ${pct(visa.No, full.length)}% rule it out.`);
+  $("lead").textContent = parts.join(" ");
+  $("t-note").textContent = `Skills, years and visa figures use the ${plural(full.length, "job")} with a complete description. The typical years are the median of the ${stated.length.toLocaleString()} that state a minimum.`;
 
-  $("skills-sub").textContent = sampleText(full.length);
+  $("skills-sub").textContent = `The 20 most common. ${sampleText(full.length)}`;
   bars($("skills-chart"), countBy(full, (j) => j.skills).slice(0, 20).map(([name, n]) => [name, pct(n, full.length), `${pct(n, full.length)}%`, [`${pct(n, full.length)}% of jobs`, `${n} of ${full.length}`], n]), ["Skill", "Share", "Jobs"]);
 
   renderGap(live.filter((j) => j.desc_complete && match(j, true)));
 
-  $("years-sub").textContent = `${stated.length.toLocaleString()} of ${full.length.toLocaleString()} jobs state a minimum. The rest are not shown.`;
+  $("years-sub").textContent = `${stated.length.toLocaleString()} of ${plural(full.length, "job")} state a minimum. The rest are not in this chart.`;
   const buckets = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n === 1 ? "1 year" : `${n} years`, stated.filter((j) => j.min_years === n).length]);
   buckets.push(["10 or more", stated.filter((j) => j.min_years >= 10).length]);
   bars($("years-chart"), stated.length ? buckets.map(([name, n]) => [name, pct(n, stated.length), `${pct(n, stated.length)}%`, [`${n} of ${stated.length} jobs`], n]) : [], ["Minimum", "Share", "Jobs"]);
@@ -347,30 +532,33 @@ function renderTrends() {
   $("visa-sub").textContent = sampleText(full.length);
   bars($("visa-chart"), full.length ? VISAS.map((v) => [{ Yes: "Offered", No: "Ruled out", "Not stated": "Not stated" }[v], pct(visa[v], full.length), `${pct(visa[v], full.length)}%`, [`${visa[v]} of ${full.length} jobs`], visa[v]]) : [], ["Visa support", "Share", "Jobs"]);
 
-  const plain = (target, sub, pick, label) => {
+  const plain = (target, sub, pick, one, many) => {
     const counts = countBy(picked, pick);
-    $(sub).textContent = `${counts.length.toLocaleString()} ${label} among ${picked.length.toLocaleString()} open jobs.`;
-    bars($(target), counts.slice(0, 12).map(([name, n]) => [name, n, n.toLocaleString(), [`${n} open jobs`]]), ["Name", "Open jobs"]);
+    $(sub).textContent = `The top 12 of ${plural(counts.length, one, many)}, by number of open jobs.`;
+    if (counts.length <= 12) $(sub).textContent = `${plural(counts.length, one, many)}, by number of open jobs.`;
+    bars($(target), counts.slice(0, 12).map(([name, n]) => [name, n, n.toLocaleString(), [plural(n, "open job")]]), ["Name", "Open jobs"]);
   };
-  plain("companies-chart", "companies-sub", (j) => j.company, "companies");
-  plain("cities-chart", "cities-sub", (j) => j.city, "cities");
+  plain("companies-chart", "companies-sub", (j) => j.company, "company", "companies");
+  plain("cities-chart", "cities-sub", (j) => j.city, "city", "cities");
   renderHistory(f);
 }
 
 function renderGap(pool) {
   const entry = pool.filter((j) => j.level === "Entry"), senior = pool.filter((j) => j.level === "Senior");
-  $("gap-sub").textContent = `Entry: ${entry.length} jobs. Senior: ${senior.length} jobs. Uses the track and region filters, not the level filter.`;
   const target = $("gap-chart");
+  $("learn-list").replaceChildren();
+  $("gap-sub").textContent = `Compares ${plural(entry.length, "Entry job")} with ${plural(senior.length, "Senior job")}. The level filter does not apply here.`;
   if (entry.length < 5 || senior.length < 5) {
-    $("learn").textContent = "";
-    return target.replaceChildren(el("p", { class: "muted" }, "Not enough jobs to compare. At least 5 of each level are needed."));
+    $("learn").textContent = "There are not enough jobs here to compare. It takes at least 5 Entry and 5 Senior jobs.";
+    return target.replaceChildren();
   }
   const share = (list, skill) => pct(list.filter((j) => j.skills.includes(skill)).length, list.length);
   const rows = countBy([...entry, ...senior], (j) => j.skills).map(([skill]) => ({ skill, e: share(entry, skill), s: share(senior, skill) }));
   const next = rows.filter((r) => r.s >= 10 && r.s - r.e >= 5).sort((a, b) => b.s - b.e - (a.s - a.e)).slice(0, 5);
-  const small = Math.min(entry.length, senior.length) < MIN_SAMPLE ? " Small sample, treat with care." : "";
-  $("learn").textContent = next.length ? `Learn next: ${next.map((r) => r.skill).join(", ")}. These grow most from Entry to Senior.${small}` : `No skill grows by 5 points or more from Entry to Senior.${small}`;
-  if (!$("t-track").value) $("learn").textContent += " Pick a track above for advice that fits one kind of job.";
+  $("learn").textContent = next.length ? "Senior jobs ask for these much more often than Entry jobs:" : "No skill grows by 5 points or more from Entry to Senior.";
+  $("learn-list").replaceChildren(...next.map((r) => el("li", {}, el("b", {}, r.skill), ` ${r.e}% to ${r.s}%`)));
+  if (Math.min(entry.length, senior.length) < MIN_SAMPLE) $("gap-sub").textContent += " Small sample, treat with care.";
+  if (!$("t-track").value) $("gap-sub").textContent += " Pick a track above for advice that fits one kind of job.";
   const top = rows.sort((a, b) => Math.max(b.e, b.s) - Math.max(a.e, a.s)).slice(0, 15);
   const max = Math.max(...top.map((r) => Math.max(r.e, r.s)));
   target.replaceChildren(
@@ -383,10 +571,14 @@ function renderGap(pool) {
 function renderHistory(f) {
   const target = $("history");
   const skill = $("t-skill").value;
-  if (history.length < MIN_HISTORY_DAYS) {
-    return target.replaceChildren(el("p", {}, "Not enough history yet"), el("p", { class: "muted" }, `${history.length} of ${MIN_HISTORY_DAYS} days collected.`));
+  const ready = snapshots.length >= MIN_HISTORY_DAYS;
+  $("skill-pick").hidden = !ready;
+  if (!ready) {
+    $("history-sub").textContent = `Not enough history yet. ${snapshots.length} of ${MIN_HISTORY_DAYS} days collected.`;
+    return target.replaceChildren();
   }
-  const points = history.map(({ day, cells }) => {
+  $("history-sub").textContent = `${snapshots.length} daily counts.`;
+  const points = snapshots.map(({ day, cells }) => {
     let n = 0, d = 0, hit = 0;
     for (const [key, cell] of Object.entries(cells)) {
       const [track, region, level] = key.split("|");
@@ -403,7 +595,8 @@ function renderHistory(f) {
 
 function lineChart(points, format) {
   if (points.length < 2) return el("p", { class: "muted" }, "No data for this selection.");
-  const W = 900, H = 220, L = 52, R = 60, T = 12, B = 26, NS = "http://www.w3.org/2000/svg";
+  const W = wide.matches ? 660 : Math.max(280, innerWidth - 32), H = 220, // drawn near its real size, so the text stays readable
+     L = 52, R = 60, T = 12, B = 26, NS = "http://www.w3.org/2000/svg";
   const s = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; return n; };
   const top = Math.max(...points.map((p) => p.y), 1);
   const raw = top / 4, power = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 5, 10].find((m) => m * power >= raw) * power);
@@ -430,40 +623,83 @@ function lineChart(points, format) {
 }
 
 function setupTrends() {
-  fillSelect($("t-track"), TRACKS.map((t) => [t]), "All tracks");
-  fillSelect($("t-region"), REGIONS.map((r) => [r, REGION_LABEL[r]]), "All regions");
-  fillSelect($("t-level"), LEVELS.map((l) => [l]), "All levels");
+  fillSelect($("t-track"), TRACKS.map((t) => [t]), "Any track");
+  fillSelect($("t-region"), REGIONS.map((r) => [r, REGION_LABEL[r]]), "Everywhere");
+  fillSelect($("t-level"), LEVELS.map((l) => [l]), "Any level");
   fillSelect($("t-skill"), countBy(jobs, (j) => j.skills).map(([k]) => [k]));
   for (const id of ["t-track", "t-region", "t-level", "t-skill"]) $(id).addEventListener("change", renderTrends);
   renderTrends();
 }
 
-// ---------------------------------------------------------------- footer and tabs
+// ---------------------------------------------------------------- footer, theme and tabs
 
 function renderHealth(health, generated) {
-  $("updated").textContent = `Last updated ${new Date(generated).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.`;
+  $("updated").textContent = `Updated ${timeText(generated)}`;
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
   const features = Object.entries(health.features || {});
-  const bad = sources.filter((s) => s.status !== "ok").length + features.filter(([, f]) => f.status === "failed").length;
-  $("health-summary").textContent = `Source health: ${sources.length - sources.filter((s) => s.status !== "ok").length} of ${sources.length} company feeds ok${bad ? `, ${bad} need attention` : ""}`;
+  const count = (status) => sources.filter((s) => s.status === status).length;
+  const problems = [count("failed") && `${count("failed")} failed`, count("deferred") && `${count("deferred")} waiting`].filter(Boolean).join(", ");
+  const broken = features.filter(([, f]) => f.status === "failed").length;
+  $("health-button").textContent = `${count("ok")} of ${sources.length} company feeds ok${problems ? `, ${problems}` : ""}${broken ? `, ${plural(broken, "feature")} failed` : ""}`;
+  $("health-summary").textContent = "Waiting means the source blocked or paused this run. Its last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
   const symbol = { ok: "✓ ok", failed: "✕ failed", deferred: "… waiting", skipped: "– skipped" };
-  const label = { jsearch: "JSearch", telegram: "Telegram alerts", gemini: "Gemini weekly summary" };
-  const row = (name, kind, f, jobsOpen, when) => el("tr", {}, el("td", {}, name), el("td", {}, kind), el("td", { class: `nowrap ${{ ok: "yes", failed: "no" }[f.status] || ""}` }, symbol[f.status] || f.status), el("td", {}, String(jobsOpen ?? "")), el("td", { class: "nowrap" }, when ? new Date(when).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : ""), el("td", {}, f.note || ""));
-  const rows = features.map(([key, f]) => {
-    const extra = key === "jsearch" && f.used_today !== undefined ? [f.note, `${f.used_today} requests today, ${f.used_31_days} in 31 days`, f.empty_searches?.length ? `No results: ${f.empty_searches.join(", ")}` : ""].filter(Boolean).join(". ") : f.note;
-    return row(label[key] || key, "feature", { ...f, note: extra }, f.open_jobs);
-  });
-  rows.push(...sources.map((s) => row(s.name, s.source, s, s.open_jobs, s.last_success)));
-  $("health").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Name", "Type", "Status", "Open jobs", "Last success", "Note"].map((h) => el("th", { scope: "col" }, h)))), el("tbody", {}, ...rows)));
+  const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", gemini: "Gemini weekly summary" };
+  const table = (head, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
+    el("tbody", {}, ...rows.map((r) => el("tr", { class: `is-${r[1]}` }, ...r.map((c, i) => el("td", { class: i === 1 ? "status" : "" }, i === 1 ? symbol[c] || c : String(c ?? ""))))))));
+  const note = (key, f) => (key === "jsearch" && f.used_today !== undefined
+    ? [f.note, `${f.used_today} requests today, ${f.used_31_days} in 31 days`, f.empty_searches?.length ? `No results: ${f.empty_searches.join(", ")}` : ""].filter(Boolean).join(". ") : f.note);
+  $("health").replaceChildren(
+    el("h3", {}, "Features"), table(["Name", "Status", "Note"], features.map(([key, f]) => [label[key] || key, f.status, note(key, f)])),
+    el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last success", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
 }
 
-function selectTab(name) {
+function setupPage() {
+  const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const name = () => { $("theme").replaceChildren(dark() ? "Light" : "Dark", el("span", { class: "on-wide" }, " theme")); $("theme").ariaLabel = dark() ? "Light theme" : "Dark theme"; };
+  $("theme").addEventListener("click", () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; store.set("jr.theme", document.documentElement.dataset.theme); name(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", name);
+  name();
+  for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
+  for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
+  for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   for (const tab of ["jobs", "trends"]) {
-    $(tab).hidden = tab !== name;
-    $(`tab-${tab}`).setAttribute("aria-selected", String(tab === name));
-    $(`tab-${tab}`).tabIndex = tab === name ? 0 : -1;
+    $(`tab-${tab}`).addEventListener("click", () => goTo(tab));
+    $(`tab-${tab}`).addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const other = tab === "jobs" ? "trends" : "jobs";
+      goTo(other);
+      $(`tab-${other}`).focus();
+    });
   }
-  window.history.replaceState(null, "", `#${name}`);
+}
+
+function goTo(tab) {
+  const hash = tab === "trends" ? "#trends" : wide.matches && current ? `#jobs/${encodeURIComponent(current.id)}` : "#jobs";
+  window.history.replaceState(null, "", hash);
+  route();
+}
+
+// #jobs, #jobs/<job id> or #trends
+function route() {
+  const [tab, id] = location.hash.slice(1).split("/");
+  const trends = tab === "trends";
+  for (const [name, on] of [["jobs", !trends], ["trends", trends]]) {
+    $(name).hidden = !on;
+    $(`tab-${name}`).setAttribute("aria-selected", String(on));
+    $(`tab-${name}`).tabIndex = on ? 0 : -1;
+  }
+  document.body.classList.toggle("on-jobs", !trends);
+  let job;
+  try { job = byId.get(decodeURIComponent(id || "")); } catch { /* broken link: show the list */ }
+  if (trends || !job) {
+    pushed = false;
+    setReading(false);
+    if (!trends && wide.matches && !current) showJob(sortedJobs()[0] ?? null);
+    return;
+  }
+  if (job !== current) showJob(job);
+  setReading(true);
+  if (wide.matches) itemOf(job.id)?.scrollIntoView({ block: "nearest" });
 }
 
 async function getJson(name, fallback) {
@@ -478,27 +714,20 @@ async function getJson(name, fallback) {
 }
 
 async function start() {
-  for (const tab of ["jobs", "trends"]) {
-    $(`tab-${tab}`).addEventListener("click", () => selectTab(tab));
-    $(`tab-${tab}`).addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      const other = tab === "jobs" ? "trends" : "jobs";
-      selectTab(other); $(`tab-${other}`).focus();
-    });
-  }
-  const fromHash = () => selectTab(location.hash === "#trends" ? "trends" : "jobs");
-  addEventListener("hashchange", fromHash);
-  fromHash();
   let data;
   try { data = await getJson("jobs"); } catch {
-    $("load-error").textContent = "The job data could not be loaded. Reload the page, or check that the last GitHub Actions run finished.";
-    $("load-error").hidden = false;
+    $("load-state").replaceChildren(el("p", { class: "empty-title" }, "The jobs could not be loaded"),
+      el("p", {}, "Check your connection first. If it is fine, see whether the last run in GitHub Actions finished."),
+      button("Try again", () => { $("load-state").replaceChildren(el("p", {}, "Loading jobs…")); start(); }));
     return;
   }
   const [past, health, insights] = await Promise.all([getJson("history", []), getJson("health", {}), getJson("insights", {})]);
-  history = past;
+  snapshots = past;
+  scoreMax = data.score_max || {};
   jobs = data.jobs.map((j) => ({ ...j, countries: j.countries || [], skills: j.skills || [], text: [j.title, j.company, j.city, ...(j.countries || []), ...(j.skills || []), j.track].join(" ").toLowerCase() }));
+  byId = new Map(jobs.map((j) => [j.id, j]));
   setupJobs();
+  renderJobs();
   setupTrends();
   renderHealth(health, data.generated_at);
   if (insights.text) {
@@ -506,5 +735,12 @@ async function start() {
     $("insight-date").textContent = `Written by Gemini from the numbers on this page, ${dateText(insights.generated_at)}.`;
     $("insight").hidden = false;
   }
+  $("load-state").hidden = true;
+  $("foot").hidden = false;
+  addEventListener("hashchange", route);
+  addEventListener("popstate", route);
+  route();
 }
+
+setupPage();
 start();

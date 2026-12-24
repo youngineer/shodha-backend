@@ -1,0 +1,27 @@
+# Design direction
+
+**Job of the page:** help one person decide what to apply to next. Everything else is secondary.
+
+**Shape:** shortlist and reader. A ranked list on the left, the whole job on the right, and Apply, Save, Applied and Hide
+always in the same place. Marking a job moves on to the next one, so the list works like an inbox. On a phone a job opens as its own screen.
+
+**Colour:** from a circuit board, because the first-choice jobs are FPGA jobs.
+
+| Role | Light | Dark | Used for |
+|---|---|---|---|
+| Board green | `#14563f` | `#7fcba8` (header `#0e3b2b`) | header, selected job, links, score bars |
+| Copper | `#a8480f` | `#e58b4e` | only the Apply button and the word "New" |
+| Neutrals with a green cast | `#e9eeea`, `#fbfcfb`, `#15211c` | `#0d1310`, `#141c18`, `#e4ece7` | list, reader, text |
+
+Chart pair (checked for colour blindness and contrast): Entry `#0f8a5f` / `#3fa27c`, Senior `#c2571a` / `#d9773a`.
+
+**Type:** Archivo, self-hosted (SIL Open Font License). Its width axis gives wide titles and normal-width text from one file, and its figures line up in columns.
+
+**Rules**
+- Flat surfaces. Only things that float (dialog, message, chart tooltip) have a shadow.
+- One corner radius, 4px. No pills, badges or cards inside cards.
+- Say what is known in words ("Sponsors visa", "Years not stated") and quote the posting as evidence.
+- Chart titles are the question the chart answers.
+- Every empty state says why it is empty and what to do next.
+- Follows the system theme, with a switch. It is read in daylight and at night.
+- No motion except the short message after marking a job.

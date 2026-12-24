@@ -1,7 +1,7 @@
 import pytest
 
 from radar.classify import (classify_level, classify_track, find_contact_email, is_for_me, match_skills, parse_visa,
-                            parse_years, score_job, track_from_title)
+                            parse_years, score_job, score_max, score_points, track_from_title)
 from radar.util import load_config
 
 SETTINGS = load_config("settings.json")
@@ -210,3 +210,14 @@ def test_software_excludes_network_and_datacenter_roles():
 def test_level_programme_titles():
     assert classify_level("C++ Software Engineer, Early Careers", 2)[0] == "Entry"
     assert classify_level("2027 Launchpad Software Engineer Program", None)[0] == "Entry"
+
+
+def test_score_points_add_up_and_stay_within_their_maximum():
+    best = score_max(SETTINGS)
+    for region in ("APAC", "Other", "India"):
+        for level, years in (("Mid", 0), ("Mid", None), ("Entry", None), ("Senior", 1), ("Manager", 12)):
+            job = {"region": region, "visa": "Yes", "track": "FPGA/RTL", "level": level, "min_years": years}
+            points = score_points(job, SETTINGS)
+            assert sum(points.values()) == score_job(job, SETTINGS)
+            assert all(0 <= points[k] <= best[k] for k in best)
+    assert sum(best.values()) == 100

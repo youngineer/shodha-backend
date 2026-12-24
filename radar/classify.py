@@ -7,7 +7,7 @@ from .util import ROOT, load_config
 
 # Raise the number when parsing or location rules change, so stored jobs are classified again.
 # Edits to config/skills.json are picked up through the checksum.
-CLASSIFIER_VERSION = f"6-{zlib.crc32((ROOT / 'config' / 'skills.json').read_bytes()):08x}"
+CLASSIFIER_VERSION = f"7-{zlib.crc32((ROOT / 'config' / 'skills.json').read_bytes()):08x}"
 
 TRACKS = ["FPGA/RTL", "ASIC/Verification", "Embedded/Firmware", "Software", "Other Relevant"]
 LEVELS = ["Intern", "Entry", "Mid", "Senior", "Staff+", "Manager"]
@@ -445,7 +445,8 @@ def is_for_me(job, settings):
     )
 
 
-def score_job(job, settings):
+def score_points(job, settings):
+    """The points for each part of the score, so the page can explain it."""
     weights = settings["score"]
     years, level = job.get("min_years"), job["level"]
     if years is None:
@@ -453,12 +454,27 @@ def score_job(job, settings):
     else:
         experience = weights["experience_by_years"].get(str(years), 0)
     experience = min(experience, weights["level_cap"].get(level, experience))
-    return (
-        weights["region"].get(job["region"], 0)
-        + weights["visa"].get(job["visa"], 0)
-        + weights["track"].get(job["track"], 0)
-        + experience
-    )
+    return {
+        "region": weights["region"].get(job["region"], 0),
+        "experience": experience,
+        "track": weights["track"].get(job["track"], 0),
+        "visa": weights["visa"].get(job["visa"], 0),
+    }
+
+
+def score_max(settings):
+    """The most points each part can give."""
+    weights = settings["score"]
+    return {
+        "region": max(weights["region"].values()),
+        "experience": max(*weights["experience_by_years"].values(), *weights["experience_by_level_if_years_missing"].values()),
+        "track": max(weights["track"].values()),
+        "visa": max(weights["visa"].values()),
+    }
+
+
+def score_job(job, settings):
+    return sum(score_points(job, settings).values())
 
 
 def classify(title, description):

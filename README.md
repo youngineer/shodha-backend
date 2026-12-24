@@ -13,11 +13,11 @@ A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs 
 | Gemini API | Optional | Has a free tier. Choose a model marked "Free of charge" on the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) and don't link a billing account. Google may use free-tier prompts to improve its products. Only totals are sent, never job text |
 | JSearch on RapidAPI | Optional | **Check before subscribing.** [RapidAPI's docs](https://docs.rapidapi.com/v2.0/docs/api-pricing) say APIs with paid tiers need a card even for the free plan. If it asks for one, leave `RAPIDAPI_KEY` blank |
 
-Everything works with all the keys blank. Skipped features are listed under "Source health" at the bottom of the page.
+Everything works with all the keys blank. Skipped features are listed on the page: open the "company feeds" link at the bottom.
 
 ## Where the data lives
 
-- **With `DB_SERVICE_URI` set:** jobs, full Workday descriptions, daily snapshots, health and the JSearch counter are in Postgres, in the `job_radar` schema. The tables are created on the first run. The repo gets only `data/last_run.json`.
+- **With `DB_SERVICE_URI` set:** jobs, full Workday descriptions, daily snapshots, health and the JSearch counter are in Postgres, in the `job_radar` schema. The tables are created on the first run. The repo gets only `data/last_run.json`, and only from runs on GitHub.
 - **With it blank:** the same data is kept as JSON files in `data/`.
 
 The web page never connects to the database. Each run writes the page's data as static files. If the database can't be reached, the run stops with an error and the last published page stays up.
@@ -114,7 +114,9 @@ If you change the rules in `radar/classify.py` or `radar/geo.py`, raise the numb
 - **Visa:** "No" includes jobs open only to citizens or permanent residents. The matching sentence is shown in the open row.
 - **Contacts:** an email appears only if the posting prints one for applicants. LinkedIn links are plain searches that you open yourself.
 - **Closed jobs:** a job closes after 3 separate days of successful fetches without it. JSearch jobs show "Not seen recently" after 21 days instead.
-- **Your marks:** Saved, Applied and Hidden stay in your browser. Use Export marks and Import marks to move them.
+- **Deciding:** Save, Applied and Hide move a job out of "To decide" and open the next one. Each mark can be undone, and each has its own list.
+- **Keyboard:** with a job in the list selected, use the up and down arrows to move, then S to save, A for applied and H to hide.
+- **Your marks:** Saved, Applied and Hidden stay in your browser. Use "Export and backup" at the bottom of the page to move them, or to export the current list as CSV.
 
 ## Workday limits
 
@@ -175,7 +177,7 @@ These pages refused or timed out on an automated check, so open them in a browse
 ```
 config/    companies, skills, scoring and limits
 radar/     Python code
-site/      the web page
+site/      the web page (design notes are in DESIGN.md)
 data/      last run, or all the data when there is no database (committed)
 .cache/    full Workday descriptions when there is no database (never committed)
 _site/     the built page (never committed)

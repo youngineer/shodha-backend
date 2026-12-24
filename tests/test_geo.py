@@ -55,3 +55,9 @@ def test_comma_separated_list_of_cities():
 
 def test_structured_country_code_fills_gaps():
     assert locate(["Remote"], ["SG"])["country"] == "Singapore"
+
+
+def test_new_south_wales_is_not_wales():
+    assert locate(["Sydney, New South Wales, Australia; Sydney"])["countries"] == ["Australia"]
+    assert locate(["Cardiff, Wales"])["countries"] == ["United Kingdom"]
+    assert set(locate(["Sydney, New South Wales, Australia; London, UK"])["countries"]) == {"Australia", "United Kingdom"}
