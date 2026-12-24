@@ -1,0 +1,247 @@
+"""Where job data lives: Postgres when DB_SERVICE_URI is set, JSON files in data/ otherwise.
+
+Both classes have the same methods, so the rest of the code does not care which one it gets.
+"""
+import gzip
+import json
+import threading
+import time
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from .util import load_json, save_json, secret
+
+
+class StorageError(Exception):
+    """The database cannot be used. The message never includes the address or login."""
+
+
+class JsonStorage:
+    name = "JSON files"
+
+    def __init__(self, data_dir, cache_dir):
+        self.data, self.cache = data_dir, cache_dir
+
+    def load_company(self, cid):
+        return load_json(self.data / "jobs" / f"{cid}.json", {})
+
+    def save_company(self, cid, value):
+        save_json(self.data / "jobs" / f"{cid}.json", value)
+
+    def company_ids(self):
+        return sorted(p.stem for p in (self.data / "jobs").glob("*.json"))
+
+    def open_jobs(self):
+        return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if not j.get("closed_at")]
+
+    def load_doc(self, name):
+        return load_json(self.data / f"{name}.json", {})
+
+    def save_doc(self, name, value):
+        save_json(self.data / f"{name}.json", value)
+
+    def save_snapshot(self, day, value):
+        save_json(self.data / "snapshots" / f"{day}.json", value, compact=True)
+
+    def snapshot_days(self):
+        return sorted(p.stem for p in (self.data / "snapshots").glob("*.json"))
+
+    def load_snapshots(self, days):
+        return [load_json(self.data / "snapshots" / f"{day}.json") for day in days]
+
+    # Full texts stay out of data/, because that folder is public.
+    def _cache_path(self, cid):
+        return self.cache / f"{cid}.json.gz"
+
+    def load_descriptions(self, cid):
+        try:
+            return json.loads(gzip.decompress(self._cache_path(cid).read_bytes()))
+        except (OSError, ValueError, EOFError):
+            return {}
+
+    def save_descriptions(self, cid, items):
+        self.cache.mkdir(parents=True, exist_ok=True)
+        self._cache_path(cid).write_bytes(gzip.compress(json.dumps(items, ensure_ascii=False).encode()))
+
+    def close(self):
+        pass
+
+
+SCHEMA = """
+create schema if not exists {s};
+create table if not exists {s}.jobs (
+    company_id text not null,
+    ext_id text not null,
+    record jsonb not null,
+    company text generated always as (record->>'company') stored,
+    title text generated always as (record->>'title') stored,
+    track text generated always as (record->>'track') stored,
+    level text generated always as (record->>'level') stored,
+    region text generated always as (record->>'region') stored,
+    country text generated always as (record->>'country') stored,
+    city text generated always as (record->>'city') stored,
+    min_years integer generated always as ((record->>'min_years')::integer) stored,
+    visa text generated always as (record->>'visa') stored,
+    skills jsonb generated always as (record->'skills') stored,
+    url text generated always as (record->>'url') stored,
+    first_seen text generated always as (record->>'first_seen') stored,
+    last_seen text generated always as (record->>'last_seen') stored,
+    closed_at text generated always as (record->>'closed_at') stored,
+    primary key (company_id, ext_id)
+);
+create index if not exists jobs_open on {s}.jobs (company_id) where closed_at is null;
+create table if not exists {s}.companies (company_id text primary key, extra jsonb not null);
+create table if not exists {s}.descriptions (
+    company_id text not null, ext_id text not null, detail jsonb not null, primary key (company_id, ext_id)
+);
+create table if not exists {s}.documents (name text primary key, value jsonb not null, updated_at timestamptz not null default now());
+create table if not exists {s}.snapshots (day date primary key, value jsonb not null);
+"""
+
+
+class PostgresStorage:
+    """One connection shared by all threads. Free plans allow only a few.
+
+    Every write sets a full value, so repeating one after a lost connection is safe.
+    """
+
+    name = "Postgres"
+
+    def __init__(self, uri, schema="job_radar", sleep=time.sleep):
+        if not schema.isidentifier():
+            raise ValueError("bad schema name")
+        self._uri, self._schema, self._sleep = uri, schema, sleep
+        self._lock = threading.Lock()
+        self._conn = None
+        self._loaded = {}
+        self._run(lambda cur: cur.execute(SCHEMA.format(s=schema)), write=False)  # several statements, one request
+
+    def _connect(self):
+        for attempt in range(3):
+            try:
+                return psycopg.connect(self._uri, connect_timeout=20, application_name="job-radar", keepalives_idle=30, autocommit=True)
+            except psycopg.OperationalError:
+                if attempt < 2:
+                    self._sleep(5 * (attempt + 1))
+        raise StorageError("The database did not answer. If Aiven powered it off, turn it on in the Aiven console. "
+                           "Otherwise check DB_SERVICE_URI.")
+
+    def _run(self, work, write=True):
+        """Writes run in one transaction, sent as a batch because each round trip to a distant server is slow."""
+        with self._lock:
+            for attempt in (1, 2):
+                if self._conn is None or self._conn.closed:
+                    self._conn = self._connect()
+                try:
+                    if not write:
+                        with self._conn.cursor() as cur:
+                            return work(cur)
+                    with self._conn.pipeline(), self._conn.transaction(), self._conn.cursor() as cur:
+                        return work(cur)
+                except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+                    self._conn.close()
+                    if attempt == 2:
+                        raise StorageError(f"Lost the database connection ({type(exc).__name__}).") from None
+                except psycopg.Error as exc:
+                    raise StorageError(f"The database refused a request ({type(exc).__name__}).") from None
+
+    def _query(self, sql, args=()):
+        return self._run(lambda cur: cur.execute(sql.format(s=self._schema), args).fetchall(), write=False)
+
+    def _sync(self, cur, table, column, cid, before, after):
+        """Write only the rows that changed."""
+        changed = [(cid, k, Jsonb(v)) for k, v in after.items() if before.get(k) != v]
+        if changed:
+            cur.executemany(f"insert into {self._schema}.{table} (company_id, ext_id, {column}) values (%s, %s, %s) "
+                            f"on conflict (company_id, ext_id) do update set {column} = excluded.{column}", changed)
+        gone = [k for k in before if k not in after]
+        if gone:
+            cur.execute(f"delete from {self._schema}.{table} where company_id = %s and ext_id = any(%s)", (cid, gone))
+
+    def load_company(self, cid):
+        # The row without an ext_id carries the company's extra fields.
+        rows = self._query("select ext_id, record from {s}.jobs where company_id = %s "
+                           "union all select null, extra from {s}.companies where company_id = %s", (cid, cid))
+        jobs = {ext_id: value for ext_id, value in rows if ext_id is not None}
+        self._loaded["jobs", cid] = json.loads(json.dumps(jobs))
+        return {"jobs": jobs, **next((value for ext_id, value in rows if ext_id is None), {})}
+
+    def save_company(self, cid, value):
+        jobs = value["jobs"]
+        extra = {k: v for k, v in value.items() if k != "jobs"}
+        before = self._loaded.get(("jobs", cid))
+        if before is None:
+            before = self.load_company(cid)["jobs"]
+
+        def work(cur):
+            self._sync(cur, "jobs", "record", cid, before, jobs)
+            cur.execute(f"insert into {self._schema}.companies values (%s, %s) on conflict (company_id) do update set extra = excluded.extra", (cid, Jsonb(extra)))
+        self._run(work)
+        self._loaded["jobs", cid] = json.loads(json.dumps(jobs))
+
+    def company_ids(self):
+        return [r[0] for r in self._query("select company_id from {s}.companies order by 1")]
+
+    def open_jobs(self):
+        return [r[0] for r in self._query("select record from {s}.jobs where closed_at is null order by company_id, ext_id")]
+
+    def load_doc(self, name):
+        rows = self._query("select value from {s}.documents where name = %s", (name,))
+        return rows[0][0] if rows else {}
+
+    def save_doc(self, name, value):
+        self._run(lambda cur: cur.execute(
+            f"insert into {self._schema}.documents (name, value) values (%s, %s) on conflict (name) do update set value = excluded.value, updated_at = now()",
+            (name, Jsonb(value))))
+
+    def save_snapshot(self, day, value):
+        self._run(lambda cur: cur.execute(
+            f"insert into {self._schema}.snapshots values (%s, %s) on conflict (day) do update set value = excluded.value", (day, Jsonb(value))))
+
+    def snapshot_days(self):
+        return [r[0].isoformat() for r in self._query("select day from {s}.snapshots order by day")]
+
+    def load_snapshots(self, days):
+        return [r[0] for r in self._query("select value from {s}.snapshots where day = any(%s::date[]) order by day", (list(days),))]
+
+    def load_descriptions(self, cid):
+        rows = dict(self._query("select ext_id, detail from {s}.descriptions where company_id = %s", (cid,)))
+        self._loaded["descriptions", cid] = json.loads(json.dumps(rows))
+        return rows
+
+    def save_descriptions(self, cid, items):
+        before = self._loaded.get(("descriptions", cid))
+        if before is None:
+            before = self.load_descriptions(cid)
+        self._run(lambda cur: self._sync(cur, "descriptions", "detail", cid, before, items))
+        self._loaded["descriptions", cid] = json.loads(json.dumps(items))
+
+    def close(self):
+        if self._conn:
+            self._conn.close()
+
+
+def open_storage(data_dir, cache_dir):
+    uri = secret("DB_SERVICE_URI")
+    return PostgresStorage(uri) if uri else JsonStorage(data_dir, cache_dir)
+
+
+def copy_all(source, target):
+    """Copy everything between two storages. Returns (companies, jobs, snapshots)."""
+    jobs = 0
+    for cid in source.company_ids():
+        value = source.load_company(cid)
+        jobs += len(value["jobs"])
+        target.save_company(cid, value)
+        descriptions = source.load_descriptions(cid)
+        if descriptions:
+            target.save_descriptions(cid, descriptions)
+    for name in ("health", "state", "insights", "jsearch_usage"):
+        value = source.load_doc(name)
+        if value:
+            target.save_doc(name, value)
+    days = source.snapshot_days()
+    for day, value in zip(days, source.load_snapshots(days)):
+        target.save_snapshot(day, value)
+    return len(source.company_ids()), jobs, len(days)

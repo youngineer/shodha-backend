@@ -1,0 +1,75 @@
+"""Command line: python -m radar run | build | check"""
+import argparse
+import json
+import sys
+
+from dotenv import load_dotenv
+
+from .util import ROOT, load_config, now_utc
+
+USAGE = {"greenhouse": "slug", "lever": "slug [eu]", "ashby": "slug", "workday": "tenant server site"}
+
+
+def check(source, parts):
+    """Test a feed with one live request and print the config entry to add."""
+    from .classify import track_from_title
+    from .http import FetchError, Http
+    from .sources import ADAPTERS
+
+    settings = load_config("settings.json")
+    keys = ("tenant", "server", "site") if source == "workday" else ("slug", "instance")
+    company = {"name": "EDIT ME", "source": source, **dict(zip(keys, parts))}
+    if len(parts) < (3 if source == "workday" else 1):
+        sys.exit(f"usage: python -m radar check {source} {USAGE[source]}")
+    settings["workday"].update(searches=["FPGA"], max_pages_per_search=1)
+    try:
+        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"]), settings.get(source))
+    except FetchError as exc:
+        sys.exit(f"FAILED: {exc}")
+    relevant = [j for j in jobs if track_from_title(j["title"])]
+    print(f"OK: {len(jobs)} jobs listed, {len(relevant)} with a relevant or generic engineering title")
+    for job in relevant[:5]:
+        print(f"  {job['title']} | {'; '.join(job['locations'])}")
+    print("Check that these belong to the right company, then add to config/companies.json:")
+    print(json.dumps(company))
+
+
+def main():
+    load_dotenv(ROOT / ".env")
+    parser = argparse.ArgumentParser(prog="python -m radar")
+    commands = parser.add_subparsers(dest="command", required=True)
+    run_cmd = commands.add_parser("run", help="fetch everything and build the site")
+    run_cmd.add_argument("--only", nargs="+", metavar="ID", help="company ids, for example greenhouse-imc")
+    run_cmd.add_argument("--no-jsearch", action="store_true")
+    run_cmd.add_argument("--no-workday", action="store_true")
+    run_cmd.add_argument("--no-notify", action="store_true")
+    run_cmd.add_argument("--no-gemini", action="store_true")
+    commands.add_parser("copy-to-db", help="copy the JSON files in data/ into the database, once")
+    commands.add_parser("build", help="rebuild _site from saved data, no network")
+    check_cmd = commands.add_parser("check", help="test a company feed before adding it")
+    check_cmd.add_argument("source", choices=USAGE)
+    check_cmd.add_argument("parts", nargs="+")
+    args = parser.parse_args()
+    if args.command == "check":
+        return check(args.source, args.parts)
+    from . import pipeline
+    from .storage import JsonStorage, StorageError, copy_all, open_storage
+    try:
+        if args.command == "run":
+            return pipeline.run(args.only, not args.no_jsearch, not args.no_notify, not args.no_gemini, not args.no_workday)
+        storage = open_storage(pipeline.DATA, pipeline.CACHE)
+        if args.command == "build":
+            jobs = pipeline.publish(storage, load_config("settings.json"), now_utc())
+            return print(f"Built _site with {len(jobs)} jobs")
+        if storage.name != "Postgres":
+            sys.exit("Set DB_SERVICE_URI first.")
+        if storage.company_ids():
+            sys.exit("The database already has data, so nothing was copied.")
+        companies, jobs, days = copy_all(JsonStorage(pipeline.DATA, pipeline.CACHE), storage)
+        print(f"Copied {jobs} jobs from {companies} sources and {days} daily snapshots.")
+    except StorageError as exc:
+        sys.exit(f"Stopped: {exc}")
+
+
+if __name__ == "__main__":
+    main()

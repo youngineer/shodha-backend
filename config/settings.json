@@ -1,0 +1,50 @@
+{
+  "http": {
+    "timeout_connect": 10,
+    "timeout_read": 40,
+    "max_attempts": 4,
+    "delay_seconds": {
+      "myworkdayjobs.com": 3.0,
+      "default": 0.5
+    },
+    "parallel_companies": 6,
+    "challenge_wait_seconds": 45,
+    "challenges_before_stopping": 3
+  },
+  "workday": {
+    "searches": ["FPGA", "RTL", "ASIC", "verification", "embedded", "firmware", "software engineer"],
+    "max_pages_per_search": 3,
+    "max_new_descriptions_per_company": 40,
+    "max_missing_checks_per_company": 10,
+    "hours_between_fetches": 20,
+    "time_budget_minutes": 40
+  },
+  "jsearch": {
+    "daily_cap": 6,
+    "monthly_cap": 190,
+    "stop_when_remaining_at_most": 5,
+    "date_posted": "week",
+    "apac_countries": ["SG", "AU", "JP", "MY", "TW", "HK", "KR", "NZ"],
+    "elsewhere_countries": ["DE", "NL", "GB", "IE", "US", "CA", "IN"],
+    "fpga_query": "FPGA RTL engineer in {country}",
+    "software_query": "software engineer in {country}",
+    "not_seen_recently_days": 21
+  },
+  "close_after_missing_days": 3,
+  "excerpt_chars": 1200,
+  "for_me": {
+    "tracks": ["FPGA/RTL", "Software"],
+    "max_years": 2,
+    "excluded_levels": ["Intern", "Senior", "Staff+", "Manager"]
+  },
+  "score": {
+    "region": {"APAC": 50, "Other": 25, "India": 0},
+    "visa": {"Yes": 12, "Not stated": 6, "No": 0},
+    "track": {"FPGA/RTL": 15, "Software": 11, "ASIC/Verification": 9, "Embedded/Firmware": 9, "Other Relevant": 6},
+    "experience_by_years": {"0": 23, "1": 23, "2": 19, "3": 10, "4": 5},
+    "experience_by_level_if_years_missing": {"Entry": 21, "Mid": 15, "Intern": 6, "Senior": 2, "Staff+": 0, "Manager": 0},
+    "level_cap": {"Intern": 6, "Senior": 5, "Staff+": 0, "Manager": 0}
+  },
+  "telegram": {"max_jobs_per_run": 10},
+  "gemini": {"days_between_calls": 7}
+}
