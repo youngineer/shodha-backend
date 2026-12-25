@@ -68,7 +68,7 @@ npx wrangler dev                                             # http://localhost:
 | `python -m radar copy-to-db` | Copies existing JSON data into an empty database, once |
 | `python -m radar build` | Rebuilds the page from saved data, without the network |
 | `python -m radar check greenhouse imc` | Tests a company feed before you add it |
-| `npm test` | Runs the sign-in tests in Cloudflare's own runtime |
+| `npm test` | Runs the sign-in tests in Cloudflare's own runtime, and the tests of the page's helpers |
 | `python -m pytest` | Runs the tests. Set `RADAR_TEST_DB_URI` to also test Postgres, in a temporary schema |
 
 With the database, runs on your computer and on GitHub share the same data and JSearch counter. Without it, run `git pull` first and commit `data/` afterwards, so both count the same requests.

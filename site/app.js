@@ -1,7 +1,7 @@
 import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
-import { setupTrends } from "./trends.js";
+import { openTrends, setupTrends } from "./trends.js";
 import { setupApplications } from "./applications.js";
 
 const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
@@ -646,6 +646,16 @@ function setupJobs() {
 
 // ---------------------------------------------------------------- footer, theme and tabs
 
+// Work for parts that are not on screen yet. The returned function does it right away, for when they are opened first.
+function whenIdle(work) {
+  let done = false;
+  const run = () => { if (!done) { done = true; work(); } };
+  if (window.requestIdleCallback) requestIdleCallback(run); else setTimeout(run, 200);
+  return run;
+}
+let buildTrends = () => {};
+let buildHealth = () => {};
+
 function renderHealth(health, generated) {
   $("updated").textContent = `Updated ${new Date(generated).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`;
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
@@ -658,6 +668,10 @@ function renderHealth(health, generated) {
   $("health-button").setAttribute("aria-description", details);
   tipOn($("health-button"), () => details);
   $("health-summary").textContent = "Waiting means the source blocked or paused this run. Its last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
+  buildHealth = whenIdle(() => renderFeeds(health, sources, features));
+}
+
+function renderFeeds(health, sources, features) {
   const symbol = { ok: "✓ ok", failed: "✕ failed", deferred: "… waiting", skipped: "– skipped" };
   const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium" };
   const table = (head, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
@@ -709,7 +723,7 @@ function setupPage() {
   $("foot").addEventListener("keydown", (e) => { if (e.key === "Escape") { openTools(false); $("tools-button").focus(); } });
   document.addEventListener("click", (e) => { if (!$("foot").contains(e.target)) openTools(false); });
 
-  for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
+  for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { if (what === "health") buildHealth(); $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
   for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   for (const [i, tab] of TABS.entries()) {
@@ -749,6 +763,7 @@ function showTab(tab) {
 // #jobs, #jobs/<job id>, #trends, #applications or #applications/<number, or job id when it is only marked here>
 function route() {
   const [tab, part] = location.hash.slice(1).split("/");
+  if (tab === "trends") { buildTrends(); openTrends(); }
   showTab(TABS.includes(tab) ? tab : "jobs");
   let id = "";
   try { id = decodeURIComponent(part || ""); } catch { /* broken link: show the list */ }
@@ -802,7 +817,7 @@ async function start() {
   closedById = new Map(gone.map((j) => [j.id, j]));
   setupJobs();
   renderJobs();
-  setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) });
+  buildTrends = whenIdle(() => setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) }));
   renderHealth(health, data.generated_at);
   $("load-state").hidden = true;
   $("tools").hidden = $("tools-button").hidden = false;

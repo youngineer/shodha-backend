@@ -15,6 +15,7 @@ const MIN_EMPLOYERS = 3; // one employer posting the same text many times is not
 const MIN_PAID = 3; // jobs behind a median
 const FIRM_PAID = 10; // jobs behind the country named in the summary, so one generous employer does not decide it
 const UNPAID_SHOWN = 4; // countries without enough pay figures, per region
+const PARTS = ["rising", "home-track", "levels", "worth", "shifted", "more"]; // drawn in this order
 const FIELDS = { track: "track", region: "region", level: "level", mode: "work_mode", type: "company_type" };
 const HOME_TRACK = "FPGA/RTL";
 
@@ -29,7 +30,7 @@ if (!Object.hasOwn(WINDOWS, trendWindow)) trendWindow = "weekly";
 
 const pct = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const signed = (n) => `${n > 0 ? "+" : ""}${n.toLocaleString()}`;
-const opened = (days) => (j) => j.opened >= now - days * DAY;
+const opened = (days) => { const from = now - days * DAY; return (j) => j.opened >= from; };
 const full = (list) => list.filter((j) => j.desc_complete);
 const listing = (words) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 const inText = (country) => (/^(United|Netherlands|Philippines)/.test(country) ? `the ${country}` : country);
@@ -127,7 +128,35 @@ const shareRows = (counts, total) => counts.map(([name, n]) => [name, pct(n, tot
 
 // ---------------------------------------------------------------- page
 
-function renderTrends() {
+let waiting = []; // the parts that still have to be drawn: [section id, work]
+let round = 0; // goes up with every redraw, so what is left of an older one stops
+
+const draw = ([id, work]) => { work(); $(id).classList.remove("waiting"); };
+
+// One part at a time, so a tap in between is answered at once. While the tab is closed it waits for an idle moment.
+function drawRest(open = !$("trends").hidden) {
+  const mine = ++round;
+  const after = (work) => (!open && window.requestIdleCallback ? requestIdleCallback(work) : requestAnimationFrame(() => setTimeout(work)));
+  const step = () => {
+    if (mine !== round || !waiting.length) return;
+    draw(waiting.shift());
+    after(step);
+  };
+  after(step);
+}
+
+// Until a part is drawn it is not visible, so what stands on the page always belongs to one window.
+function drawParts(parts, first) {
+  waiting = parts.filter(([id]) => !first.includes(id));
+  for (const id of PARTS) $(id).classList.toggle("waiting", waiting.some(([other]) => other === id));
+  for (const part of parts) if (first.includes(part[0])) draw(part);
+  drawRest();
+}
+
+// The tab is opened, so what is left no longer waits for an idle moment.
+export const openTrends = () => { if (waiting.length) drawRest(true); };
+
+function renderTrends(first = PARTS) {
   hideTip();
   const f = Object.fromEntries(Object.keys(FIELDS).map((name) => [name, $(`t-${name}`).value]));
   for (const name of Object.keys(FIELDS)) $(`t-${name}`).classList.toggle("on", f[name] !== "");
@@ -136,7 +165,10 @@ function renderTrends() {
   [...$("windows").children].forEach((node, i) => node.setAttribute("aria-pressed", String(Object.keys(WINDOWS)[i] === trendWindow)));
 
   const [, , days, words] = WINDOWS[trendWindow];
-  const matcher = (filters) => (j) => Object.entries(FIELDS).every(([name, key]) => !filters[name] || j[key] === filters[name]);
+  const matcher = (filters) => {
+    const wanted = Object.entries(FIELDS).filter(([name]) => filters[name]).map(([name, key]) => [key, filters[name]]);
+    return (j) => wanted.every(([key, value]) => j[key] === value);
+  };
   const match = matcher(f), inside = opened(days);
   const all = [...jobs, ...closedJobs];
   const picked = all.filter((j) => inside(j) && match(j));
@@ -146,15 +178,20 @@ function renderTrends() {
   for (const id of ["rising", "levels", "shifted", "more"]) $(id).hidden = !picked.length;
   $("t-empty").hidden = picked.length > 0;
   $("worth").hidden = !openNow.length;
-  renderWorth(openNow, f);
-  if (!picked.length) return renderEmpty(filtered, words, all.filter(match));
-
-  renderRising(days, words, match, f, matcher({ ...f, track: HOME_TRACK }));
+  const worth = ["worth", () => renderWorth(openNow, f)];
+  if (!picked.length) {
+    renderEmpty(filtered, words, all.filter(match));
+    return drawParts([worth], first);
+  }
   const anyLevel = matcher({ ...f, level: "" });
-  renderLevels(all.filter((j) => inside(j) && anyLevel(j)), days, words, f, all.filter(anyLevel));
-  renderShifted(days, words, match, picked, f);
-  renderMore(picked, words);
-  renderHistory(f);
+  drawParts([
+    ["rising", () => renderRising(days, words, match)],
+    ["home-track", () => renderHomeTrack(days, matcher({ ...f, track: HOME_TRACK }), f)],
+    ["levels", () => renderLevels(all.filter((j) => inside(j) && anyLevel(j)), days, words, f, all.filter(anyLevel))],
+    worth,
+    ["shifted", () => renderShifted(days, words, match, picked, f)],
+    ["more", () => { renderMore(picked, words); renderHistory(f); }],
+  ], first);
 }
 
 function renderEmpty(filtered, words, matching) {
@@ -171,7 +208,7 @@ function tooFew(a, b, words, test) {
     : `Only ${plural(b.length, "older job")} with a full description to compare with. It takes ${MIN_SAMPLE}.`), key ? el("div", { class: "buttons" }, windowButton(key)) : ""];
 }
 
-function renderRising(days, words, match, f, homeMatch) {
+function renderRising(days, words, match) {
   const { a, b, enough, up, down } = skillShift(days, match);
   const before = isComparable(days);
   $("rising-sub").textContent = before ? `Share of jobs that ask for each skill, against the ${words} before.` : "Newer postings ask for these more often than older ones.";
@@ -202,6 +239,9 @@ function renderRising(days, words, match, f, homeMatch) {
   $("falling").hidden = !down.length;
   $("falling-list").replaceChildren(...down.slice(0, 5).map((r) => el("li", {}, el("span", {}, r.skill), el("span", {}, `${r.b}% to ${r.a}%`))));
 
+}
+
+function renderHomeTrack(days, homeMatch, f) {
   $("home-track").hidden = Boolean(f.track);
   if (f.track) return;
   const home = skillShift(days, homeMatch);
@@ -447,10 +487,10 @@ export function setupTrends(data) {
   fillSelect($("t-mode"), MODES.map((m) => [m, MODE_LABEL[m]]), "Any work mode");
   fillSelect($("t-type"), TYPES.map((t) => [t]), "Any company type");
   fillSelect($("t-skill"), countBy(jobs, (j) => j.skills).map(([k]) => [k]));
-  for (const id of [...Object.keys(FIELDS), "skill"]) $(`t-${id}`).addEventListener("change", renderTrends);
+  for (const id of [...Object.keys(FIELDS), "skill"]) $(`t-${id}`).addEventListener("change", () => renderTrends());
   $("t-clear").addEventListener("click", () => { setFilters({}); $("t-track").focus(); });
   $("worth-all").addEventListener("click", () => { allCountries = !allCountries; renderTrends(); });
-  renderTrends();
-  onCurrency(renderTrends);
-  wide.addEventListener("change", renderTrends);
+  renderTrends([]);
+  onCurrency(() => renderTrends());
+  wide.addEventListener("change", () => renderTrends());
 }

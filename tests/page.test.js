@@ -1,0 +1,22 @@
+// The page's helpers without a browser. Each one is compared with the plain, slower way to get the same answer.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+const { countBy, dateText, plural, timeText } = await import("../site/lib.js");
+
+test("dates and numbers read the same as before the formatters were kept", () => {
+  for (const iso of ["2026-12-25", "2026-01-02T03:04:05Z", "1999-07-31T23:59:59Z"]) {
+    assert.equal(dateText(iso), new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
+    assert.equal(timeText(iso), new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }));
+  }
+  assert.equal(dateText(""), "");
+  assert.equal(dateText("not a date"), "Invalid Date");
+  assert.equal(plural(1, "job"), "1 job");
+  assert.equal(plural(12345, "job"), `${(12345).toLocaleString()} jobs`);
+});
+
+test("countBy counts lists and single values, most first, then by name", () => {
+  const items = [{ s: ["b", "a"] }, { s: ["a", "é"] }, { s: [] }, {}, { s: null }, { s: "b" }, { s: "C" }, { s: 0 }];
+  assert.deepEqual(countBy(items, (x) => x.s), [["a", 2], ["b", 2], [0, 1], ["C", 1], ["é", 1]]);
+});

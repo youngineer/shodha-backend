@@ -45,15 +45,26 @@ export function fillSelect(select, options, all) {
     ...options.map(([value, label]) => el("option", { value }, label ?? value)));
 }
 
+// Making a formatter is slow, so each one is made once.
+const numbers = new Intl.NumberFormat();
+const days = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+const times = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const alphabet = new Intl.Collator();
+const format = (formatter, iso) => { const date = new Date(iso); return isNaN(date) ? String(date) : formatter.format(date); };
+
 export function countBy(items, pick) {
   const counts = new Map();
-  for (const item of items) for (const key of [].concat(pick(item) ?? [])) counts.set(key, (counts.get(key) || 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  const add = (key) => counts.set(key, (counts.get(key) || 0) + 1);
+  for (const item of items) {
+    const found = pick(item);
+    if (Array.isArray(found)) found.forEach(add); else if (found !== undefined && found !== null) add(found);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1] || alphabet.compare(String(a[0]), String(b[0])));
 }
 
-export const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
-export const dateText = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
-export const timeText = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+export const plural = (n, one, many = `${one}s`) => `${numbers.format(n)} ${n === 1 ? one : many}`;
+export const dateText = (iso) => (iso ? format(days, iso) : "");
+export const timeText = (iso) => format(times, iso);
 export const wide = matchMedia("(min-width: 1200px)"); // the list and the reader fit side by side
 
 // ---------------------------------------------------------------- currency
