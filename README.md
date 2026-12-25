@@ -1,4 +1,4 @@
-# Job Radar
+# 🌿 śōdha
 
 A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from the public job feeds of employers and VC-backed startups, classifies them, and publishes a private page with a job list and market trends. GitHub Actions runs it every 6 hours, and a Cloudflare Worker hosts the page behind a password. Both are free, GitHub Actions because the repo is public. FPGA, chip, trading and Singapore employers are checked on every run, the rest once a day. Workday employers have a slower run of their own, twice a day.
 
@@ -100,7 +100,7 @@ The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** 
 - **What is protected:** everything on the page, including the data files. `worker/index.js` checks every request. Without a sign-in it serves only the sign-in page with its style, icon, theme script and font. If `LOGIN_PASSWORD` is missing or too short, nobody gets in.
 - **What is not protected:** the code, the company lists and the run logs, because the repo is public. With JSON storage the collected jobs in `data/` are public too, with Postgres they are not.
 - **Your marks:** Saved, Applied and Hidden are kept in a small database that belongs to the Worker, so every device you sign in on shows the same ones. The browser keeps a copy. Marks you make offline are sent later.
-- **Signing in** lasts 30 days on each device. **Sign out** is at the bottom of the page.
+- **Signing in** lasts 30 days on each device. **Sign out** is the door icon at the top right.
 - **Wrong passwords:** five from one address block that address for 15 minutes.
 - **Changing or resetting the password:** change the `LOGIN_PASSWORD` secret and run **Job Radar**. This also signs every device out. Your marks stay.
 - **After each publish** the run checks that the data can't be read without signing in, and fails if it can.
@@ -111,7 +111,7 @@ The old public page stays online until you remove it, and its marks exist only i
 
 1. On the old page, open **Export and backup > Export marks**.
 2. Add the secrets above, run **Job Radar**, and sign in at the new address.
-3. Open **Export and backup > Import marks** there and choose the file.
+3. Open **Export > Import marks** there and choose the file.
 4. In the GitHub repo, go to **Settings > Pages** and choose **Unpublish site**.
 
 ## Telegram alerts
@@ -234,7 +234,7 @@ If you change the rules in `radar/classify.py` or `radar/geo.py`, raise the numb
 - **Old postings:** jobs posted more than 180 days ago are marked "Old posting" and left out of "Fits me" and Telegram. They stay under "All jobs" and in Market trends. Without a posting date, the day the job was first seen counts. Among jobs with the same score, the newest comes first.
 - **Deciding:** Save, Applied and Hide move a job out of "To decide" and open the next one. Each mark can be undone, and each has its own list.
 - **Keyboard:** with a job in the list selected, use the up and down arrows to move, then S to save, A for applied and H to hide.
-- **Your marks:** Saved, Applied and Hidden are the same on every device you sign in on, see [Sign-in](#sign-in). Use "Export and backup" at the bottom of the page to keep a copy, or to export the current list as CSV.
+- **Your marks:** Saved, Applied and Hidden are the same on every device you sign in on, see [Sign-in](#sign-in). Use "Export" at the bottom of the page to keep a copy, or to export the current list as CSV.
 
 ## How Gemini is used
 
