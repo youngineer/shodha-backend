@@ -171,6 +171,57 @@ def test_the_page_quotes_the_bullet_and_links_the_source():
     assert "\u2014" not in text
 
 
+@pytest.mark.parametrize("text", [
+    "![a](https://evil.example/x.png)", "![a](![b](https://evil.example/x.png))", "![[x](y)](https://evil.example/x.png)", "![a [b] c](//evil.example/x.png)",
+    "[![a](//evil.example/x.png)](//evil.example)", "![a](//evil.example/x_(1).png)", "![a](//evil.example/((1)).png)", "![a](//evil.example/x.png \"t (1)\")", "![a](<//evil.example/a)b.png>)",
+    "![a][b] [b]: https://evil.example/x.png", "[b]: //evil.example/x.png", "[b]: <//evil.example/x.png>", "[b]:\n/\\evil.example/x.png", "[b]: https:/evil.example/x.png", "![b]",
+    "HTTPS://evil.example/x.png", "![a](HtTpS://evil.example/x.png)", "![a](//evil.example/x.png)", "![a](\\\\evil.example/x.png)", "www.evil.example/x.png",
+    "<img src=https://evil.example/x.png>", "<IMG SRC='//evil.example/x.png'>", "<img src=//evil.example/x.png", "<img\nsrc=\"//evil.example/x.png\"\n>", "<img/src=//evil.example/x.png>",
+    "<i<img>mg src=//evil.example/x.png>", "<b x style=\"background:url(//evil.example/x.png)\">", "<style>@import '//evil.example/x.css'</style>", "<a href=\"//evil.example\">a</a>",
+    "<https://evil.example/x>", "<ftp:evil.example>", "<data:text/html,evil>", "ftp://evil.example/x", "file://evil.example/x", "![a](data:image/png;base64,evil)", "data:image/png;base64,evil",
+    "![a](&#104;ttps://evil.example/x.png)", "&#104;ttps://evil.example/x.png", "&lt;img src=//evil.example/x.png&gt;", "&amp;lt;img src=//evil.example/x.png&amp;gt;", "!&#91;a&#93;(//evil.example/x.png)",
+    "\\<img src=//evil.example/x.png>", "\\\\<img src=//evil.example/x.png>", "![a\\](//evil.example/x.png)", "![a\\]](//evil.example/x.png)", "https\\://evil.example/x.png",
+    "![a\nb](\n//evil.example/x.png\n)", "![a](//evil.example/x.png",
+])
+def test_no_remote_image_or_link_survives(text):
+    for around in ("{}", "Before {} after", "{0} {0}"):
+        found = brief._plain(around.format(text))
+        assert not re.search(r"\]\(|!\[|\]:\s*\S|<[a-z/][^<>]*=|<[a-z]+:|</|<style|\b(?:https?|ftp|file)\\?:/|data:|www\.|&#|&lt", found, re.I), found
+        assert brief._plain(found) == found
+
+
+@pytest.mark.parametrize("text", [
+    "C++", "C#", "a < b", "x > 3", "if (a[0]) return", "I/O", "24/7", "AXI4-Lite", "5 ns @ 200 MHz", "the FIFO's depth isn't given", "Zürich, 東京, Привет", "std::vector<int> and std::map<int, std::string>",
+    "i<n; i = i + 1", "a<b && c>d", "a <= b, c <- d", "data[7:0]: opcode", "[7:0]: addr[3:0]", "[1]: state::IDLE", "mem[i][j]", "assert(a[1:0] == 2'b01) // note", "R&D, &reg and &regfile;", "data: 8 bits",
+    "C:\\work\\rtl", "\\d+", "p99 is ~3 ms, 50% of *all* calls", "std::atomic<bool> x = false",
+])
+def test_ordinary_technical_text_is_unchanged(text):
+    assert brief._plain(text) == text
+
+
+@pytest.mark.parametrize("text, expected", [("See [the docs](https://x.example/a) now", "See the docs now"), ("![a](![b](https://x.example/y.png)) end", "a end"), ("array[3](note)", "array3"),
+                                            ("Deep \u2014 but slow -- here", "Deep, but slow, here"), ("Use <a href='https://x.example'>this</a> card", "Use this card"), (None, "")])
+def test_a_link_leaves_only_its_label(text, expected):
+    assert brief._plain(text) == expected
+
+
+def test_no_text_from_outside_brings_an_image_into_the_dossier():
+    bad = "![a](![b](//evil.example/x.png)) <img src=//evil.example/x.png> "
+    job = {**RECORD, "description": JD, "title": bad + "Engineer", "company": bad + "Chips", "locations": [bad + "Tokyo"], "salary_raw": bad + "100", "url": "https://x.example/) ![a](//evil.example/x.png"}
+    item = {**NEWS[0], "title": bad + "News\\", "source": bad + "Paper", "url": "https://x.example/<img src=y>\\"}
+    app = {"applied_at": datetime(2026, 12, 20, 12, tzinfo=timezone.utc), "match": "company", "role_title": bad + "RTL Engineer"}
+    person = {"name": bad + "Made Up", "role": bad, "type": None, "stage": None, "last_contacted": None}
+    answer = json.loads(json.dumps(ANSWER))
+    answer["thesis"] = answer["bullets"][0]["why"] = answer["rounds"][0]["expect"] = answer["gaps"][0]["prepare"] = answer["news"][0]["point"] = bad + "Kept."
+    answer["rounds"][0]["topic"] = answer["gaps"][0]["skill"] = bad + "cocotb"
+    answer["bullets"][0]["questions"] = [bad + "Why?"]
+    answer["ask"][0] = {"question": bad + "Who?", "basis": "n1"}
+    parts, _ = brief.clean(answer, job, BANK, [item])
+    text = brief.render(job, app, BANK, [person], [item], parts, "fpga", [bad + "A limit."], "gemini-helium", "2026-12-25")
+    assert "![" not in text and "<img" not in text and text.count("Kept.") == 5 and "Who?" in text
+    assert re.findall(r"\]\(([^)]*)\)", text) == ["https://x.example/%29%20!%5Ba%5D%28//evil.example/x.png", *["https://x.example/%3Cimg%20src=y%3E%5C"] * 2]
+
+
 def test_contacts_never_reach_the_model():
     assert "contact" not in brief.prompt({**RECORD, "contact_name": "Made Up", "contact_email": "a@example.com", "description": JD}, BANK, NEWS, "fpga").split("Fill the fields")[1].split("RESUME (")[0]
 

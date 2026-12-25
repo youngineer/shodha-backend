@@ -3,9 +3,11 @@
 The model only picks and comments. It answers with ids and quotes, and this module puts in the bullet texts, links and dates
 itself, so none of them can be made up. A point whose quote does not stand in the posting is thrown away.
 """
+import html
 import json
 import re
 import secrets
+from urllib.parse import quote
 
 from ..llm import LlmError
 
@@ -71,12 +73,46 @@ _FILLER = re.compile(r"\bSTAR (?:method|format|technique)\b|research the company
                      r"be (?:yourself|confident)|good luck|day[- ]to[- ]day look like|what does success look like", re.I)
 
 
+def _decoded(entity):
+    text = html.unescape(entity[0])
+    return entity[0] if text.endswith(";") else text
+
+
+_UNLINK = [(re.compile(pattern, re.I), new) for pattern, new in (
+    (r"&#?\w+;", _decoded),
+    (r"\\+(?=[][()<>!:/&])", ""),
+    (r"\s+", " "),
+    # HTML that loads something or links, then any other tag with attributes.
+    (r"</?(?:img|image|picture|source|svg|video|audio|iframe|frame|object|embed|link|style|script|base|meta)(?=[\s/>]|$)[^>]*>?", ""),
+    (r"<[a-z][\w:-]*[\s/]+[^\s<>=/]+\s*=[^>]*>?|</[a-z][\w:-]*\s*>", ""),
+    (r"<(?=[a-z][\w:-]*[\s/][^<>]*=)", "< "),
+    (r"<[a-z][a-z0-9+.-]+:(?!:)[^\s<>]*>", ""),
+    # Markdown links and images, the innermost first, then what is left of broken ones.
+    (r"!?\[([^][]*)\]\((?:[^()]|\([^()]*\))*\)", r"\1"),
+    (r"\]\((?:[^()]|\([^()]*\))*\)", "]"),
+    (r"\]\(", "] ("),
+    (r"\]:\s*<?(?:[a-z][a-z0-9+.-]*:(?!:)|\S*//|\S*\\)\S*", "]"),
+    (r"!+\[", "["),
+    # Bare addresses, which many viewers turn into links.
+    (r"[a-z][a-z0-9+.-]{,30}://\S*|\bwww\.\S+|\bdata:[a-z]+/[\w.+-]+[;,]\S*", ""),
+)]
+_DASHES = [(re.compile(r"\s*\u2014\s*|\s+(?:\u2013|--)\s+"), ", "), (re.compile(r"\s+"), " ")]
+
+
+def _unlinked(text, rules=_UNLINK):
+    """Text on one line without images, links or HTML that loads something. It repeats, because removing one can form another."""
+    before = None
+    while text != before:
+        before = text
+        for pattern, new in rules:
+            text = pattern.sub(new, text)
+        text = text.strip()
+    return text
+
+
 def _plain(value):
     """Model text on one line. Links go, because the only ones allowed are those of the news items."""
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", value if isinstance(value, str) else "")
-    text = re.sub(r"https?://\S+", "", text)
-    text = re.sub(r"\s*\u2014\s*|\s+(?:\u2013|--)\s+", ", ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    return _unlinked(value if isinstance(value, str) else "", _UNLINK + _DASHES)
 
 
 def _flat(text):
@@ -172,11 +208,12 @@ MODES = {"tailored": "the tailored resume that was sent", "quick": "the standard
 
 
 def _address(item):
-    return item["url"].replace("(", "%28").replace(")", "%29").replace(" ", "%20")
+    return quote(item["url"], safe=":/?#@!$&'*+,;=%~")
 
 
 def _link(item):
-    return f"[{re.sub(r'[][ ]+', ' ', item['title']).strip()}]({_address(item)})"
+    title = re.sub(r"[][\\ ]+", " ", _unlinked(item["title"])).strip()
+    return f"[{title}]({_address(item)})"
 
 
 def _applied(app, resume):
@@ -184,7 +221,7 @@ def _applied(app, resume):
         return "No application is logged for this job. Bullets come from the verified resume bank."
     text = f"{app['applied_at'].astimezone():%-d %B %Y}. Bullets come from {MODES[resume['mode']] if resume['mode'] != 'fallback' else 'the verified resume bank'}."
     if app["match"] == "company":
-        text += f" This is your closest application at the company, for {app['role_title'] or 'another role'}, not this exact listing."
+        text += f" This is your closest application at the company, for {_unlinked(app['role_title'] or '') or 'another role'}, not this exact listing."
     if app.get("shodha_unmarked_at"):
         text += " You later removed the Applied mark in shodha."
     return text
@@ -197,17 +234,17 @@ def _facts(job):
     mode = job.get("work_mode")
     parts = [place, mode if mode != "Unspecified" else "", job.get("level") if job.get("level_basis") != "assumed" else "", f"{years}+ years" if years else "",
              f"pay {job['salary_raw']}" if job.get("salary_raw") else "pay not stated", visa]
-    return ", ".join(p for p in parts if p)
+    return _unlinked(", ".join(p for p in parts if p))
 
 
 def render(job, app, resume, contacts, news, parts, track, notes, model, today):
-    out = [f"# {job['title']}, {job['company']}", ""]
-    out += ["## 1. Quick brief", "", parts["thesis"], "", f"- Posting: {_facts(job)}" + (f" ([open]({job['url']}))" if job.get("url") else ""), f"- Track: {track}",
+    out = [f"# {_unlinked(job['title'])}, {_unlinked(job['company'])}", ""]
+    out += ["## 1. Quick brief", "", parts["thesis"], "", f"- Posting: {_facts(job)}" + (f" ([open]({_address(job)}))" if job.get("url") else ""), f"- Track: {track}",
             f"- Applied: {_applied(app, resume)}"]
     for c in contacts:
         about = ", ".join(x for x in (c["role"], (c["type"] or "").replace("_", " "), (c["stage"] or "").replace("_", " ")) if x)
-        out.append(f"- You know: {c['name']} ({about}{', last contact ' + c['last_contacted'] if c['last_contacted'] else ''})")
-    out += [f"- Limit: {n}" for n in notes]
+        out.append("- " + _unlinked(f"You know: {c['name']} ({about}{', last contact ' + c['last_contacted'] if c['last_contacted'] else ''})"))
+    out += [f"- Limit: {_unlinked(n)}" for n in notes]
 
     out += ["", "## 2. Resume bullets they will grill you on", ""]
     if not parts["bullets"]:
@@ -226,7 +263,7 @@ def render(job, app, resume, contacts, news, parts, track, notes, model, today):
         out.append("- No gap could be tied to the words of the posting.")
 
     out += ["", "## 4. Recent engineering intel", ""]
-    out += [f"- {n['source']['date'] or 'Undated'}, {_link(n['source'])}, {n['source']['source']}: {n['point']}" for n in parts["news"]]
+    out += [f"- {n['source']['date'] or 'Undated'}, {_link(n['source'])}, {_unlinked(n['source']['source'])}: {n['point']}" for n in parts["news"]]
     if not parts["news"]:
         out.append("Not searched, because of --no-news." if news is None else "No recent engineering news was found for this company." if not news else "News was found, but none of it was about this company's engineering.")
 
