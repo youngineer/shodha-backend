@@ -1,5 +1,6 @@
 import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
-import { nextQuote } from "./quotes.js";
+import { GREETINGS, NAME, nextLine } from "./lines.js";
+import { typewriter } from "./typewriter.js";
 import { setupTrends } from "./trends.js";
 
 const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
@@ -497,11 +498,11 @@ async function exchangeMarks() {
     store.set("jr.marks", marks);
     if (differs && jobs.length) { renderJobs(); if (current) renderActions(); }
   } catch { failed = true; }
-  $("sign-out").hidden = !account;
+  $("sign-out").hidden = account === false;
   $("marks-where").textContent = account ? "Saved, Applied and Hidden are kept in your account and show up on every device you sign in on. Export them to keep a copy."
     : "Saved, Applied and Hidden are kept only in this browser. Export them to move to another device or to keep a copy.";
   const waiting = Object.keys(unsent).length;
-  $("sync").textContent = account && failed && waiting ? `${plural(waiting, "mark")} not saved to your account yet. ${waiting === 1 ? "It is" : "They are"} kept in this browser and sent when you are back online.` : "";
+  $("sync").textContent = account && failed && waiting ? `${plural(waiting, "mark")} not synced, will retry online.` : "";
 }
 
 async function signOut() {
@@ -612,13 +613,16 @@ function setupJobs() {
 // ---------------------------------------------------------------- footer, theme and tabs
 
 function renderHealth(health, generated) {
-  $("updated").textContent = `Updated ${timeText(generated)}`;
+  $("updated").textContent = `Updated ${new Date(generated).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`;
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
   const features = Object.entries(health.features || {});
   const count = (status) => sources.filter((s) => s.status === status).length;
   const problems = [count("failed") && `${count("failed")} failed`, count("deferred") && `${count("deferred")} waiting`].filter(Boolean).join(", ");
   const broken = features.filter(([, f]) => f.status === "failed").length;
-  $("health-button").textContent = `${count("ok")} of ${sources.length} company feeds ok${problems ? `, ${problems}` : ""}${broken ? `, ${plural(broken, "feature")} failed` : ""}`;
+  $("health-button").textContent = `Feeds ${count("ok")}/${sources.length}${broken ? `, ${plural(broken, "issue")}` : ""}`;
+  const details = [`${count("ok")} of ${sources.length} company feeds ok`, problems, broken && `${plural(broken, "feature")} failed`].filter(Boolean).join(", ");
+  $("health-button").setAttribute("aria-description", details);
+  tipOn($("health-button"), () => details);
   $("health-summary").textContent = "Waiting means the source blocked or paused this run. Its last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
   const symbol = { ok: "✓ ok", failed: "✕ failed", deferred: "… waiting", skipped: "– skipped" };
   const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium" };
@@ -633,14 +637,26 @@ function renderHealth(health, generated) {
     el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last success", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
 }
 
+function tipOn(node, words) {
+  for (const type of ["pointerenter", "focus"]) node.addEventListener(type, (e) => showTip(e, words()));
+  for (const type of ["pointerleave", "blur", "click"]) node.addEventListener(type, hideTip);
+}
+
+function startTypewriters() {
+  // Every word is laid out unseen in the same place, so the slot is always as wide as the widest one.
+  $("slot").append(...[...new Set(GREETINGS)].map((word) => el("span", { class: "word sizer" }, `${word}!`)));
+  let turn = -1;
+  typewriter($("greeting"), () => { turn = (turn + 1) % GREETINGS.length; return [GREETINGS[turn], GREETINGS[turn] === NAME ? 6000 : 3500]; }, { type: 90, erase: 50, still: true });
+  typewriter($("line"), () => { const line = nextLine(); $("line-spoken").textContent = line; return [line, 10000]; });
+}
+
 function setupPage() {
-  const showQuote = () => { const [words, by] = nextQuote(); $("quote").textContent = words; $("quote-by").textContent = by; };
   const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
   const words = () => (dark() ? "Switch to light theme" : "Switch to dark theme");
   const name = () => { $("icon-sun").toggleAttribute("hidden", !dark()); $("icon-moon").toggleAttribute("hidden", dark()); $("theme").ariaLabel = words(); };
-  $("theme").addEventListener("click", () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; store.set("jr.theme", document.documentElement.dataset.theme); name(); hideTip(); });
-  for (const type of ["pointerenter", "focus"]) $("theme").addEventListener(type, (e) => showTip(e, words()));
-  for (const type of ["pointerleave", "blur"]) $("theme").addEventListener(type, hideTip);
+  $("theme").addEventListener("click", () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; store.set("jr.theme", document.documentElement.dataset.theme); name(); });
+  tipOn($("theme"), words);
+  tipOn($("sign-out"), () => "Sign out");
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", name);
   name();
 
@@ -652,7 +668,7 @@ function setupPage() {
   $("currency-select").addEventListener("change", (e) => setCurrency(e.target.value));
   onCurrency(() => { showCurrency(); if (jobs.length) { renderJobs(); renderReader(); } });
   showCurrency();
-  showQuote();
+  startTypewriters();
 
   const openTools = (on) => { $("tools").classList.toggle("open", on); $("tools-button").setAttribute("aria-expanded", String(on)); };
   $("tools-button").addEventListener("click", () => openTools(!$("tools").classList.contains("open")));
@@ -663,7 +679,7 @@ function setupPage() {
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
   for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   for (const tab of ["jobs", "trends"]) {
-    $(`tab-${tab}`).addEventListener("click", () => { goTo(tab); showQuote(); });
+    $(`tab-${tab}`).addEventListener("click", () => goTo(tab));
     $(`tab-${tab}`).addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       const other = tab === "jobs" ? "trends" : "jobs";

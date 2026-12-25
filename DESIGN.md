@@ -2,14 +2,15 @@
 
 **Job of the page:** help one person decide what to apply to next. Everything else is secondary.
 
-**Dials:** ENERGY 1, RHYTHM 2, MOTION 1. A calm tool that is opened several times a day.
+**Dials:** ENERGY 1, RHYTHM 2, MOTION 2. A calm tool that is opened several times a day.
 
 **Shape:** shortlist and reader. A table on the left with the figures that decide between two jobs (fit, salary, what is left of it,
 living costs, work visa), the whole job on the right, and Apply, Save, Applied and Hide always in the same place. Every column heading sorts.
 Marking a job moves on to the next one, so the list works like an inbox. Below 1200px a job opens in place of the table, and on a phone each row is a short block.
 
 **Frame:** the header and the footer never move, only the middle scrolls. They take part in the page grid instead of floating over it, so nothing can hide behind them.
-The footer holds one line worth reading (a quote with a known source, a new one on each visit and each change of page) and the few controls about data and account.
+The header greets the owner by name under the title, and holds the account: sign-out is an icon next to the theme switch. Under 480px it takes two rows, greeting and account above, views and currency below.
+The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 10 seconds. A notice about marks that are not synced takes its place.
 
 **Colour:** from a circuit board, because the first-choice jobs are FPGA jobs.
 
@@ -28,7 +29,7 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 | Low, Medium, High | red `#a3261a`, orange `#874600`, green `#1b6541` | `#ff9d8f`, `#ffb868`, `#8fd3ad` | coloured text on a pale tint of the same hue |
 | Best | `#08803f` | `#2fe08a` | the only solid one, so it stands apart from High even without seeing colour |
 
-**Icons:** a sun and a moon for the theme switch, because they are the known signs for it, with a tooltip and a spoken name. The tab icon is a green briefcase. Nothing else has an icon.
+**Icons:** a sun and a moon for the theme switch and a door with an arrow for signing out, because they are the known signs for it, each with a tooltip and a spoken name. The tab icon is a green briefcase. Nothing else has an icon.
 
 **Type:** Archivo, self-hosted (SIL Open Font License). Its width axis gives wide titles and normal-width text from one file, and its figures line up in columns.
 
@@ -47,5 +48,5 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 - Chart titles are the question the chart answers.
 - Every empty state says why it is empty and what to do next.
 - Follows the system theme, with a switch. It is read in daylight and at night.
-- No motion except the short message after marking a job.
+- No motion except the short message after marking a job and two typewriters asked for by the owner: the word in the greeting and the footer line. They move nothing around them, stop while the page is out of sight, and do not type when the system asks for reduced motion.
 - Sign-in is one password field on the same flat surface. The page says when a mark has not reached the account yet, and stays quiet otherwise.
