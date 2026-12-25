@@ -79,6 +79,14 @@
     "overview": {
       "model": "gemini-helium", "thinking": "low", "attempts": 1,
       "requests_per_minute": 4, "tokens_per_minute": 200000, "requests_per_day": 16, "requests_per_run": 1
+    },
+    "sara": {
+      "model": "gemini-helium", "thinking": "medium", "attempts": 1,
+      "requests_per_minute": 4, "tokens_per_minute": 200000, "requests_per_day": 18, "requests_per_run": 1
+    },
+    "sara_fallback": {
+      "model": "gemini-3.5-flash-lite", "thinking": "medium", "attempts": 2,
+      "requests_per_minute": 10, "tokens_per_minute": 200000, "requests_per_day": 480, "requests_per_run": 2
     }
   }
 }

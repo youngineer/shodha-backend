@@ -48,6 +48,7 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 - Chart titles are the question the chart answers.
 - Applications has the same list and reader as Jobs, but nothing to decide, so it has no shortcuts and no scores. Opening the PDF is its main action and is board green, because copper belongs to Apply.
 - A missing description or PDF is said in words. There is never a button that leads nowhere.
+- "Copy sara cmd" under the job title is a quiet text button, because it is used once per interview. It copies a terminal command with the job id and sends nothing.
 - Every empty state says why it is empty and what to do next.
 - Follows the system theme, with a switch. It is read in daylight and at night.
 - No motion except the short message after marking a job and two typewriters asked for by the owner: the word in the greeting and the footer line. They move nothing around them, stop while the page is out of sight, and do not type when the system asks for reduced motion.

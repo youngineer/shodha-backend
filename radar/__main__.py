@@ -37,6 +37,9 @@ def check(source, parts):
 
 
 def main():
+    if sys.argv[1:2] == ["sara"]:
+        from .sara.cli import main as sara
+        return sara(sys.argv[2:])
     load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(prog="python -m radar")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -58,6 +61,7 @@ def main():
     check_cmd = commands.add_parser("check", help="test a company feed before adding it")
     check_cmd.add_argument("source", choices=USAGE)
     check_cmd.add_argument("parts", nargs="+")
+    commands.add_parser("sara", help="build an interview dossier for one job, on this computer only")
     args = parser.parse_args()
     if args.command == "check":
         return check(args.source, args.parts)

@@ -12,7 +12,7 @@ A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs 
 | Greenhouse, Lever, Ashby, Workday and SuccessFactors feeds | Yes | No key and no account |
 | Aiven for PostgreSQL | Optional | No card and no time limit on the [free plan](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier), with 1 GB of storage. Aiven can power off idle databases, and a run every 6 hours should keep yours active |
 | Telegram bot | Optional | No |
-| Gemini API | Optional | Has a free tier, see the [pricing page](https://ai.google.dev/gemini-api/docs/pricing). Don't link a billing account. Google may use free-tier prompts to improve its products. The text of public job postings and the totals on the page are sent, and nothing about you except the one-line search goal in `radar/enrich.py` |
+| Gemini API | Optional | Has a free tier, see the [pricing page](https://ai.google.dev/gemini-api/docs/pricing). Don't link a billing account. Google may use free-tier prompts to improve its products. The text of public job postings and the totals on the page are sent, and nothing about you except the one-line search goal in `radar/enrich.py`. The local command `sara` also sends resume bullets, see [Interview dossiers](#interview-dossiers-with-sara) |
 | JSearch on RapidAPI | Optional | **Check before subscribing.** [RapidAPI's docs](https://docs.rapidapi.com/v2.0/docs/api-pricing) say APIs with paid tiers need a card even for the free plan. If it asks for one, leave `RAPIDAPI_KEY` blank |
 
 Collecting works with all the keys blank. Publishing needs the Cloudflare ones. Skipped features are listed on the page: open the "company feeds" link at the bottom.
@@ -115,7 +115,7 @@ The page now holds personal data: which jobs you applied to and when, the job de
 - **What the tab shows:** every application setu logged, newest first, with the job description, the exact PDF and a link to the posting. Jobs you marked Applied without a record from setu come last, as "Marked here, details not available yet".
 - **When it changes:** each run writes the list again, so a new application appears after the next one. A mark shows at once.
 - **Marks:** you can set or remove Applied here. That never deletes an application, a description or a PDF.
-- **Where the data goes:** from the database into `_site/data/applications.json` and `_site/data/applications/`, and nowhere else. `_site/` is not in git and is published behind the sign-in. Nothing goes to the logs, Telegram or Gemini.
+- **Where the data goes:** from the database into `_site/data/applications.json` and `_site/data/applications/`, and nowhere else. `_site/` is not in git and is published behind the sign-in. Nothing goes to the logs, Telegram or Gemini. Only `sara`, which you run yourself, sends resume bullets to Gemini.
 - **PDFs:** the Worker reads them from R2 through the `PDFS` binding in `wrangler.jsonc`, at `/api/pdfs/<sha256>` and only after the sign-in. It has no code that writes, deletes or lists files. Keep public access to the bucket turned off.
 - **If the database can't be read:** the page is still published, and the tab says the records are unavailable. A run without `DB_SERVICE_URI` and a dry run do the same.
 
@@ -178,7 +178,7 @@ Optional settings for an entry:
 
 ## What sites allow
 
-Every request is checked against the site's `robots.txt` first. If it says no, nothing is fetched. If it can't be read, the company is tried again later.
+Every request to a job site is checked against its `robots.txt` first. If it says no, nothing is fetched. If it can't be read, the company is tried again later.
 
 - **SuccessFactors:** read from `sitemap.xml` and the job pages it lists. Every site checked disallows `/services/`, so `/services/rss/job/` is not used.
 - **SmartRecruiters:** the [Posting API](https://developers.smartrecruiters.com/docs/posting-api) is documented, but the `robots.txt` on `api.smartrecruiters.com` allows only LinkedIn. The adapter is ready, but it is refused as long as that rule stands.
@@ -262,6 +262,39 @@ Two models with separate free allowances. The limits in `config/settings.json` s
 - Each posting is read once, unless its text changes. If the day's allowance runs out, the rest wait for the next run.
 - The rules decide first. A quote, pay range, skill or contact name from the model counts only if the same words stand in the posting.
 - The code computes every number. The overview is only written from them, when a run finds at least one new job. If Helium can't answer, Flash Lite writes it. If that fails too, the last overview stays with its date.
+
+## Interview dossiers with sara
+
+`sara` writes a one-page Markdown brief for an interview: the resume bullets you will be asked about, the likely technical topics, what the resume lacks, recent news about the company, and questions to ask back. It runs only on your computer.
+
+```bash
+ln -s "$PWD/sara" ~/.local/bin/sara               # once, so that `sara` works in any folder
+
+sara greenhouse-tenstorrent:5316738007            # a job id. "Copy sara cmd" on the page copies this line
+sara https://jobs.ashbyhq.com/matx/bb0ec7a6-39f4-4834-bac1-c0c8358bc384
+sara optiver fpga                                 # words. Shows a numbered list when several jobs match
+sara optiver fpga --track hft --no-news           # another track, and no search for news
+sara --company "Acme Chips" --role "RTL Engineer" --jd-file jd.txt   # a job shodha does not have. Without --jd-file it reads stdin
+```
+
+`--no-open` leaves the editor closed and `--out PATH` picks another file or folder. `python -m radar sara` does the same as `sara`.
+
+These go in `.env`, never in GitHub's secrets:
+
+| Variable | Effect |
+|---|---|
+| `TAVILY_API_KEY` | News through [Tavily](https://app.tavily.com), two searches per dossier. Blank, or when Tavily fails or finds fewer than 3 items: Google News and Hacker News |
+| `SARA_MODEL` | The Gemini model, `gemini-helium` by default |
+| `SARA_OUTPUT_DIR` | Where dossiers go, `~/SARA` by default |
+| `SARA_EDITOR` | Opens each finished dossier, for example `zed` |
+
+- **Privacy:** sara stops on a CI machine, and refuses to write anywhere inside this repo, also through a link. Files are readable only by you. The posting, the resume bullets and the skill list go to Gemini, whose free tier may use prompts to improve Google's products. Your contact details and the people you know are never sent. News searches carry only the company and the job title.
+- **Database:** `autofill` (setu) and `outreach` are read in transactions that Postgres itself keeps read-only. The only thing sara writes is the shared Gemini request counter in `job_radar`.
+- **Resume:** the exact bullets of the tailored application when setu logged one. Otherwise the verified bullets of the track, and the brief says so.
+- **Job text:** shodha stores only an excerpt of most postings, so sara reads the full text from the employer's feed again. If that fails, the brief says it used the excerpt.
+- **What the model can't make up:** it answers with ids and quotes. The bullets, links and dates are put in by the code, and a point whose quote is not in the posting is dropped. Its comments and questions are still a model's, so read them critically.
+- **Requests:** one per dossier, counted against the same daily limit as the market overview. If Helium can't answer, Flash Lite writes it.
+- **Google News:** its `robots.txt` does not allow programs to read the search feed. The scheduled runs never touch it. sara makes one request to it, and only when you start it and Tavily is not enough.
 
 ## Workday limits
 
@@ -455,7 +488,7 @@ Already covered by another entry: Airbus Defence and Space (Airbus), Juniper (HP
 
 ```
 config/    companies, startups, VC boards, failed boards, skills, exchange rates, living costs, visa rules, scoring and limits
-radar/     Python code
+radar/     Python code. radar/sara/ is the local dossier command
 site/      the web page (design notes are in DESIGN.md)
 worker/    the sign-in in front of the page, and the saved marks
 data/      last run, or all the data when there is no database (committed)

@@ -175,6 +175,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .job-head h2 { font-size: 30px; line-height: 1.15; font-weight: 720; font-stretch: 112%; text-wrap: balance; overflow-wrap: anywhere; outline: none; }
 .job-place { margin-top: 10px; font-size: 17px; color: var(--ink-2); }
 .job-place .firm { color: var(--ink); margin-right: 6px; }
+.copy-command { min-height: 28px; margin: 6px 0 0 -9px; font-size: 13px; }
 .known { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 9px 16px; }
 .known dt { color: var(--ink-2); }
 .known dd { overflow-wrap: anywhere; }
@@ -317,6 +318,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .actions > * { flex: 1; min-width: 0; padding: 0 6px; }
   .actions .apply { flex: 1.5; }
   .links a { padding: 8px 0; }
+  .copy-command { min-height: 44px; }
   #foot { padding: 0 16px env(safe-area-inset-bottom); gap: 0 16px; }
   dialog { padding: 16px; }
 }

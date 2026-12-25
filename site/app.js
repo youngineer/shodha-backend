@@ -323,6 +323,12 @@ function valuePart(job) {
 
 const tierWords = () => (living.tiers ? `${Object.entries(living.tiers).map(([name, from], i, all) => (i + 1 < all.length ? `${name} is ${from} to ${all[i + 1][1] - 1} points` : `${name} is ${from} or more`)).join(", ")}.` : "");
 
+// sara runs only in the owner's terminal. The page knows nothing but the job id it copies.
+async function copySaraCommand(job) {
+  const command = `sara ${/^[\w:.=@/-]+$/.test(job.id) ? job.id : `'${job.id.replaceAll("'", "'\\''")}'`}`;
+  try { await navigator.clipboard.writeText(command); toast(`Copied: ${command}`); } catch { toast(`Your browser blocked copying. The command is: ${command}`); }
+}
+
 function renderReader() {
   const job = current, body = $("reader-body");
   $("actions").hidden = !job;
@@ -361,6 +367,7 @@ function renderReader() {
     el("header", { class: "job-head" },
       el("h2", { id: "job-title", tabIndex: -1 }, job.title),
       el("p", { class: "job-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${morePlaces(job)}`),
+      el("button", { type: "button", class: "quiet copy-command", title: "Copies the terminal command that builds your interview dossier for this job", onclick: () => copySaraCommand(job) }, "Copy sara cmd"),
       job.unlisted ? el("p", { class: "muted" }, "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it.")
         : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : ""),
     known,

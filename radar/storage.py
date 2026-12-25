@@ -6,12 +6,16 @@ import gzip
 import json
 import threading
 import time
+from contextlib import contextmanager
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from .util import load_json, save_json, secret
+
+
+INDEX = ("company", "title", "city", "country", "track", "level", "url", "first_seen", "closed_at")
 
 
 class StorageError(Exception):
@@ -39,6 +43,10 @@ class JsonStorage:
     def closed_jobs(self, since):
         """Jobs closed at or after a time, for the trends."""
         return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if (j.get("closed_at") or "") >= since]
+
+    def index(self):
+        """Every job, open or closed, with only the fields needed to find one."""
+        return [{"id": f"{cid}:{ext_id}", **{k: j.get(k) for k in INDEX}} for cid in self.company_ids() for ext_id, j in self.load_company(cid)["jobs"].items()]
 
     def save_run(self, taken_at, value):
         save_json(self.data / "runs" / f"{taken_at.replace(':', '')}.json", value, compact=True)
@@ -135,14 +143,15 @@ class PostgresStorage:
 
     name = "Postgres"
 
-    def __init__(self, uri, schema="job_radar", sleep=time.sleep):
+    def __init__(self, uri, schema="job_radar", sleep=time.sleep, create=True):
         if not schema.isidentifier():
             raise ValueError("bad schema name")
         self._uri, self._schema, self._sleep = uri, schema, sleep
         self._lock = threading.Lock()
         self._conn = None
         self._loaded = {}
-        self._run(lambda cur: cur.execute(SCHEMA.format(s=schema)), write=False)  # several statements, one request
+        if create:
+            self._run(lambda cur: cur.execute(SCHEMA.format(s=schema)), write=False)  # several statements, one request
 
     def _connect(self):
         for attempt in range(3):
@@ -216,6 +225,10 @@ class PostgresStorage:
     def closed_jobs(self, since):
         return [r[0] for r in self._query("select record from {s}.jobs where closed_at >= %s order by company_id, ext_id", (since,))]
 
+    def index(self):
+        rows = self._query(f"select company_id || ':' || ext_id, {', '.join(INDEX)} from {{s}}.jobs order by company_id, ext_id")
+        return [dict(zip(("id", *INDEX), row)) for row in rows]
+
     def save_run(self, taken_at, value):
         self._run(lambda cur: cur.execute(
             f"insert into {self._schema}.trend_runs values (%s, %s) on conflict (taken_at) do update set value = excluded.value", (taken_at, Jsonb(value))))
@@ -254,8 +267,9 @@ class PostgresStorage:
         self._run(lambda cur: self._sync(cur, "descriptions", "detail", cid, before, items))
         self._loaded["descriptions", cid] = json.loads(json.dumps(items))
 
-    def applications(self):
-        """Job applications logged by setu, newest first. Its schema `autofill` is only ever read.
+    @contextmanager
+    def read_only(self):
+        """A cursor with dict rows in a transaction that Postgres itself keeps from writing.
 
         Not sent through _run: one attempt is enough, and the caller wants the original error type.
         """
@@ -267,19 +281,27 @@ class PostgresStorage:
                 # Layerbase rejects these two in the startup options, so they are set for this transaction only.
                 cur.execute("set local statement_timeout = '30s'")
                 cur.execute("set local idle_in_transaction_session_timeout = '30s'")
-                # The hash comes from pdf_blobs, so it is null when the PDF itself was not saved.
-                return cur.execute("select a.id, a.company, a.role_title, a.job_url, a.applied_at, a.shodha_job_id, a.job_description, b.sha256 as pdf_sha256 "
-                                   "from autofill.applications a left join autofill.pdf_blobs b on b.sha256 = a.pdf_sha256 "
-                                   "order by a.applied_at desc, a.id desc").fetchall()
+                yield cur
+
+    def read(self, sql, args=()):
+        with self.read_only() as cur:
+            return cur.execute(sql, args).fetchall()
+
+    def applications(self):
+        """Job applications logged by setu, newest first. Its schema `autofill` is only ever read."""
+        # The hash comes from pdf_blobs, so it is null when the PDF itself was not saved.
+        return self.read("select a.id, a.company, a.role_title, a.job_url, a.applied_at, a.shodha_job_id, a.job_description, b.sha256 as pdf_sha256 "
+                         "from autofill.applications a left join autofill.pdf_blobs b on b.sha256 = a.pdf_sha256 "
+                         "order by a.applied_at desc, a.id desc")
 
     def close(self):
         if self._conn:
             self._conn.close()
 
 
-def open_storage(data_dir, cache_dir):
+def open_storage(data_dir, cache_dir, create=True):
     uri = secret("DB_SERVICE_URI")
-    return PostgresStorage(uri) if uri else JsonStorage(data_dir, cache_dir)
+    return PostgresStorage(uri, create=create) if uri else JsonStorage(data_dir, cache_dir)
 
 
 def copy_all(source, target):

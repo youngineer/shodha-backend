@@ -1,0 +1,4 @@
+#!/bin/sh
+# Works through a link in ~/.local/bin, and keeps the folder you are in so that --jd-file and --out are relative to it.
+repo=$(dirname "$(readlink -f "$0")")
+PYTHONPATH="$repo" exec "$repo/.venv/bin/python" -P -m radar sara "$@"

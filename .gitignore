@@ -11,3 +11,8 @@ node_modules/
 .wrangler/
 .dev.vars
 /anti-slop
+
+# sara writes outside the repo. These catch a dossier that is copied in by hand
+dossiers/
+/SARA/
+*.dossier.md
