@@ -1,0 +1,21 @@
+"""Checks on the page's own files that need no browser."""
+import re
+from pathlib import Path
+
+SITE = Path(__file__).parent.parent / "site"
+PAGE = (SITE / "index.html").read_text()
+
+
+def imports(name):
+    found = re.findall(r'^import .* from "\./([\w.-]+)";', (SITE / name).read_text(), re.M)
+    return {name}.union(*(imports(x) for x in found))
+
+
+def test_every_module_is_preloaded_once():
+    # app.js itself is loaded by its script tag. A module missing here costs one more round trip.
+    assert sorted(re.findall(r'<link rel="modulepreload" href="([^"]+)">', PAGE)) == sorted(imports("app.js") - {"app.js"})
+
+
+def test_the_job_list_is_preloaded_the_way_it_is_fetched():
+    # Without crossorigin the browser would not reuse it for fetch() and would download it twice.
+    assert '<link rel="preload" href="data/jobs.json" as="fetch" crossorigin>' in PAGE

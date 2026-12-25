@@ -784,13 +784,14 @@ async function getJson(name, fallback) {
 async function start() {
   let data;
   const synced = syncMarks();
+  const others = [getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", [])];
   try { data = await getJson("jobs"); } catch {
     $("load-state").replaceChildren(el("p", { class: "empty-title" }, "The jobs could not be loaded"),
       el("p", {}, "Check your connection first. If it is fine, see whether the last run in GitHub Actions finished."),
       button("Try again", () => { $("load-state").replaceChildren(el("p", {}, "Loading jobs…")); start(); }));
     return;
   }
-  const [past, health, overview, gone] = await Promise.all([getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", []), synced]);
+  const [past, health, overview, gone] = await Promise.all([...others, synced]);
   setRates(data.rates || {});
   scoreMax = data.score_max || {};
   maxAge = data.max_age_days ?? maxAge;
