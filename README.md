@@ -1,6 +1,6 @@
 # 🌿 śōdha
 
-A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from the public job feeds of employers and VC-backed startups, classifies them, and publishes a private page with a job list and market trends. GitHub Actions runs it every 6 hours, and a Cloudflare Worker hosts the page behind a password. Both are free, GitHub Actions because the repo is public. FPGA, chip, trading and Singapore employers are checked on every run, the rest once a day. Workday employers have a slower run of their own, twice a day.
+A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs from the public job feeds of employers and VC-backed startups, classifies them, and publishes a private page with a job list, market trends and the applications you sent. GitHub Actions runs it every 6 hours, and a Cloudflare Worker hosts the page behind a password. Both are free, GitHub Actions because the repo is public. FPGA, chip, trading and Singapore employers are checked on every run, the rest once a day. Workday employers have a slower run of their own, twice a day.
 
 ## Cost
 
@@ -8,6 +8,7 @@ A personal job-search agent. It collects FPGA, ASIC, embedded and software jobs 
 |---|---|---|
 | GitHub Actions | Yes | No, for a public repo |
 | Cloudflare Workers | Yes, to publish the page | No. The [free plan](https://developers.cloudflare.com/workers/platform/pricing/) allows 100,000 requests a day, and opening the page takes about 15. Cloudflare Access is not used, because it [asks for payment details](https://developers.cloudflare.com/cloudflare-one/setup/) even on its free plan |
+| Cloudflare R2 | For the PDFs in Applications | **Check before turning it on.** The [free tier](https://developers.cloudflare.com/r2/pricing/) has 10 GB of storage and 10 million reads a month, but R2 has to be added to the account first, and Cloudflare may ask for payment details there |
 | Greenhouse, Lever, Ashby, Workday and SuccessFactors feeds | Yes | No key and no account |
 | Aiven for PostgreSQL | Optional | No card and no time limit on the [free plan](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier), with 1 GB of storage. Aiven can power off idle databases, and a run every 6 hours should keep yours active |
 | Telegram bot | Optional | No |
@@ -20,6 +21,7 @@ Collecting works with all the keys blank. Publishing needs the Cloudflare ones. 
 
 - **With `DB_SERVICE_URI` set:** jobs, full Workday descriptions, daily snapshots, the figures and overview of every run, health and the request counters are in Postgres, in the `job_radar` schema. The tables are created on the first run. The repo gets only `data/last_run.json`, and only from runs on GitHub.
 - **With it blank:** the same data is kept as JSON files in `data/`.
+- **Your applications:** they belong to a sibling project, setu, which keeps them in the `autofill` schema of the same database and their PDFs in a private R2 bucket. This project only reads both, see [Applications](#applications).
 
 The web page never connects to the database. Each run writes the page's data as static files. If the database can't be reached, the run stops with an error and the last published page stays up.
 
@@ -39,10 +41,10 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp -n .env.example .env          # fill in any keys you have; -n keeps an existing file
 .venv/bin/python -m radar run
-.venv/bin/python -m http.server 8000 --directory _site
+.venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-Then open http://localhost:8000. This copy has no sign-in and keeps your marks in the browser only.
+Then open http://localhost:8000. This copy has no sign-in and keeps your marks in the browser only. With `DB_SERVICE_URI` set, `_site/` also holds your applications, so keep `--bind 127.0.0.1`: without it, anyone on your network can read them. PDFs do not open in this copy.
 
 To try it with the sign-in, you need Node 22.19 or later:
 
@@ -76,7 +78,8 @@ With the database, runs on your computer and on GitHub share the same data and J
 1. Push this folder to a **public** repo.
 2. Set up the page's private host at Cloudflare:
    1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up) and open **Workers & Pages** once. It shows your subdomain, which ends in `workers.dev`, and your **Account ID**. If it asks you to choose a subdomain, do that.
-   2. Go to **Manage account > Account API tokens > Create Token**. Choose **Edit Cloudflare Workers** under **Custom**, limit it to your account, and copy the token.
+   2. Go to **Manage account > Account API tokens > Create Token**. Choose **Edit Cloudflare Workers** under **Custom**, limit it to your account, and copy the token. This template already includes the R2 permission. If you use a custom or older token, check that it has **Workers R2 Storage: Edit**.
+   3. In `wrangler.jsonc`, `bucket_name` under `r2_buckets` has to be the private bucket setu stores its PDFs in, and that bucket has to be in this same account.
 3. Go to **Settings > Secrets and variables > Actions** in the GitHub repo and add these secrets:
 
    | Secret | Needed? | Used for |
@@ -97,13 +100,24 @@ The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** 
 
 ## Sign-in
 
-- **What is protected:** everything on the page, including the data files. `worker/index.js` checks every request. Without a sign-in it serves only the sign-in page with its style, icon, theme script and font. If `LOGIN_PASSWORD` is missing or too short, nobody gets in.
+- **What is protected:** everything on the page, including the data files, your applications and their PDFs. `worker/index.js` checks every request. Without a sign-in it serves only the sign-in page with its style, icon, theme script and font. If `LOGIN_PASSWORD` is missing or too short, nobody gets in.
 - **What is not protected:** the code, the company lists and the run logs, because the repo is public. With JSON storage the collected jobs in `data/` are public too, with Postgres they are not.
 - **Your marks:** Saved, Applied and Hidden are kept in a small database that belongs to the Worker, so every device you sign in on shows the same ones. The browser keeps a copy. Marks you make offline are sent later.
 - **Signing in** lasts 30 days on each device. **Sign out** is the door icon at the top right.
 - **Wrong passwords:** five from one address block that address for 15 minutes.
 - **Changing or resetting the password:** change the `LOGIN_PASSWORD` secret and run **Job Radar**. This also signs every device out. Your marks stay.
-- **After each publish** the run checks that the data can't be read without signing in, and fails if it can.
+- **After each publish** the run checks that the data can't be read without signing in, and fails if it can. This covers the applications and the PDF address too.
+
+## Applications
+
+The page now holds personal data: which jobs you applied to and when, the job descriptions, and the PDFs you sent.
+
+- **What the tab shows:** every application setu logged, newest first, with the job description, the exact PDF and a link to the posting. Jobs you marked Applied without a record from setu come last, as "Marked here, details not available yet".
+- **When it changes:** each run writes the list again, so a new application appears after the next one. A mark shows at once.
+- **Marks:** you can set or remove Applied here. That never deletes an application, a description or a PDF.
+- **Where the data goes:** from the database into `_site/data/applications.json` and `_site/data/applications/`, and nowhere else. `_site/` is not in git and is published behind the sign-in. Nothing goes to the logs, Telegram or Gemini.
+- **PDFs:** the Worker reads them from R2 through the `PDFS` binding in `wrangler.jsonc`, at `/api/pdfs/<sha256>` and only after the sign-in. It has no code that writes, deletes or lists files. Keep public access to the bucket turned off.
+- **If the database can't be read:** the page is still published, and the tab says the records are unavailable. A run without `DB_SERVICE_URI` and a dry run do the same.
 
 ### Moving from GitHub Pages
 

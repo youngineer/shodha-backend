@@ -11,6 +11,7 @@ const MARKS = new Set(["saved", "applied", "hidden"]);
 const MAX_BODY = 2_000_000;
 const MAX_CHANGES = 20_000;
 const OPEN = /^\/(style\.css|theme\.js|favicon\.svg|fonts\/[\w-]+\.woff2)$/;
+const PDF = /^\/api\/pdfs\/([0-9a-f]{64})$/;
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const MESSAGES = {
   wrong: "That password is not right. Try again.",
@@ -84,6 +85,18 @@ async function changeMarks(request, env) {
   return Response.json({ marks: await store(env).change(changes) });
 }
 
+// The key is built from the checked hash, so no other file in the bucket can be asked for. The bucket is only ever read.
+async function pdf(request, env, url) {
+  const [, hash] = PDF.exec(url.pathname) || [];
+  if (!hash) return text("This is not a valid PDF address.", 400);
+  const key = `pdfs/${hash}.pdf`;
+  let file;
+  try { file = await (request.method === "HEAD" ? env.PDFS.head(key) : env.PDFS.get(key)); } catch { return text("The PDF storage did not answer. Try again in a minute.", 502); }
+  if (!file) return text("This PDF is not in the storage.", 404);
+  const place = url.searchParams.get("download") === "1" ? "attachment" : "inline";
+  return new Response(file.body ?? null, { headers: { "content-type": "application/pdf", "content-length": String(file.size), "content-disposition": `${place}; filename="application-${hash.slice(0, 12)}.pdf"` } });
+}
+
 async function answer(request, env) {
   const url = new URL(request.url);
   const { pathname } = url;
@@ -100,6 +113,7 @@ async function answer(request, env) {
 
   if (!reads && pathname === "/logout") return new Response(null, { status: 204, headers: { "set-cookie": cookie("", 0) } });
   if (pathname === "/api/marks") return reads ? Response.json({ marks: await store(env).marks() }) : changeMarks(request, env);
+  if (pathname.startsWith("/api/pdfs/")) return reads ? pdf(request, env, url) : text("Not allowed", 405);
   return reads ? env.ASSETS.fetch(request) : text("Not found", 404);
 }
 

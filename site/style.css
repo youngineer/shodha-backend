@@ -248,8 +248,8 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 
 /* wide: the table and the job side by side, each with its own scrollbar */
 @media (min-width: 1200px) {
-  .on-jobs main { overflow: hidden; }
-  .on-jobs #jobs { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .with-panes main { overflow: hidden; }
+  .with-panes .split-tab { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .panes { display: grid; grid-template-columns: minmax(760px, 60%) minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--line); }
   .list-pane { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .list-scroll, .reader-body { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
@@ -273,9 +273,9 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 /* narrower: the table has the whole width, and a job opens in its place */
 @media (max-width: 1199px) {
   .reader { display: none; }
-  .reading.on-jobs main { overflow: hidden; }
-  .reading #jobs { height: 100%; }
-  .reading #toolbar, .reading .list-pane { display: none; }
+  .reading.with-panes main { overflow: hidden; }
+  .reading .split-tab { height: 100%; }
+  .reading .toolbar, .reading .list-pane { display: none; }
   .reading .panes, .reading .reader { height: 100%; }
   .reading .reader { display: flex; }
   .reader-body { flex: 1; min-height: 0; overflow-y: auto; }
@@ -342,14 +342,25 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .tools { flex: 1 0 calc(100% + 32px); flex-wrap: wrap; justify-content: space-between; gap: 0 12px; order: -1; border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 0 16px; }
 }
 
+/* the tabs reach the middle here, so the greeting takes the room that is left instead of the exact centre */
+@media (min-width: 720px) and (max-width: 1039px) {
+  .greeting { position: static; transform: none; margin: 0 auto; }
+}
+
 /* phone header: greeting and account above, views and currency below */
-@media (max-width: 599px) {
+@media (max-width: 719px) {
   .top { flex-wrap: wrap; gap: 0 14px; }
   .top h1 { flex: 1 0 calc(100% - 90px); }
   .greeting { line-height: 44px; }
   .top button { min-height: 44px; }
   .tabs { order: 1; margin-left: -12px; }
   .top select { order: 1; border-color: transparent; }
+}
+
+@media (max-width: 374px) {
+  .top { column-gap: 4px; }
+  .tabs button { padding: 0 8px; }
+  .tabs { margin-left: -8px; }
 }
 
 @media (max-width: 359px) {

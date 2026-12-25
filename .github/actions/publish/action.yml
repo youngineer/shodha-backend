@@ -41,9 +41,14 @@ runs:
       run: |
         url="$(jq -r 'select(.type == "deploy") | .targets[]?' "$RUNNER_TEMP/deploy.ndjson" | head -1)"
         case "$url" in https://*) ;; *) url="https://$url" ;; esac
-        for path in data/jobs.json app.js api/marks; do
+        # The last two are application data, so there anything but 401 stops the run. 000 means no answer at all, which leaks nothing.
+        for path in data/jobs.json app.js api/marks data/applications.json "api/pdfs/$(printf '%064d' 0)"; do
           status="$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-all-errors --retry-delay 10 -A 'Mozilla/5.0 (job page check)' "$url/$path" || true)"
           echo "$path without signing in: $status"
           if [ "$status" = 200 ]; then echo "::error::$path can be read without signing in"; exit 1; fi
+          case "$path:$status" in
+            *:401 | *:000) ;;
+            data/applications.json:* | api/pdfs/*) echo "::error::$path answered $status instead of 401 without signing in"; exit 1 ;;
+          esac
           if [ "$status" != 401 ]; then echo "::warning::Could not check $path, got $status instead of 401"; fi
         done

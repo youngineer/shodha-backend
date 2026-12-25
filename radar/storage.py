@@ -8,6 +8,7 @@ import threading
 import time
 
 import psycopg
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from .util import load_json, save_json, secret
@@ -73,6 +74,10 @@ class JsonStorage:
     def save_descriptions(self, cid, items):
         self.cache.mkdir(parents=True, exist_ok=True)
         self._cache_path(cid).write_bytes(gzip.compress(json.dumps(items, ensure_ascii=False).encode()))
+
+    def applications(self):
+        """None: the applications are only in the database."""
+        return None
 
     def close(self):
         pass
@@ -248,6 +253,24 @@ class PostgresStorage:
             before = self.load_descriptions(cid)
         self._run(lambda cur: self._sync(cur, "descriptions", "detail", cid, before, items))
         self._loaded["descriptions", cid] = json.loads(json.dumps(items))
+
+    def applications(self):
+        """Job applications logged by setu, newest first. Its schema `autofill` is only ever read.
+
+        Not sent through _run: one attempt is enough, and the caller wants the original error type.
+        """
+        with self._lock:
+            if self._conn is None or self._conn.closed:
+                self._conn = self._connect()
+            with self._conn.transaction(), self._conn.cursor(row_factory=dict_row) as cur:
+                cur.execute("set transaction read only")
+                # Layerbase rejects these two in the startup options, so they are set for this transaction only.
+                cur.execute("set local statement_timeout = '30s'")
+                cur.execute("set local idle_in_transaction_session_timeout = '30s'")
+                # The hash comes from pdf_blobs, so it is null when the PDF itself was not saved.
+                return cur.execute("select a.id, a.company, a.role_title, a.job_url, a.applied_at, a.shodha_job_id, a.job_description, b.sha256 as pdf_sha256 "
+                                   "from autofill.applications a left join autofill.pdf_blobs b on b.sha256 = a.pdf_sha256 "
+                                   "order by a.applied_at desc, a.id desc").fetchall()
 
     def close(self):
         if self._conn:

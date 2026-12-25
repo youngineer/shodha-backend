@@ -13,5 +13,6 @@
 		"run_worker_first": true // without this the data files would be served to anyone
 	},
 	"durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }]
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+	"r2_buckets": [{ "binding": "PDFS", "bucket_name": "application-pdfs" }] // must be the private bucket with the application PDFs, the Worker only reads it
 }

@@ -12,6 +12,7 @@
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="trends.css">
+<link rel="stylesheet" href="applications.css">
 <script src="theme.js"></script>
 <script src="app.js" type="module"></script>
 </head>
@@ -21,6 +22,7 @@
   <div class="tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="tab-jobs" aria-controls="jobs" aria-selected="true">Jobs</button>
     <button type="button" role="tab" id="tab-trends" aria-controls="trends" aria-selected="false" tabindex="-1"><span class="on-wide">Market trends</span><span class="on-phone">Trends</span></button>
+    <button type="button" role="tab" id="tab-applications" aria-controls="applications" aria-selected="false" tabindex="-1">Applications</button>
   </div>
   <p class="greeting"><span class="sr-only">Welcome Kartik!</span><span aria-hidden="true">Welcome <span class="slot" id="slot"><span class="word"><span id="greeting">Kartik</span>!</span></span></span></p>
   <div class="currency on-wide" id="currency" role="group" aria-label="Currency"></div>
@@ -39,7 +41,7 @@
 <main id="main">
   <div id="load-state" class="load-state" role="status"><p>Loading jobs…</p></div>
 
-  <section id="jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden>
+  <section id="jobs" class="split-tab" role="tabpanel" aria-labelledby="tab-jobs" hidden>
     <div class="toolbar" id="toolbar">
       <div class="row">
         <div class="regions" id="regions" role="group" aria-label="Region"></div>
@@ -159,6 +161,29 @@
         <details id="history-part" hidden><summary><b>Day by day</b><span id="history-answer"></span></summary><p id="history-sub" class="note"></p><div class="two"><div><h3>Open jobs</h3><div id="history-open"></div></div><div><label class="follow">Share asking for <select id="t-skill"></select></label><div id="history-skill"></div></div></div></details>
         <details><summary><b>Written overview</b><span id="overview-answer"></span></summary><p id="insight-text" class="insight"></p><p id="insight-date" class="note"></p></details>
       </section>
+    </div>
+  </section>
+
+  <section id="applications" class="split-tab applications" role="tabpanel" aria-labelledby="tab-applications" hidden>
+    <h2 class="sr-only">Applications</h2>
+    <div class="toolbar">
+      <div class="row">
+        <p id="applied-updated" class="muted"></p>
+        <input type="search" id="applied-q" placeholder="Search company or role" aria-label="Search applications" autocomplete="off">
+      </div>
+      <p id="applied-count" class="sr-only" role="status"></p>
+    </div>
+    <div class="panes">
+      <div class="list-pane">
+        <div class="list-scroll">
+          <div id="applied-state" role="status"></div>
+          <ol id="applied-list" aria-label="Applications, newest first"></ol>
+        </div>
+      </div>
+      <article class="reader" aria-labelledby="application-title">
+        <div class="reader-body" id="applied-body"></div>
+        <div class="actions" id="applied-actions" role="group" aria-label="The PDF you sent"></div>
+      </article>
     </div>
   </section>
 </main>

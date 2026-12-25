@@ -1,0 +1,31 @@
+/* Applications. The list, the reader and the bar below it are the ones from Jobs, in style.css. */
+.applications .item { position: relative; padding: 12px 16px 13px 24px; }
+.applications .item-title { max-width: calc(100% - 112px); }
+.applied-about { display: grid; }
+.applied-about time { position: absolute; top: 12px; right: 16px; font-size: 14px; line-height: 1.45; white-space: nowrap; }
+.applications .empty + .empty { padding-top: 0; }
+.applications .item-place { overflow-wrap: anywhere; }
+
+.mark-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.applications .known { align-items: baseline; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+
+/* green, because copper belongs to Apply */
+.act { display: grid; place-items: center; padding: 0 20px; border: 1px solid var(--edge); border-radius: 4px; color: var(--ink); white-space: nowrap; text-decoration: none; }
+.act:hover { border-color: var(--ink); text-decoration: underline; }
+.main-act { min-width: 150px; border-color: var(--green); background: var(--green); color: var(--paper); font-weight: 650; }
+.applications .actions p { display: flex; align-items: center; flex: 1 1 auto; }
+
+@media (min-width: 1200px) {
+  .applications .panes { grid-template-columns: minmax(420px, 38%) minmax(0, 1fr); }
+  .applications .list-pane { grid-template-rows: minmax(0, 1fr); }
+  .applications .only-back { display: none; }
+}
+
+@media (max-width: 899px) {
+  .applications .item { padding-left: 16px; }
+  .applications .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+  .applications .act { flex: 1 1 auto; padding: 0 8px; }
+  .applications .actions .back { flex: none; padding: 0 12px; }
+  .applications .main-act { min-width: 0; }
+}

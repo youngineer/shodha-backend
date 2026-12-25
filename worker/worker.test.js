@@ -4,20 +4,33 @@ import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { unstable_startWorker as startWorker } from "wrangler";
+import { getPlatformProxy, unstable_readConfig as readConfig, unstable_startWorker as startWorker } from "wrangler";
 
 const PASSWORD = "a long test password";
 const root = join(import.meta.dirname, "..");
 const folder = mkdtempSync(join(tmpdir(), "shodha-worker-"));
-let worker, locked, base;
+const HASH = "0123456789abcdef".repeat(4);
+const PDF = Buffer.from("%PDF-1.4\nmade up for this test\n%%EOF\n");
+let worker, locked, broken, base;
 
-async function start(password) {
+async function start(password, { bindings = {}, persist = false, logLevel = "error" } = {}) {
   return startWorker({
     config: join(root, "wrangler.jsonc"),
     assets: join(folder, "page"),
-    bindings: password ? { LOGIN_PASSWORD: { type: "secret_text", value: password } } : {},
-    dev: { server: { port: 0 }, inspector: false, persist: false, logLevel: "error", watch: false },
+    bindings: { LOGIN_PASSWORD: { type: "secret_text", value: password }, ...bindings },
+    dev: { server: { port: 0 }, inspector: false, persist, logLevel, watch: false },
   });
+}
+
+// Fills Cloudflare's local R2 simulation. The Worker itself can't write to the bucket. startWorker adds v3 to its folder, this does not.
+async function storePdf(state) {
+  const { r2_buckets, compatibility_date } = readConfig({ config: join(root, "wrangler.jsonc") });
+  const configPath = join(folder, "wrangler.json");
+  writeFileSync(configPath, JSON.stringify({ name: "seed", compatibility_date, r2_buckets }));
+  const { env, dispose } = await getPlatformProxy({ configPath, persist: { path: join(state, "v3") }, remoteBindings: false });
+  await env.PDFS.put(`pdfs/${HASH}.pdf`, PDF);
+  await env.PDFS.put("secret.txt", "not a PDF");
+  await dispose();
 }
 
 before(async () => {
@@ -25,11 +38,16 @@ before(async () => {
   mkdirSync(join(folder, "page", "data", "details"), { recursive: true });
   writeFileSync(join(folder, "page", "data", "jobs.json"), '{"jobs":[]}');
   writeFileSync(join(folder, "page", "data", "details", "imc.json"), "{}");
-  [worker, locked] = await Promise.all([start(PASSWORD), start("short")]);
+  writeFileSync(join(folder, "page", "data", "applications.json"), '{"applications":[]}');
+  const state = join(folder, "state");
+  await storePdf(state);
+  // A binding without get and head, so every read of the bucket fails. The runtime would print each failure, hence no log.
+  const noBucket = { PDFS: { type: "fetcher", fetcher: () => new Response("") } };
+  [worker, locked, broken] = await Promise.all([start(PASSWORD, { persist: state }), start("short"), start(PASSWORD, { bindings: noBucket, logLevel: "none" })]);
   base = (await worker.url).origin;
 });
 after(async () => {
-  await Promise.all([worker?.dispose(), locked?.dispose()]);
+  await Promise.all([worker?.dispose(), locked?.dispose(), broken?.dispose()]);
   rmSync(folder, { recursive: true, force: true });
 });
 
@@ -120,4 +138,64 @@ test("other sites can't sign in, change marks or sign out", async () => {
 
 test("a missing or short password locks the page", async () => {
   for (const path of ["/", "/login", "/data/jobs.json"]) assert.equal((await read(locked, new URL(path, (await locked.url).origin))).status, 503, path);
+});
+
+test("application data is not readable without signing in", async () => {
+  for (const path of ["/data/applications.json", `/api/pdfs/${HASH}`, `/api/pdfs/${HASH}?download=1`, `/api/pdfs/${"0".repeat(64)}`, "/api/pdfs/x"])
+    for (const method of ["GET", "HEAD"]) assert.equal((await ask(path, { method })).status, 401, `${method} ${path}`);
+  assert.equal(await (await ask(`/api/pdfs/${HASH}`)).text(), "Sign in first");
+});
+
+test("a saved PDF opens in the browser or downloads", async () => {
+  const cookie = await signIn();
+  const get = (path, method = "GET") => ask(path, { method, headers: { cookie } });
+  const shown = await get(`/api/pdfs/${HASH}`);
+  assert.deepEqual(Buffer.from(await shown.arrayBuffer()), PDF);
+  const head = await get(`/api/pdfs/${HASH}`, "HEAD");
+  assert.equal((await head.arrayBuffer()).byteLength, 0);
+  for (const response of [shown, head]) {
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "application/pdf");
+    assert.equal(response.headers.get("content-length"), String(PDF.length));
+    assert.equal(response.headers.get("content-disposition"), 'inline; filename="application-0123456789ab.pdf"');
+    assert.equal(response.headers.get("cache-control"), "private, no-cache");
+    assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    assert.equal(response.headers.get("referrer-policy"), "same-origin");
+    assert.equal(response.headers.get("strict-transport-security"), "max-age=31536000");
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+  }
+  const download = await get(`/api/pdfs/${HASH}?download=1`);
+  assert.equal(download.headers.get("content-disposition"), 'attachment; filename="application-0123456789ab.pdf"');
+  assert.deepEqual(Buffer.from(await download.arrayBuffer()), PDF);
+});
+
+test("only a full lowercase hash finds a PDF", async () => {
+  const cookie = await signIn();
+  for (const bad of ["", HASH.toUpperCase(), HASH.slice(1), `${HASH}0`, `${HASH}.pdf`, `${HASH}/`, `${HASH}/x`, `x/${HASH}`, `${HASH}%0a`, "..%2fsecret.txt", "%2e%2e%2fsecret.txt", `pdfs%2f${HASH}.pdf`, "secret.txt"]) {
+    const response = await ask(`/api/pdfs/${bad}`, { headers: { cookie } });
+    assert.equal(response.status, 400, bad);
+    assert.equal(await response.text(), "This is not a valid PDF address.", bad);
+  }
+});
+
+test("a missing PDF and a failing bucket are told apart", async () => {
+  const cookie = await signIn(); // the same password signs both Workers' sessions
+  for (const [from, path, status, message] of [[worker, `/api/pdfs/${"0".repeat(64)}`, 404, /not in the storage/], [broken, `/api/pdfs/${HASH}`, 502, /did not answer/]]) {
+    const url = new URL(path, (await from.url).origin);
+    const response = await read(from, url, { headers: { cookie } });
+    assert.equal(response.status, status);
+    assert.match(response.headers.get("content-type"), /^text\/plain/);
+    assert.match(await response.text(), message);
+    assert.equal((await read(from, url, { method: "HEAD", headers: { cookie } })).status, status);
+  }
+});
+
+test("PDFs can only be read", async () => {
+  const cookie = await signIn();
+  const path = `/api/pdfs/${HASH}`;
+  assert.equal((await post(path, "x", { cookie })).status, 405);
+  assert.equal((await post(path, "x")).status, 401);
+  assert.equal((await post(path, "x", { cookie, origin: "https://example.com", "sec-fetch-site": "cross-site" })).status, 403);
+  for (const method of ["PUT", "DELETE"]) assert.equal((await ask(path, { method, headers: { cookie, origin: base } })).status, 405, method);
 });

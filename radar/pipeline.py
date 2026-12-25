@@ -7,7 +7,7 @@ import threading
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 from . import classify as c
 from . import boards, enrich, notify, pay, stats, trends, workmode, worth
@@ -462,6 +462,33 @@ def compact(job):
     return {k: job[k] for k in _TABLE_FIELDS if job.get(k) is not None and job[k] is not False and job[k] not in ("", [], {})}
 
 
+def publish_applications(storage, out, now):
+    """Write the applications for the page. They are personal, so they go into _site only, which is served behind the sign-in.
+
+    A problem here never stops the site. The page then says "unavailable", which is not the same as "no applications".
+    """
+    status, table = "unavailable", []
+    try:
+        rows = storage.applications()
+        if rows is not None:
+            for row in rows:
+                text = row["job_description"] or ""
+                item = {**{k: row[k] for k in ("id", "company", "role_title", "job_url")}, "applied_at": iso(row["applied_at"].astimezone(timezone.utc)),
+                        "shodha_job_id": row["shodha_job_id"], "has_description": bool(text.strip())}
+                if re.fullmatch(r"[0-9a-f]{64}", row["pdf_sha256"] or ""):
+                    item["pdf_sha256"] = row["pdf_sha256"]
+                if item["has_description"]:
+                    save_json(out / "applications" / f"{row['id']}.json", {"description": text}, compact=True)
+                table.append(item)
+            status = "ok"
+    except Exception as exc:
+        # Only the type: the message can hold application data or the database address.
+        log(f"Applications are unavailable ({type(exc).__name__}).")
+        table = []
+        shutil.rmtree(out / "applications", ignore_errors=True)
+    save_json(out / "applications.json", {"status": status, "generated_at": iso(now), "applications": table}, compact=True)
+
+
 def publish(storage, settings, now, jobs=None):
     """Build the static site from site/ and the saved data."""
     jobs = open_jobs(storage, settings, now) if jobs is None else jobs
@@ -481,11 +508,13 @@ def publish(storage, settings, now, jobs=None):
         save_json(out / "details" / f"{group}.json", items, compact=True)
     save_json(out / "history.json", stats.load_history(storage), compact=True)
     save_json(out / "health.json", storage.load_doc("health"), compact=True)
-    closed = [{k: j[k] for k in trends.CLOSED_FIELDS if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed_jobs(storage, jobs, now))]
+    # The trends need no id, title or link. The Applications tab does, to name a job that has closed.
+    closed = [{k: j[k] for k in ("id", "title", "url", *trends.CLOSED_FIELDS) if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed_jobs(storage, jobs, now))]
     save_json(out / "closed.json", closed, compact=True)
     insights = storage.load_doc("insights")
     save_json(out / "insights.json", {**{k: insights.get(k) for k in ("overviews", "model", "generated_at", "collected_days")},
                                       "started": storage.load_doc("state").get("first_run_at"), "runs": [r["headline"] for r in storage.load_runs(RUNS_SHOWN)]}, compact=True)
+    publish_applications(storage, out, now)  # last, so a broken connection cannot affect the other files
     return jobs
 
 

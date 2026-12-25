@@ -1,4 +1,4 @@
-// Shared by the job list (app.js) and Market trends (trends.js).
+// Shared by the job list (app.js), Market trends (trends.js) and Applications (applications.js).
 // Job text comes from other companies, so it is only ever inserted with textContent, never as HTML.
 export const $ = (id) => document.getElementById(id);
 export const LEVELS = ["Intern", "Entry", "Mid", "Senior", "Staff+", "Manager"];
@@ -24,6 +24,16 @@ export function el(tag, props = {}, ...children) {
 }
 
 export const button = (text, onclick, cls = "") => el("button", { type: "button", class: cls, onclick }, text);
+
+// Only web links: a posting can hold any address.
+function safeUrl(url) {
+  try { const u = new URL(url); return u.protocol === "https:" || u.protocol === "http:" ? u.href : null; } catch { return null; }
+}
+
+export function link(href, text, cls = "") {
+  const url = safeUrl(href);
+  return url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", class: cls }, text) : null;
+}
 
 export const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },

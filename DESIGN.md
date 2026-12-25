@@ -9,7 +9,7 @@ living costs, work visa), the whole job on the right, and Apply, Save, Applied a
 Marking a job moves on to the next one, so the list works like an inbox. Below 1200px a job opens in place of the table, and on a phone each row is a short block.
 
 **Frame:** the header and the footer never move, only the middle scrolls. They take part in the page grid instead of floating over it, so nothing can hide behind them.
-The header greets the owner by name in its middle, and holds the account: sign-out is an icon next to the theme switch. Under 600px it takes two rows, greeting and account above, views and currency below.
+The header greets the owner by name in its middle, and holds the account: sign-out is an icon next to the theme switch. Under 720px it takes two rows, greeting and account above, views and currency below.
 The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 10 seconds. A notice about marks that are not synced takes its place.
 
 **Colour:** from a circuit board, because the first-choice jobs are FPGA jobs.
@@ -46,6 +46,8 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 - A figure from little data says so next to it: how many days were collected, and the number of jobs behind each amount.
 - Say what is known in words ("Sponsors visa", "Years not stated") and quote the posting as evidence.
 - Chart titles are the question the chart answers.
+- Applications has the same list and reader as Jobs, but nothing to decide, so it has no shortcuts and no scores. Opening the PDF is its main action and is board green, because copper belongs to Apply.
+- A missing description or PDF is said in words. There is never a button that leads nowhere.
 - Every empty state says why it is empty and what to do next.
 - Follows the system theme, with a switch. It is read in daylight and at night.
 - No motion except the short message after marking a job and two typewriters asked for by the owner: the word in the greeting and the footer line. They move nothing around them, stop while the page is out of sight, and do not type when the system asks for reduced motion.

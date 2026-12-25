@@ -1,7 +1,8 @@
-import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
+import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
 import { setupTrends } from "./trends.js";
+import { setupApplications } from "./applications.js";
 
 const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
 const MARKS = { saved: "Saved", applied: "Applied", hidden: "Hidden" };
@@ -13,15 +14,7 @@ const VISA_PATH = {
 };
 const PERIOD_LABEL = { yearly: "a year", monthly: "a month", hourly: "an hour" };
 const PAGE = 60;
-
-function safeUrl(url) {
-  try { const u = new URL(url); return u.protocol === "https:" || u.protocol === "http:" ? u.href : null; } catch { return null; }
-}
-
-function link(href, text, cls = "") {
-  const url = safeUrl(href);
-  return url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", class: cls }, text) : null;
-}
+const TABS = ["jobs", "trends", "applications"];
 
 const yearsText = (j) => (j.min_years === undefined ? "Years not stated" : j.min_years === 0 ? "No experience needed" : `${j.min_years}+ ${j.min_years === 1 ? "year" : "years"}`);
 const placeText = (j) => [j.city, j.country].filter((p, i, a) => p && a.indexOf(p) === i).join(", ") || (j.region === "APAC" ? "APAC" : "Location not stated");
@@ -44,6 +37,7 @@ const investorText = (j) => (j.investor_tags || []).map((tag) => (tag === "Y Com
 
 let jobs = [];
 let byId = new Map();
+let closedById = new Map(); // no longer in the list, only to name what was applied to
 let scoreMax = {};
 let living = {}; // how the living costs were worked out, for the reader
 let maxAge = 180; // older postings are not in "Fits me"
@@ -51,8 +45,9 @@ let marks = store.get("jr.marks", {});
 let unsent = store.get("jr.unsent", {}); // marks the server does not have yet, null for a removed one
 let account = null; // true: marks are kept on the server too. false: this copy of the page has no server part. null: not known yet
 let current = null; // the job in the reader
+let view = null; // the open tab
 let pushed = false; // the phone reader was opened from the list, so Back can use the browser history
-let listScroll = 0;
+const scrolls = {}; // where each tab was left, because they all scroll in the same place
 const state = { view: "todo", all: false, region: "", onlyNew: false, onlyPaid: false, sort: "score", dir: -1, shown: PAGE };
 const detailCache = new Map();
 
@@ -405,26 +400,32 @@ function showJob(job) {
 }
 
 function openJob(job) {
-  const hash = `#jobs/${encodeURIComponent(job.id)}`;
-  if (wide.matches || document.body.classList.contains("reading")) window.history.replaceState(null, "", hash);
-  else { window.history.pushState(null, "", hash); pushed = true; }
+  setAddress(`#jobs/${encodeURIComponent(job.id)}`);
   showJob(job);
   setReading(true);
+}
+
+function setAddress(hash) {
+  if (wide.matches || document.body.classList.contains("reading")) window.history.replaceState(null, "", hash);
+  else { window.history.pushState(null, "", hash); pushed = true; }
 }
 
 // On a phone the reader covers the list. The list keeps its place underneath.
 function setReading(on) {
   const phone = on && !wide.matches;
   const was = document.body.classList.contains("reading");
-  if (phone && !was) listScroll = $("main").scrollTop;
+  if (phone && !was) scrolls[view] = $("main").scrollTop;
   document.body.classList.toggle("reading", phone);
-  if (phone) $("job-title").focus({ preventScroll: true });
-  else if (was) { $("main").scrollTop = listScroll; itemOf(current?.id)?.focus({ preventScroll: true }); }
+  if (phone) $(view === "jobs" ? "job-title" : "application-title").focus({ preventScroll: true });
+  else if (was) {
+    $("main").scrollTop = scrolls[view];
+    if (view === "jobs") itemOf(current?.id)?.focus({ preventScroll: true }); else applications.focusRow();
+  }
 }
 
 function closeReader() {
   if (pushed) { pushed = false; window.history.back(); return; }
-  window.history.replaceState(null, "", "#jobs");
+  window.history.replaceState(null, "", `#${view}`);
   setReading(false);
 }
 
@@ -451,6 +452,31 @@ function setMark(job, mark) {
     renderJobs();
     if (wide.matches || document.body.classList.contains("reading")) openJob(job);
   });
+}
+
+// ---------------------------------------------------------------- applications
+
+const applications = setupApplications({
+  getJson, setAddress, setReading, closeReader,
+  active: () => view === "applications",
+  isOpen: (id) => byId.has(id),
+  findJob: (id) => byId.get(id) ?? closedById.get(id),
+  markOf: (id) => marks[id],
+  marksKnown: () => account !== null,
+  hasServer: () => account !== false,
+  appliedIds: () => Object.keys(marks).filter((id) => marks[id] === "applied"),
+  // Unlike setMark this stays where it is, because there is nothing left to decide.
+  setApplied(id, on, title, undone) {
+    const before = marks[id];
+    const apply = (value) => { const kept = saveMarks({ [id]: value ?? null }); marksChanged(); return kept; };
+    const kept = apply(on ? "applied" : null);
+    toast(kept || account ? `${on ? "Marked as applied" : "Mark removed"}: ${title}` : "Your browser blocks storage, so this mark is lost when you close the page.", () => { apply(before); undone(); });
+  },
+});
+
+function marksChanged() {
+  if (jobs.length) { renderJobs(); if (current) renderActions(); }
+  applications.refresh();
 }
 
 // ---------------------------------------------------------------- marks on the server
@@ -482,6 +508,7 @@ async function exchangeMarks() {
   const sent = { ...unsent };
   const send = Object.keys(sent).length > 0;
   const signal = AbortSignal.timeout(15000);
+  const before = account;
   let failed = false;
   try {
     const response = await fetch("api/marks", send ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ changes: sent }), signal } : { cache: "no-store", signal });
@@ -496,7 +523,7 @@ async function exchangeMarks() {
     const differs = Object.keys({ ...saved, ...marks }).some((id) => saved[id] !== marks[id]);
     marks = saved;
     store.set("jr.marks", marks);
-    if (differs && jobs.length) { renderJobs(); if (current) renderActions(); }
+    if (differs || account !== before) marksChanged();
   } catch { failed = true; }
   $("sign-out").hidden = account === false;
   $("marks-where").textContent = account ? "Saved, Applied and Hidden are kept in your account and show up on every device you sign in on. Export them to keep a copy."
@@ -568,7 +595,7 @@ async function importMarks(file) {
     if (!entries.length) throw new Error("empty");
     saveMarks(Object.fromEntries(entries));
     refresh();
-    if (current) renderActions();
+    marksChanged();
     $("data-message").textContent = `Imported ${plural(entries.length, "mark")}.`;
   } catch { $("data-message").textContent = "That file has no Job Radar marks in it. Choose a file made with “Export marks”."; }
 }
@@ -678,11 +705,11 @@ function setupPage() {
   for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
   for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-  for (const tab of ["jobs", "trends"]) {
+  for (const [i, tab] of TABS.entries()) {
     $(`tab-${tab}`).addEventListener("click", () => goTo(tab));
     $(`tab-${tab}`).addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      const other = tab === "jobs" ? "trends" : "jobs";
+      const other = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
       goTo(other);
       $(`tab-${other}`).focus();
     });
@@ -690,27 +717,44 @@ function setupPage() {
 }
 
 function goTo(tab) {
-  const hash = tab === "trends" ? "#trends" : wide.matches && current ? `#jobs/${encodeURIComponent(current.id)}` : "#jobs";
+  const hash = tab === "trends" ? "#trends" : tab === "applications" ? applications.address() : wide.matches && current ? `#jobs/${encodeURIComponent(current.id)}` : "#jobs";
   window.history.replaceState(null, "", hash);
   route();
 }
 
-// #jobs, #jobs/<job id> or #trends
-function route() {
-  const [tab, id] = location.hash.slice(1).split("/");
-  const trends = tab === "trends";
-  for (const [name, on] of [["jobs", !trends], ["trends", trends]]) {
+function showTab(tab) {
+  if (tab === view) return;
+  const reading = document.body.classList.contains("reading");
+  if (view && !reading) scrolls[view] = $("main").scrollTop;
+  document.body.classList.remove("reading");
+  pushed = false;
+  view = tab;
+  for (const name of TABS) {
+    const on = name === tab;
     $(name).hidden = !on;
     $(`tab-${name}`).setAttribute("aria-selected", String(on));
     $(`tab-${name}`).tabIndex = on ? 0 : -1;
   }
-  document.body.classList.toggle("on-jobs", !trends);
-  let job;
-  try { job = byId.get(decodeURIComponent(id || "")); } catch { /* broken link: show the list */ }
-  if (trends || !job) {
+  document.body.classList.toggle("with-panes", tab !== "trends");
+  $("main").scrollTop = scrolls[tab] ?? 0;
+}
+
+// #jobs, #jobs/<job id>, #trends, #applications or #applications/<number, or job id when it is only marked here>
+function route() {
+  const [tab, part] = location.hash.slice(1).split("/");
+  showTab(TABS.includes(tab) ? tab : "jobs");
+  let id = "";
+  try { id = decodeURIComponent(part || ""); } catch { /* broken link: show the list */ }
+  if (view === "applications") {
+    if (!id) pushed = false;
+    applications.show(id);
+    return;
+  }
+  const job = view === "jobs" ? byId.get(id) : undefined;
+  if (!job) {
     pushed = false;
     setReading(false);
-    if (!trends && wide.matches && !current) showJob(sortedJobs()[0] ?? null);
+    if (view === "jobs" && wide.matches && !current) showJob(sortedJobs()[0] ?? null);
     return;
   }
   if (job !== current) showJob(job);
@@ -747,6 +791,7 @@ async function start() {
   const whole = (j) => ({ ...j, countries: j.countries || [], skills: j.skills || [], investor_tags: j.investor_tags || [], work_mode: j.work_mode || "Unspecified", opened: Date.parse(j.opened_at || j.first_seen) });
   jobs = data.jobs.map(whole).map((j) => ({ ...j, text: [j.title, j.company, j.city, ...j.countries, ...j.skills, j.track, ...j.investor_tags].join(" ").toLowerCase() }));
   byId = new Map(jobs.map((j) => [j.id, j]));
+  closedById = new Map(gone.map((j) => [j.id, j]));
   setupJobs();
   renderJobs();
   setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) });

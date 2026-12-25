@@ -1,5 +1,5 @@
 /* Market trends. Green and orange stand for Entry and Mid against Senior only; every other mark is board green or neutral. */
-body:not(.on-jobs) { background: var(--paper); }
+body:not(.with-panes) { background: var(--paper); }
 .trends { max-width: 1120px; margin: 0 auto; padding: 0 24px 56px; }
 .trends .empty { padding: 32px 0; }
 .trends .empty .buttons, .trends p + .buttons { margin-top: 12px; }
