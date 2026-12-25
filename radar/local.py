@@ -172,8 +172,10 @@ def announce(storage, settings, now, texts, session, notify, screen):
     jobs = pipeline.open_jobs(storage, settings, now)
     if gemini.key and any(j["id"] in texts for j in jobs):
         screen.say("Reading the new postings with Gemini. Ctrl+C skips the rest.")
-        screen.say(f"Gemini: {pipeline.read_with_model(storage, gemini, jobs, texts, settings, now)['note']}.")
-        jobs = pipeline.open_jobs(storage, settings, now)
+        entry, saved_readings = pipeline.read_with_model(storage, gemini, jobs, texts, settings, now)
+        screen.say(f"Gemini: {entry['note']}.")
+        if saved_readings:
+            jobs = pipeline.open_jobs(storage, settings, now)
     if notify and not session.reason:
         first_run = not storage.load_doc("state").get("first_run_at")
         entry, _ = pipeline._tell(storage, jobs, None, settings, first_run, timeout, now)

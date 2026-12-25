@@ -235,3 +235,93 @@ def test_jobs_are_priority_sharded_without_dropping_any_row():
     assert sorted(flat) == sorted(r["id"] for r in rows)
     assert all(not r.get("for_me") for is_for_me, batch in chunks if not is_for_me for r in batch)
     assert pipeline.CHUNK_BYTES < 5 * 1024 * 1024
+
+
+class Model:
+    """A Gemini that gives every posting the same answer, or fails. It never writes an overview."""
+    key, answer, sent = "k", None, {}
+
+    def __init__(self, *args):
+        pass
+
+    def ask(self, role, prompt, schema, max_output=0):
+        if role == "overview" or not self.answer:
+            raise pipeline.enrich.LlmError("no answer")
+        return {"jobs": [{"n": n, **self.answer} for n in range(1, prompt.count("<<<") + 1)]}
+
+    left = staticmethod(lambda role: 9)
+    name = staticmethod(lambda role: role)
+    report = staticmethod(lambda: "")
+
+
+@pytest.fixture
+def reads(monkeypatch):
+    """How often the storage was asked for its open and closed jobs."""
+    counts = {"open_jobs": 0, "closed_jobs": 0}
+
+    def count(name, method):
+        def counted(*args):
+            counts[name] += 1
+            return method(*args)
+        monkeypatch.setattr(pipeline.JsonStorage, name, counted)
+    for name in counts:
+        count(name, getattr(pipeline.JsonStorage, name))
+    return counts
+
+
+def site_files(root):
+    return {str(p.relative_to(root)): p.read_bytes() for p in sorted((root / "_site").rglob("*")) if p.is_file()}
+
+
+def run_with_a_closed_job(feed, monkeypatch, reads):
+    """The last run closes one posting and finds a new one. Only its reads are counted."""
+    feed["good"] = [raw("gone"), raw("stays")]
+    pipeline.run()
+    feed["good"] = [raw("stays"), raw("new", title="RTL Design Engineer")]
+    for day in (1, 2, 3):
+        days_later(monkeypatch, day)
+        reads.update(open_jobs=0, closed_jobs=0)
+        pipeline.run()
+
+
+def assert_same_as_a_fresh_build(root, now):
+    written = site_files(root)
+    pipeline.publish(pipeline.open_storage(pipeline.DATA, pipeline.CACHE), SETTINGS, now)
+    assert site_files(root) == written
+    return json.loads(written["_site/data/closed.json"])
+
+
+@pytest.mark.parametrize("model", [False, True])
+def test_jobs_are_read_once_when_no_reading_was_saved(world, monkeypatch, reads, model):
+    feed, root = world
+    if model:
+        monkeypatch.setattr(pipeline, "Gemini", Model)  # it is asked, but fails
+    run_with_a_closed_job(feed, monkeypatch, reads)
+    # open: once to look up employers met on job boards, once for the list. closed: once to drop board copies, once for the trends.
+    assert reads == {"open_jobs": 2, "closed_jobs": 2}
+    closed = assert_same_as_a_fresh_build(root, NOW + timedelta(days=3))
+    assert [j["id"] for j in closed] == ["greenhouse-good:gone"] and closed[0]["living_usd"]
+
+
+def test_a_saved_reading_is_on_the_page_in_the_same_run(world, monkeypatch, reads):
+    feed, root = world
+    monkeypatch.setattr(Model, "answer", {"track": "FPGA/RTL", "level": "Mid", "fit": "Strong", "fit_reason": "VHDL work", "summary": "Writes VHDL."})
+    monkeypatch.setattr(pipeline, "Gemini", Model)
+    feed["good"] = [raw()]
+    days_later(monkeypatch, 0)
+    pipeline.run()
+    assert reads == {"open_jobs": 3, "closed_jobs": 3}  # one more of each than without a saved reading
+    detail = json.loads((root / "_site" / "data" / "details" / "greenhouse-good.json").read_text())["greenhouse-good:1"]
+    assert detail["fit"] == "Strong" and detail["summary"] == "Writes VHDL."
+    assert_same_as_a_fresh_build(root, NOW)
+
+
+def test_publish_reads_what_it_is_not_given(world, monkeypatch, reads):
+    feed, root = world
+    run_with_a_closed_job(feed, monkeypatch, reads)
+    storage, now = pipeline.open_storage(pipeline.DATA, pipeline.CACHE), NOW + timedelta(days=3)
+    written = site_files(root)
+    jobs = pipeline.publish(storage, SETTINGS, now)
+    assert site_files(root) == written
+    pipeline.publish(storage, SETTINGS, now, jobs)
+    assert site_files(root) == written

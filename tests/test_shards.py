@@ -633,7 +633,7 @@ def test_a_part_that_fails_after_the_first_page_marks_the_run_and_the_rest_is_sa
     shards.merge_page(lab.state, lab.results)
     bad = {"status": "failed", "note": "HTTP 500"}
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
-    monkeypatch.setattr(pipeline, "read_with_model", lambda *a: bad if part == "enrichment" else {"status": "ok", "note": ""})
+    monkeypatch.setattr(pipeline, "read_with_model", lambda *a: (bad if part == "enrichment" else {"status": "ok", "note": ""}, False))
     monkeypatch.setattr(pipeline.trends, "write_overview", lambda *a: ({}, bad if part == "gemini" else {"status": "ok", "note": ""}))
     if part == "jsearch":
         monkeypatch.setattr(pipeline, "fetch_jsearch", lambda *a: dict(bad))

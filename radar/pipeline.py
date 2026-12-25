@@ -614,9 +614,9 @@ def _save_board(storage, cid, investor, raws, read, settings, now, last_success=
 
 
 def read_with_model(storage, gemini, jobs, texts, settings, now):
-    """Let the small model read new postings and save what it found with the jobs. Returns a health entry."""
+    """Let the small model read new postings and save what it found with the jobs. Returns (health entry, whether any job was saved)."""
     if not gemini.key:
-        return {"status": "skipped", "note": "GEMINI_API_KEY is not set"}
+        return {"status": "skipped", "note": "GEMINI_API_KEY is not set"}, False
     readings, note = enrich.run([(j, texts[j["id"]]) for j in jobs if j["id"] in texts], gemini, settings, now, log)
     by_company = {}
     for job_id, reading in readings.items():
@@ -628,7 +628,7 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
                 job["ai"] = items[job["id"]]
                 enrich.apply(job)
         store.save(c.CLASSIFIER_VERSION)
-    return {"status": "failed" if texts and not readings and "HTTP" in note else "ok", "note": note}
+    return {"status": "failed" if texts and not readings and "HTTP" in note else "ok", "note": note}, bool(readings)
 
 
 def keep_unread(storage, jobs, texts):
@@ -749,9 +749,13 @@ def publish_applications(storage, out, now):
     return worked
 
 
-def publish(storage, settings, now, jobs=None, failed=None):
-    """Build the static site from site/ and the saved data. Only reads the storage. Adds to the list `failed` what could not be shown."""
+def publish(storage, settings, now, jobs=None, failed=None, closed=None):
+    """Build the static site from site/ and the saved data. Only reads the storage. Adds to the list `failed` what could not be shown.
+
+    `closed` is the result of closed_jobs for the same `jobs`.
+    """
     jobs = open_jobs(storage, settings, now) if jobs is None else jobs
+    closed = closed_jobs(storage, jobs, now) if closed is None else closed
     if SITE_OUT.exists():
         shutil.rmtree(SITE_OUT)
     shutil.copytree(SITE_SRC, SITE_OUT)
@@ -777,7 +781,7 @@ def publish(storage, settings, now, jobs=None, failed=None):
     save_json(out / "history.json", stats.load_history(storage), compact=True)
     save_json(out / "health.json", storage.load_doc("health"), compact=True)
     # The trends need no id, title or link. The Applications tab does, to name a job that has closed.
-    closed = [{k: j[k] for k in ("id", "title", "url", *trends.CLOSED_FIELDS) if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed_jobs(storage, jobs, now))]
+    closed = [{k: j[k] for k in ("id", "title", "url", *trends.CLOSED_FIELDS) if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed)]
     save_json(out / "closed.json", closed, compact=True)
     insights = storage.load_doc("insights")
     save_json(out / "insights.json", {**{k: insights.get(k) for k in ("overviews", "model", "generated_at", "collected_days")},
@@ -902,10 +906,11 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:
         with timing.phase("Gemini", storage) as notes:
-            features["enrichment"] = read_with_model(storage, gemini, jobs, texts, settings, now)
+            features["enrichment"], saved_readings = read_with_model(storage, gemini, jobs, texts, settings, now)
             notes += [f"{sum(gemini.sent.values())} requests", f"{sum(j['id'] in texts for j in jobs)} postings queued"]
-        with timing.phase("list the jobs again", storage):
-            jobs = open_jobs(storage, settings, now)
+        if saved_readings:
+            with timing.phase("list the jobs again", storage):
+                jobs = open_jobs(storage, settings, now)
     else:
         features["enrichment"] = skipped
     keep_unread(storage, jobs, texts)
@@ -939,7 +944,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     storage.save_doc("state", state)
     failed = [name for name in ("jsearch", "enrichment", "gemini", "telegram", "vectors") if (features.get(name) or {}).get("status") == "failed"]
     with timing.phase("build the page", storage):
-        publish(storage, settings, now, jobs, failed)
+        publish(storage, settings, now, jobs, failed, closed)
     if storage.name == "Postgres" and os.environ.get("GITHUB_ACTIONS"):
         # The data is in the database. This small file gives each scheduled run something to commit, which keeps the schedule
         # alive. Local runs leave it alone, so they never get in the way of git pull.
