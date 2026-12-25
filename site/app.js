@@ -1,5 +1,5 @@
 import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
-import { GREETINGS, NAME, nextLine } from "./lines.js";
+import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
 import { setupTrends } from "./trends.js";
 
@@ -646,7 +646,7 @@ function startTypewriters() {
   // Every word is laid out unseen in the same place, so the slot is always as wide as the widest one.
   $("slot").append(...[...new Set(GREETINGS)].map((word) => el("span", { class: "word sizer" }, `${word}!`)));
   let turn = -1;
-  typewriter($("greeting"), () => { turn = (turn + 1) % GREETINGS.length; return [GREETINGS[turn], GREETINGS[turn] === NAME ? 6000 : 3500]; }, { type: 90, erase: 50, still: true });
+  typewriter($("greeting"), () => { turn = (turn + 1) % GREETINGS.length; return [GREETINGS[turn], 3000]; }, { type: 90, erase: 50, still: true });
   typewriter($("line"), () => { const line = nextLine(); $("line-spoken").textContent = line; return [line, 10000]; });
 }
 

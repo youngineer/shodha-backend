@@ -76,8 +76,8 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .login .muted { margin-top: 16px; font-size: 14px; }
 
 /* header */
-.top { display: flex; align-items: center; gap: 28px; background: var(--head); color: var(--on-head); padding: 0 24px; min-height: 52px; }
-.top h1 { font-size: 19px; line-height: 1.2; font-weight: 750; font-stretch: 118%; }
+.top { position: relative; display: flex; align-items: center; gap: 28px; background: var(--head); color: var(--on-head); padding: 0 24px; min-height: 52px; }
+.top h1 { font-size: 19px; font-weight: 750; font-stretch: 118%; }
 .top h1, .top button { white-space: nowrap; }
 .top button { border: 0; border-radius: 0; background: none; min-height: 52px; color: var(--on-head-2); }
 .top button:hover { color: var(--on-head); }
@@ -91,8 +91,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .icons { display: flex; margin-right: -12px; }
 .top .icons button { display: grid; place-items: center; width: 44px; padding: 0; }
 .icons svg { width: 20px; height: 20px; fill: currentcolor; }
-.brand { flex: none; }
-.greeting { font-size: 13px; line-height: 1.3; color: var(--on-head-2); white-space: nowrap; }
+.greeting { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 17px; line-height: 52px; color: var(--on-head-2); white-space: nowrap; }
 .slot { display: inline-grid; color: var(--on-head); font-weight: 650; }
 .word { grid-area: 1 / 1; padding-right: 3px; }
 .sizer { visibility: hidden; }
@@ -216,10 +215,9 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 #foot { display: flex; align-items: center; gap: 0 20px; padding: 0 24px; min-height: 36px; border-top: 1px solid var(--line); background: var(--ground); font-size: 13px; color: var(--ink-2); }
 #foot button { border: 0; background: none; padding: 0; min-height: 36px; color: var(--green); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 #foot button:hover { text-decoration-thickness: 2px; }
-.typed, #sync { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.typed, #sync { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 15px; font-weight: 650; }
 .tools { display: flex; align-items: center; gap: 0 20px; white-space: nowrap; }
 #tools-button { display: none; }
-#sync { font-weight: 600; }
 #sync:empty, #sync:not(:empty) + .typed { display: none; } /* marks that are not synced take the place of the line */
 
 /* floating things: the only shadows on the page */
@@ -291,6 +289,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   input, select { font-size: 16px; } /* smaller text makes iPhones zoom in */
   .top { padding: 0 16px; gap: 14px; }
   .top h1 { font-size: 17px; }
+  .greeting { font-size: 15px; }
   .toolbar { padding: 8px 16px 12px; }
   .toolbar .row:first-child { display: grid; gap: 8px; }
   .regions { overflow-x: auto; justify-content: space-between; gap: 10px; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
@@ -344,15 +343,17 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 }
 
 /* phone header: greeting and account above, views and currency below */
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .top { flex-wrap: wrap; gap: 0 14px; }
-  .brand { flex: 1 0 calc(100% - 90px); display: flex; align-items: baseline; gap: 12px; }
+  .top h1 { flex: 1 0 calc(100% - 90px); }
+  .greeting { line-height: 44px; }
   .top button { min-height: 44px; }
   .tabs { order: 1; margin-left: -12px; }
   .top select { order: 1; border-color: transparent; }
 }
 
 @media (max-width: 359px) {
+  .typed, #sync { font-size: 14px; }
   .views { gap: 8px; }
   .views button { font-size: 14px; }
   .views .n { font-size: 12px; }
