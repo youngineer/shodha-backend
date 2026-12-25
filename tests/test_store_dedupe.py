@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from radar.dedupe import merge
+from radar.dedupe import merge, merge_closed
 from radar.http import FetchError, Http, LaneStopped
 from radar.sources.workday import ext_id
 from radar.store import mark_missing, mark_seen
@@ -50,6 +50,55 @@ def test_separate_openings_in_one_employer_feed_are_kept():
 def test_two_jsearch_copies_prefer_the_direct_link():
     out = merge([jsearch_copy(), jsearch_copy(id="jsearch:b", url="https://imc.example/x", direct_link=True)])
     assert [j["url"] for j in out] == ["https://imc.example/x"]
+
+
+CLOSED = "2026-12-22T00:00:00Z"
+
+
+def test_closed_copies_count_once():
+    out = merge_closed([jsearch_copy(closed_at="2026-12-23T00:00:00Z"), job(closed_at=CLOSED)], [])
+    assert [(j["id"], j["closed_at"]) for j in out] == [("greenhouse-imc:1", CLOSED)]
+
+
+def test_closed_copy_of_an_open_job_is_left_out():
+    assert merge_closed([jsearch_copy(closed_at=CLOSED)], [job()]) == []
+
+
+def test_a_job_the_employer_closed_stays_even_if_a_copy_is_open():
+    assert len(merge_closed([job(closed_at=CLOSED)], [jsearch_copy()])) == 1
+
+
+def test_an_open_job_hides_only_one_closed_a16z_opening():
+    closed = [job(id=f"a16z:{n}", source="a16z", url=f"https://a16z.example/{n}", closed_at=CLOSED) for n in (1, 2, 3)]
+    assert len(merge_closed(closed, [job()])) == 2
+
+
+def test_closing_late_does_not_make_listings_overlap():
+    old = jsearch_copy(first_seen="2026-11-01T00:00:00Z", last_seen="2026-12-01", closed_at="2026-12-23T00:00:00Z")
+    assert len(merge_closed([old], [job(first_seen="2026-12-15T00:00:00Z")])) == 1
+
+
+def test_closed_aggregator_copies_keep_the_last_closing_date():
+    out = merge_closed([jsearch_copy(direct_link=True, closed_at="2026-12-21T00:00:00Z"),
+                        jsearch_copy(id="jsearch:b", url="https://other.example/x", closed_at=CLOSED)], [])
+    assert [j["closed_at"] for j in out] == [CLOSED]
+
+
+def test_a_copy_of_an_open_job_is_not_folded_into_another_closed_one():
+    copy = jsearch_copy(url="https://imc.example/jobs/2", first_seen="2026-06-01T00:00:00Z", closed_at=CLOSED)
+    out = merge_closed([copy, job(closed_at=CLOSED)], [job(id="greenhouse-imc:2", url="https://imc.example/jobs/2")])
+    assert [(j["id"], j["first_seen"]) for j in out] == [("greenhouse-imc:1", "2026-12-20T00:00:00Z")]
+
+
+def test_unknown_employers_are_not_the_same_company():
+    jobs = [jsearch_copy(id=f"jsearch:{n}", company="Unknown employer", url=f"https://x.example/{n}", closed_at=CLOSED) for n in "ab"]
+    assert len(merge_closed(jobs, [])) == 2
+
+
+def test_the_same_title_at_another_time_is_a_new_opening():
+    old = {"first_seen": "2026-01-01T00:00:00Z", "closed_at": "2026-02-01T00:00:00Z"}
+    assert len(merge_closed([jsearch_copy(**old)], [job()])) == 1
+    assert len(merge_closed([jsearch_copy(**old), job(closed_at=CLOSED)], [])) == 2
 
 
 def test_job_closes_after_three_days_of_successful_fetches():

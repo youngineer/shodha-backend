@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from . import classify as c
 from . import boards, enrich, notify, pay, stats, trends, workmode, worth
-from .dedupe import AGGREGATORS, listing_keys, merge, norm_company
+from .dedupe import AGGREGATORS, listing_keys, merge, merge_closed, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
@@ -445,6 +445,11 @@ def open_jobs(storage, settings, now):
     return sorted(newest, key=lambda j: -j["score"])
 
 
+def closed_jobs(storage, jobs, now):
+    """Closed jobs for Market trends, each posting once. `jobs` is the result of open_jobs."""
+    return merge_closed(storage.closed_jobs(iso(now - timedelta(days=2 * trends.WINDOWS["yearly"]))), jobs)
+
+
 _TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years", "years_by_degree",
                  "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "last_seen", "opened_at", "desc_complete", "old", "unlisted", "trends_only", "for_me", "score", "points",
                  "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", "fit", *worth.TABLE_KEYS)
@@ -476,8 +481,7 @@ def publish(storage, settings, now, jobs=None):
         save_json(out / "details" / f"{group}.json", items, compact=True)
     save_json(out / "history.json", stats.load_history(storage), compact=True)
     save_json(out / "health.json", storage.load_doc("health"), compact=True)
-    since = iso(now - timedelta(days=2 * trends.WINDOWS["yearly"]))
-    closed = [{k: j[k] for k in trends.CLOSED_FIELDS if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, storage.closed_jobs(since))]
+    closed = [{k: j[k] for k in trends.CLOSED_FIELDS if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed_jobs(storage, jobs, now))]
     save_json(out / "closed.json", closed, compact=True)
     insights = storage.load_doc("insights")
     save_json(out / "insights.json", {**{k: insights.get(k) for k in ("overviews", "model", "generated_at", "collected_days")},
@@ -531,7 +535,7 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
         features["enrichment"] = skipped
 
     stats.save_snapshot(storage, jobs, now.date().isoformat())
-    closed = storage.closed_jobs(iso(now - timedelta(days=2 * trends.WINDOWS["yearly"])))
+    closed = closed_jobs(storage, jobs, now)
     figures = trends.compute(jobs + closed, now, state["first_run_at"])
     added = sum(j["first_seen"] == iso(now) for j in jobs)
     insights = storage.load_doc("insights")

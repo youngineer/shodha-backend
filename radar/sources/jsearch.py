@@ -3,6 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import requests
 
+from ..dedupe import UNKNOWN_EMPLOYER
 from ..geo import country_name
 from ..pay import make, period_of
 from ..util import html_to_text, redact
@@ -107,7 +108,7 @@ def _raw_job(item):
     description = html_to_text(item.get("job_description"))
     return {
         "ext_id": item["job_id"],
-        "company": (item.get("employer_name") or "Unknown employer").strip()[:120],
+        "company": (item.get("employer_name") or UNKNOWN_EMPLOYER).strip()[:120],
         "title": (item.get("job_title") or "").strip()[:200],
         "url": link,
         "direct_link": is_direct,
