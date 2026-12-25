@@ -9,7 +9,7 @@ living costs, work visa), the whole job on the right, and Apply, Save, Applied a
 Marking a job moves on to the next one, so the list works like an inbox. Below 1200px a job opens in place of the table, and on a phone each row is a short block.
 
 **Frame:** the header and the footer never move, only the middle scrolls. They take part in the page grid instead of floating over it, so nothing can hide behind them.
-The header greets the owner by name under the title, and holds the account: sign-out is an icon next to the theme switch. Under 480px it takes two rows, greeting and account above, views and currency below.
+The header greets the owner by name in its middle, and holds the account: sign-out is an icon next to the theme switch. Under 600px it takes two rows, greeting and account above, views and currency below.
 The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 10 seconds. A notice about marks that are not synced takes its place.
 
 **Colour:** from a circuit board, because the first-choice jobs are FPGA jobs.

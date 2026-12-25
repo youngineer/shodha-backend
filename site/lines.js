@@ -1,6 +1,6 @@
 // Words for the two typewriters. Footer lines have no quotation marks, no names and no first person,
 // and stay under 40 characters so that they fit on a phone.
-export const NAME = "Kartik";
+const NAME = "Kartik";
 const CHEERS = ["King", "Champ", "Legend", "Boss", "Ace", "Pro"];
 // The name comes back after every second cheer.
 export const GREETINGS = CHEERS.flatMap((word, i) => (i % 2 ? [word] : [NAME, word]));
