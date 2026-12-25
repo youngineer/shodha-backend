@@ -79,11 +79,11 @@ def test_copy_all(storage, tmp_path):
 
 def test_an_unreachable_database_gives_a_clear_error_without_the_address(monkeypatch):
     def refuse(*a, **k):
-        raise psycopg.OperationalError("connection to server at secret-host.example, user avnadmin failed")
+        raise psycopg.OperationalError("connection to server at secret-host.example, user made-up-user failed")
     monkeypatch.setattr(psycopg, "connect", refuse)
     with pytest.raises(st.StorageError) as err:
         st.PostgresStorage("postgres://u:pw@secret-host.example/db", sleep=lambda s: None)
-    assert "secret-host" not in str(err.value) and "Aiven" in str(err.value)
+    assert "secret-host" not in str(err.value) and "Layerbase" in str(err.value)
     assert "pw" not in redact("failed: postgres://u:pw@secret-host.example:123/db?sslmode=require")
 
 

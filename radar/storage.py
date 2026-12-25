@@ -160,7 +160,7 @@ class PostgresStorage:
             except psycopg.OperationalError:
                 if attempt < 2:
                     self._sleep(5 * (attempt + 1))
-        raise StorageError("The database did not answer. If Aiven powered it off, turn it on in the Aiven console. "
+        raise StorageError("The database did not answer. If it is asleep or stopped, start it in the Layerbase console. "
                            "Otherwise check DB_SERVICE_URI.")
 
     def _run(self, work, write=True):
