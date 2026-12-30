@@ -99,15 +99,24 @@ export const money = (usd) => short(convert(usd, "USD") ?? usd, rates[chosen] ? 
 
 // ---------------------------------------------------------------- tooltip
 
-export function showTip(event, title, lines = []) {
+function openTip(x, y, bottom, gap, cls, ...content) {
   const tip = $("tip");
-  tip.replaceChildren(el("b", {}, title), ...lines.map((line) => el("div", {}, line)));
+  tip.className = cls;
+  tip.replaceChildren(...content);
   tip.hidden = false;
+  const above = y - tip.offsetHeight - gap;
+  tip.style.left = `${Math.max(6, Math.min(x + 12, innerWidth - tip.offsetWidth - 8))}px`;
+  tip.style.top = `${above < 6 ? bottom + gap : above}px`;
+}
+export function showTip(event, title, lines = []) {
   const box = event.currentTarget.getBoundingClientRect();
   const x = event.clientX || box.left + box.width / 2, y = event.clientY || box.top;
-  const above = y - tip.offsetHeight - 10;
-  tip.style.left = `${Math.max(6, Math.min(x + 12, innerWidth - tip.offsetWidth - 8))}px`;
-  tip.style.top = `${above < 6 ? Math.max(y, box.bottom) + 10 : above}px`;
+  openTip(x, y, Math.max(y, box.bottom), 10, "", el("b", {}, title), ...lines.map((line) => el("div", {}, line)));
+}
+// A larger block next to a whole row, which stays readable itself.
+export function showCard(row, x, ...content) {
+  const box = row.getBoundingClientRect();
+  openTip(x ?? box.left + 12, box.top, box.bottom, 4, "card", ...content);
 }
 export const hideTip = () => { $("tip").hidden = true; };
 export const tipEvents = (title, lines) => ({

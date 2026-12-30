@@ -1,4 +1,4 @@
-import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
+import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showCard, showTip, store, timeText, wide } from "./lib.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
 import { openTrends, setupTrends } from "./trends.js";
@@ -70,7 +70,8 @@ const isNew = (j) => Boolean(lastVisit) && Date.parse(j.first_seen) > Date.parse
 // key: [label, value, first direction, name when ascending, name when descending]
 const SORTS = {
   score: ["Score", (j) => j.score, -1, "Lowest first", "Highest first"],
-  first_seen: ["First seen", (j) => j.first_seen, -1, "Oldest first", "Newest first"],
+  posted: ["Date posted", (j) => j.posted_at || j.first_seen, -1, "Oldest first", "Newest first"], // the day we found it when the posting has no date
+  first_seen: ["Date found", (j) => j.first_seen, -1, "Oldest first", "Newest first"],
   // Compared in US dollars a year, so the order is the same in every currency. Unknown values come last in both directions.
   salary: ["Salary", (j) => j.salary_usd_annual_est, -1, "Low to high", "High to low"],
   value: ["Pay after living costs", (j) => j.value_points, -1, "Least left first", "Most left first"],
@@ -89,9 +90,7 @@ const COLUMNS = [
   ["title", "Job", ""],
   ["score", "Fit", "How well it fits you, out of 100"],
   ["salary", "Salary", "A year, before tax, as the posting states it"],
-  ["value", "Left over", "Of every 100 earned after tax, how many are left after living costs"],
-  ["living", "Living costs", "Estimated yearly costs of one person living there"],
-  ["path", "Work visa", "What the posting says, or an estimate from the country's visa rules"],
+  ["posted", "Posted", "When the employer posted it, and when this page found it"],
 ];
 
 // ---------------------------------------------------------------- filtering
@@ -171,23 +170,41 @@ function cell(name, main, sub, known = true) {
 
 const visaWords = (job) => { const [words, estimated] = VISA_PATH[job.visa_path] || []; return words && words + (estimated ? " (estimate)" : ""); };
 
-function visaCell(job) {
-  const [words, estimated] = VISA_PATH[job.visa_path] || [];
-  return words ? cell("path", words, estimated ? `Estimate, ${job.visa_route}` : job.visa_path === "home" ? "" : "Says the posting") : cell("path", "Not stated", "", false);
+// What the row leaves out: what is left of the pay, what living there costs, and the work visa.
+function hoverCard(job) {
+  const [visa, estimated] = VISA_PATH[job.visa_path] || [];
+  const left = job.take_home_usd - job.living_usd;
+  const row = (name, value, note) => [el("dt", {}, name), el("dd", {}, value, note ? el("span", { class: "note" }, note) : "")];
+  return el("dl", {},
+    ...(job.value_tier ? row("Left over", el("span", {}, tierBadge(job), ` ${money(left)} a year`), left > 0 ? `${job.value_points} of every 100 earned after tax` : "The pay does not cover the living costs")
+      : row("Left over", "Not known", job.living_usd ? "The posting states no pay to compare" : "No living costs to compare with")),
+    ...(job.living_usd ? row("Living costs", `About ${money(job.living_usd)} a year`, `One person, ${job.living_place || placeText(job)}${job.value_tier ? `. Pay after tax covers it ${covers(job)}` : ""}`)
+      : row("Living costs", "Not known")),
+    ...row("Work visa", visa || "Not stated", estimated ? `Our estimate, ${job.visa_route}` : visa && job.visa_path !== "home" ? "Says the posting" : ""));
+}
+
+// The pointer has to rest on a row for a moment, so that crossing the list does not flash a block for every job.
+let cardTimer, cardByKeys = false;
+function hideCard() { clearTimeout(cardTimer); hideTip(); }
+function planCard(job, row, x) {
+  hideCard();
+  cardByKeys = x === undefined;
+  cardTimer = setTimeout(() => { if (row.isConnected) showCard(row, x, hoverCard(job)); }, 150);
 }
 
 function listItem(job) {
   const paid = job.salary_raw !== undefined;
-  return el("tr", { role: "row", class: "item", "aria-current": String(job === current) },
+  const { posted_at: posted, first_seen: found } = job;
+  return el("tr", { role: "row", class: "item", "aria-current": String(job === current),
+    onpointerenter: (e) => { if (e.pointerType !== "touch") planCard(job, e.currentTarget, e.clientX); }, onpointerleave: hideCard, onclick: hideCard,
+    onfocusin: (e) => { if (e.target.matches(":focus-visible")) planCard(job, e.currentTarget); }, onfocusout: hideCard },
     el("th", { role: "rowheader", scope: "row", class: "c-title" },
       el("button", { type: "button", class: "item-title", "data-id": job.id, onclick: () => openJob(job) }, job.title),
       el("span", { class: "item-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${job.countries.length > 1 ? ` +${job.countries.length - 1}` : ""}`),
       facts(job)),
     el("td", { role: "cell", class: "c-score" }, String(job.score)),
     paid ? cell("salary", payText(job), job.salary_usd_annual_est ? "" : "As stated") : cell("salary", "Not stated", "", false),
-    job.value_tier ? cell("value", tierBadge(job)) : cell("value", "No pay to compare", "", false),
-    job.living_usd ? cell("living", money(job.living_usd), job.value_tier ? `Pay covers ${covers(job)}` : "") : cell("living", "Not known", "", false),
-    visaCell(job));
+    cell("posted", posted ? dateText(posted) : "Not stated", `Found ${dateText(found)}`, Boolean(posted)));
 }
 
 function sortBy(key) {
@@ -229,6 +246,7 @@ function emptyMessage() {
 function pressed(id, on) { $(id).setAttribute("aria-pressed", String(on)); }
 
 function renderJobs() {
+  hideCard();
   const list = sortedJobs();
   const focused = document.activeElement?.dataset?.id;
   $("regions").replaceChildren(...["", ...REGIONS].map((r) => el("button", { type: "button", "aria-pressed": String(state.region === r), onclick: () => { state.region = r; refresh(); $("regions").children[["", ...REGIONS].indexOf(r)].focus(); } },
@@ -563,6 +581,7 @@ function toast(text, undo) {
 
 // Shortcuts work only while the list or the reader has the focus, so they never catch normal typing.
 function onKey(event) {
+  if (event.key === "Escape") hideCard();
   if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("select, input")) return;
   const mark = { s: "saved", a: "applied", h: "hidden" }[event.key.toLowerCase()];
   if (mark && current) { event.preventDefault(); setMark(current, mark); return; }
@@ -637,6 +656,7 @@ function setupJobs() {
   let timer;
   $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
   $("list").addEventListener("keydown", onKey);
+  document.addEventListener("scroll", () => { if (!cardByKeys) hideCard(); }, { capture: true, passive: true }); // the arrow keys scroll the list themselves
   $("reader").addEventListener("keydown", onKey);
   $("csv").addEventListener("click", exportCsv);
   $("marks-export").addEventListener("click", () => download("job-radar-marks.json", JSON.stringify({ exported_at: new Date().toISOString(), marks }, null, 1), "application/json"));
@@ -698,7 +718,7 @@ function startTypewriters() {
   $("slot").append(...[...new Set(GREETINGS)].map((word) => el("span", { class: "word sizer" }, `${word}!`)));
   let turn = -1;
   typewriter($("greeting"), () => { turn = (turn + 1) % GREETINGS.length; return [GREETINGS[turn], 3000]; }, { type: 90, erase: 50, still: true });
-  typewriter($("line"), () => { const line = nextLine(); $("line-spoken").textContent = line; return [line, 10000]; });
+  typewriter($("line"), () => { const line = nextLine(); $("line-spoken").textContent = line; return [line, 5000]; }, { type: 25, erase: 12 });
 }
 
 function setupPage() {

@@ -135,7 +135,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .sort button { min-height: 32px; }
 .jobs-table, .jobs-table tbody { display: block; }
 .jobs-table thead { display: block; position: sticky; top: 0; z-index: 1; background: var(--ground); border-bottom: 1px solid var(--line); }
-.jobs-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 30px 110px 84px 94px 124px; gap: 0 12px; padding: 0 16px 0 24px; }
+.jobs-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 30px 124px 132px; gap: 0 12px; padding: 0 16px 0 24px; }
 .jobs-table th, .jobs-table td { padding: 0; font-weight: 400; text-align: left; }
 .jobs-table .c-score { text-align: right; }
 .jobs-table thead button { min-height: 36px; border: 0; background: none; padding: 0; font-size: 13px; color: var(--ink-2); text-align: inherit; white-space: nowrap; }
@@ -242,6 +242,12 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 .toast button { flex: none; border-color: currentcolor; background: none; }
 .toast :focus-visible { outline-color: var(--paper); }
 #tip { position: fixed; z-index: 6; pointer-events: none; padding: 8px 12px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 13px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+/* the hover block of a job: paper instead of ink, because the coloured rating has to stay readable on it */
+#tip.card { width: min(340px, calc(100vw - 16px)); padding: 14px 16px; border: 1px solid var(--edge); background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.45; }
+#tip dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 14px; }
+#tip dt { color: var(--ink-2); }
+#tip dd { font-weight: 600; }
+#tip .note { display: block; margin: 0; font-size: 13px; font-weight: 400; color: var(--ink-2); }
 @media (prefers-reduced-motion: no-preference) {
   .toast { animation: rise .16s ease-out; }
   @keyframes rise { from { transform: translate(-50%, 8px); opacity: 0; } }
@@ -257,10 +263,6 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .reader { min-height: 0; border-left: 1px solid var(--line); }
   .reader-body { flex: 1; }
   .item-title { scroll-margin: 48px 0 60px; }
-}
-
-@media (min-width: 1440px), (min-width: 700px) and (max-width: 1199px) {
-  .jobs-table tr { grid-template-columns: minmax(0, 1fr) 30px 110px 84px 94px 146px; }
 }
 
 @media (min-width: 1200px) and (max-width: 1439px) {
@@ -331,13 +333,13 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .item .c-score { flex: none; width: 34px; align-self: flex-start; }
   .item td.unknown { display: none; }
   .item .main, .item .sub { display: inline; font-size: 13px; }
-  .item .c-salary, .item .c-value { order: -1; }
+  .item .c-salary { order: -1; }
   .item .c-title, .item .c-score { order: -2; }
-  .item .c-living .main::before { content: "Living costs "; font-weight: 400; color: var(--ink-2); }
-  .item .c-living .sub { display: none; }
-  .item .c-path .sub { margin-left: 4px; }
-  .item .c-path .sub::before { content: "("; }
-  .item .c-path .sub::after { content: ")"; }
+  .item .c-posted .main::before { content: "Posted "; font-weight: 400; color: var(--ink-2); }
+  .item .c-posted .sub { margin-left: 8px; }
+  .item td.c-posted.unknown { display: block; } /* without a posting date, the day it was found still counts */
+  .item .c-posted.unknown .main { display: none; }
+  .item .c-posted.unknown .sub { margin-left: 0; }
   #foot { flex-wrap: wrap; }
   #tools-button { display: block; }
   .tools:not(.open) { display: none; }

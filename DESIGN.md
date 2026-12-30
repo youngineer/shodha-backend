@@ -4,13 +4,14 @@
 
 **Dials:** ENERGY 1, RHYTHM 2, MOTION 2. A calm tool that is opened several times a day.
 
-**Shape:** shortlist and reader. A table on the left with the figures that decide between two jobs (fit, salary, what is left of it,
-living costs, work visa), the whole job on the right, and Apply, Save, Applied and Hide always in the same place. Every column heading sorts.
+**Shape:** shortlist and reader. A table on the left with the figures that decide between two jobs (fit, salary, and when it was posted
+and found), the whole job on the right, and Apply, Save, Applied and Hide always in the same place. Every column heading sorts.
+Resting on a row, or reaching it with the keyboard, opens a small block with what is left of the pay, the living costs and the work visa. Touch screens have no hover, so there the open job shows them.
 Marking a job moves on to the next one, so the list works like an inbox. Below 1200px a job opens in place of the table, and on a phone each row is a short block.
 
 **Frame:** the header and the footer never move, only the middle scrolls. They take part in the page grid instead of floating over it, so nothing can hide behind them.
 The header greets the owner by name in its middle, and holds the account: sign-out is an icon next to the theme switch. Under 720px it takes two rows, greeting and account above, views and currency below.
-The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 10 seconds. A notice about marks that are not synced takes its place.
+The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 5 seconds. A notice about marks that are not synced takes its place.
 
 **Colour:** from a circuit board, because the first-choice jobs are FPGA jobs.
 
@@ -34,7 +35,7 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 **Type:** Archivo, self-hosted (SIL Open Font License). Its width axis gives wide titles and normal-width text from one file, and its figures line up in columns.
 
 **Rules**
-- Flat surfaces. Only things that float (dialog, message, chart tooltip) have a shadow.
+- Flat surfaces. Only things that float (dialog, message, tooltip, hover block) have a shadow.
 - One corner radius, 4px. No pills or cards inside cards.
 - In the list only work mode and the tier have a box. Every other fact stays plain text.
 - Money follows one switch in the header (USD, INR, SGD). The reader still quotes the pay as the posting states it.
