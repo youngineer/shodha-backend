@@ -47,6 +47,8 @@ def eightfold_row(n):
 
 def eightfold_page(total):
     def answer(url, _):
+        if url.endswith("/careers"):
+            return "<html>"
         start = offset_of(url, "start")
         return {"status": 200, "data": {"positions": [eightfold_row(n) for n in range(start, min(start + 10, total))], "count": answer.says}}
     answer.says = total

@@ -13,6 +13,7 @@ from .robots import Rules
 from .util import redact
 
 USER_AGENT = "Mozilla/5.0 (compatible; job-radar/1.0)"
+_WAF_PAGE = re.compile(r"awsWafCookieDomainList|AwsWafIntegration|AwsWafCaptcha|token\.awswaf\.com", re.I)
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -39,7 +40,21 @@ class Challenged(LaneStopped):
         self.host, self.retry_after, self.evidence = host, retry_after, evidence
 
 
-_SHOWN_HEADERS = ("cf-mitigated", "cf-ray", "server", "retry-after", "content-type", "content-length", "location", "x-wd-request-id")
+_SHOWN_HEADERS = ("x-amzn-waf-action", "allow", "x-cache", "cf-mitigated", "cf-ray", "server", "retry-after", "content-type", "content-length", "location", "x-wd-request-id")
+
+
+def challenge(response):
+    """Which bot check answered instead of the site, or an empty text.
+
+    AWS WAF sends a CAPTCHA as HTTP 405 and a silent challenge as 202, both named in a header:
+    https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge-actions.html
+    """
+    if response.headers.get("cf-mitigated") == "challenge":
+        return "bot challenge"
+    action = (response.headers.get("x-amzn-waf-action") or "").lower()
+    if not action and response.status_code in (202, 405) and _WAF_PAGE.search(getattr(response, "text", "") or ""):
+        action = "challenge" if response.status_code == 202 else "captcha"
+    return f"AWS WAF bot challenge ({action})" if action in ("captcha", "challenge") else ""
 
 
 def seconds_to_wait(value):
@@ -77,19 +92,22 @@ class RobotsDenied(FetchError):
 class Http:
     """Polite client. With obey_robots, every request is checked against the host's robots.txt first.
 
-    A bot challenge (Cloudflare's cf-mitigated header) is never something to work around.
+    A bot challenge (see challenge()) is never something to work around.
     On a shared host we wait, retry a little, then stop using it for the run. On a platform in `tenant_lanes` every employer
     has a host of its own: one refusal stops that host only, at once, and `on_challenge` is told. Requests to the platform still
     take turns. When several different employers in a row refuse, the whole platform is left alone for this run.
+    `platforms` maps hosts to a lane, for platforms whose employers use domains of their own: {"jobs.nvidia.com": "eightfold"}.
     """
 
-    def __init__(self, config, sleep=time.sleep, clock=time.monotonic, obey_robots=False, on_challenge=None, robots=None):
+    def __init__(self, config, sleep=time.sleep, clock=time.monotonic, obey_robots=False, on_challenge=None, robots=None, platforms=None):
         self._obey_robots = obey_robots
         self.robots_text = dict(robots or {})  # {host: text}, kept by the caller between runs
         self._robots = {host: Rules(text) for host, text in self.robots_text.items()}
         self.on_challenge = on_challenge
         self.tenant_lanes = set(config.get("tenant_lanes", ()))
-        self.tenant_limit = config.get("tenants_before_pause", 4)
+        self.tenant_limits = {"default": 4, **config.get("tenants_before_pause", {})}
+        self.platforms = dict(platforms or {})
+        self.rests = config.get("rest_between_employers", {})
         self._refused, self._in_a_row = {}, {}  # hosts that refused, and how many different ones in a row per lane
         self.challenge_wait = config["challenge_wait_seconds"]
         self.challenge_limit = config["challenges_before_stopping"]
@@ -106,6 +124,8 @@ class Http:
     def _lane(self, url):
         """Hosts sharing a platform share a lane: Workday limits per caller, not per tenant."""
         host = urlsplit(url).hostname or ""
+        if host in self.platforms:
+            return self.platforms[host], self.delays.get(self.platforms[host], self.delays["default"])
         for other, main in SAME_PLATFORM.items():
             if host.endswith(other) and main in self.delays:
                 return main, self.delays[main]
@@ -119,14 +139,22 @@ class Http:
         """Requests in the same lane must never overlap."""
         return self._lane(url)[0]
 
+    def _limit(self, lane):
+        return self.tenant_limits.get(lane, self.tenant_limits["default"])
+
+    def rest(self, url):
+        """Keep the platform quiet for a while before the next employer on it."""
+        if seconds := self.rests.get(self.lane(url)):
+            self._hold(url, seconds * (1 + random.uniform(0, self.jitter)))
+
     def stopped(self, url):
         lane, host = self._lane(url)[0], urlsplit(url).hostname
-        return host in self._refused or len(self._in_a_row.get(lane, ())) >= self.tenant_limit or self._challenges.get(lane, 0) >= self.challenge_limit
+        return host in self._refused or len(self._in_a_row.get(lane, ())) >= self._limit(lane) or self._challenges.get(lane, 0) >= self.challenge_limit
 
-    def _refuse(self, url, response):
+    def _refuse(self, url, response, problem):
         """An employer's host said no. Remember it, tell the caller and give up on this host."""
         lane, host = self._lane(url)[0], urlsplit(url).hostname
-        error = Challenged(f"{host}: bot challenge (HTTP {response.status_code}), not asked again in this run", response.status_code, host,
+        error = Challenged(f"{host}: {problem} (HTTP {response.status_code}), not asked again in this run", response.status_code, host,
                            seconds_to_wait(response.headers.get("Retry-After")), describe_refusal(response))
         with self._lock:
             self._refused[host] = error
@@ -183,10 +211,10 @@ class Http:
         self.require_allowed(url)
         return self._request(method, url, lambda r: r.json(), **kwargs)
 
-    def get_text(self, url):
+    def get_text(self, url, headers=None):
         """A web page or XML file."""
         self.require_allowed(url)
-        return self._request("GET", url, _decode, headers={"Accept": "text/html, application/xml;q=0.9, */*;q=0.5"})
+        return self._request("GET", url, _decode, headers={"Accept": "text/html, application/xml;q=0.9, */*;q=0.5", **(headers or {})})
 
     def _request(self, method, url, read, **kwargs):
         where = f"{method} {urlsplit(url).hostname}{urlsplit(url).path}"
@@ -197,7 +225,7 @@ class Http:
             if host in self._refused:
                 raise LaneStopped(f"{host}: left alone for this run after a bot challenge", 429)
             if self.stopped(url):
-                raise LaneStopped(f"{lane}: paused for this run, {f'{self.tenant_limit} employers in a row' if tenant else 'it'} answered with bot challenges", 429)
+                raise LaneStopped(f"{lane}: paused for this run, {f'{self._limit(lane)} employers in a row' if tenant else 'it'} answered with bot challenges", 429)
             self._wait_turn(url)
             status, retry_after = None, None
             try:
@@ -210,14 +238,15 @@ class Http:
                         if not url.endswith("/robots.txt"):  # it is often served even where the jobs are not
                             self._in_a_row.pop(lane, None)
                     return data
-                if tenant and (status == 429 or response.headers.get("cf-mitigated") == "challenge"):
-                    self._refuse(url, response)
-                if response.headers.get("cf-mitigated") == "challenge":
+                challenged = challenge(response)
+                if tenant and (status == 429 or challenged):
+                    self._refuse(url, response, challenged or "too many requests")
+                if challenged:
                     with self._lock:
                         self._challenges[lane] = self._challenges.get(lane, 0) + 1
                         count = self._challenges[lane]
                     self._hold(url, self.challenge_wait * min(count, 4))
-                    problem = "bot challenge"
+                    problem = challenged
                     continue
                 retry_after = response.headers.get("Retry-After")
                 problem = f"HTTP {status}"

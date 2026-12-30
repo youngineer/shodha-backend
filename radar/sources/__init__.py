@@ -7,8 +7,12 @@ Where the feed states them it also has work_mode (the feed's own word) and salar
 
 Adapters with a describe() list jobs without their text. The pipeline then asks for the text of relevant titles only.
 """
+from urllib.parse import urlsplit
+
 from . import (ashby, avature, bamboohr, breezy, bytedance, careersgov, eightfold, google, grab, greenhouse, hackernews, jazzhr, jobvite, lever, oracle,
                personio, phenom, recruitee, shopee, sitemap, smartrecruiters, successfactors, taleo, teamtailor, tokyodev, workable, workday)
+
+LISTED_IN_STEPS = ("workday", "eightfold")  # their fetch() takes a tenants.Board and continues where the last run stopped
 
 ADAPTERS = {"greenhouse": greenhouse, "workday": workday, "lever": lever, "ashby": ashby,
             "smartrecruiters": smartrecruiters, "successfactors": successfactors}
@@ -40,3 +44,8 @@ def api_url(company):
         return f"https://{lever.HOSTS[company.get('instance', 'global')]}/"
     return {"greenhouse": "https://boards-api.greenhouse.io/", "ashby": "https://api.ashbyhq.com/",
             "smartrecruiters": "https://api.smartrecruiters.com/"}[source]
+
+
+def platforms(companies):
+    """{host: platform} for employers that use a domain of their own on a platform that counts all our requests together."""
+    return {urlsplit(api_url(x)).hostname: x["source"] for x in companies if x["source"] == "eightfold"}

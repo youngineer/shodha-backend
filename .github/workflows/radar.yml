@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 120 # 55 for reading, up to 30 waiting for a run on another computer, the rest for the tests, the model and the page
     permissions:
       contents: write # commit data/
     steps:

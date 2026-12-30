@@ -20,7 +20,7 @@ def check(source, parts):
     """Test a feed with one live request and print the config entry to add."""
     from .classify import track_from_title
     from .http import FetchError, Http
-    from .sources import ADAPTERS
+    from .sources import ADAPTERS, LISTED_IN_STEPS, platforms
     from .tenants import Board
 
     settings = load_config("settings.json")
@@ -30,8 +30,8 @@ def check(source, parts):
         sys.exit(f"usage: python -m radar check {source} {USAGE[source]}")
     pages = iter([False])
     try:
-        one_page = [Board(out_of_time=lambda: next(pages, True))] if source == "workday" else []
-        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"], obey_robots=True), settings.get(source), *one_page)
+        one_page = [Board(out_of_time=lambda: next(pages, True))] if source in LISTED_IN_STEPS else []
+        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"], obey_robots=True, platforms=platforms([company])), settings.get(source), *one_page)
     except FetchError as exc:
         sys.exit(f"FAILED: {exc}")
     relevant = [j for j in jobs if track_from_title(j["title"])]

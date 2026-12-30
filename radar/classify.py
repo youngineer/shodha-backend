@@ -30,6 +30,15 @@ _NOT_A_JOB_FOR_US = _rx(
     r"technician|category manager|commodity manager|public policy|communications manager|"
     r"solutions? (?:consultant|sales)|partner manager|operations associate|legal)\b"
 )
+_BUSINESS = _rx(
+    r"\b(?:financ\w+|controlling|pricing|m&a|compensation|total rewards|talent|employee relations|communications?|kommunik\w+|pr specialist|go-to-market|"
+    r"(?:account|contract|order|vendor|risk|facility) management|(?:revenue|business) operations|business controls|scm|logistics?|purchasing|trade compliance|"
+    r"industry development|real estate|environment\w* (?:health|safety)|(?:operations?|production|line|strategic) plann\w+|pmo|strategy)\b"
+)
+_TECHNICAL = _rx(
+    r"\b(?:engineer\w*|ing[ée]nieur\w*|architect\w*|developer|entwickler|scientist|research\w*|software|hardware|design\w*|verification|data|analytics|security|cloud|"
+    r"infrastructure|network\w*|wireless|embedded|systems?|r&d|ai|ml|robotics)\b"
+)
 _FPGA = _rx(r"\b(?:fpgas?|cplds?)\b")
 _RTL = _rx(
     r"\b(?:rtl|verilog|vhdl|system\s?verilog|digital (?:logic |ic |circuit |hardware |design|ip )|digital design|logic design\w*|digital (?:asic )?engineer|"
@@ -80,6 +89,11 @@ _DESC_EMBEDDED = _rx(r"\b(?:firmware|embedded (?:software|systems?|linux|c)|rtos
 
 def _count(rx, text):
     return len(rx.findall(text or ""))
+
+
+def is_business_title(title):
+    """Whether a "maybe" title names a business role and nothing technical, so its text is not worth a request."""
+    return bool(_BUSINESS.search(title or "")) and not _TECHNICAL.search(title)
 
 
 def track_from_title(title):

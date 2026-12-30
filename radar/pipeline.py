@@ -16,7 +16,7 @@ from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, listing_keys, merge, merge_cl
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
-from .sources import ADAPTERS, a16z, api_url, company_id, jsearch
+from .sources import ADAPTERS, LISTED_IN_STEPS, a16z, api_url, company_id, jsearch, platforms
 from .startups import belongs, feeds_in, find_feeds
 from .storage import JsonStorage, open_storage
 from .lease import only_run
@@ -34,6 +34,8 @@ SITE_OUT = ROOT / "_site"
 MIN_FULL_DESCRIPTION = 200
 RUNS_SHOWN = 120
 FIRST_LOAD_DAYS = 30  # how long a list that was cut off on its first reading may still bring in old postings
+REFUSED = (403, 405, 429)  # what a site answers when it is us it does not want
+NEW_DAYS = 14  # texts of postings younger than this come before any backlog
 SEARCHED = ("google", "jsearch", "tokyodev")  # a job can drop out of these lists while it is still open
 
 _print_lock = threading.Lock()
@@ -156,14 +158,20 @@ def _mark_first_load(store, before, waiting, cut_off, now):
     store.first_load = load if load["waiting"] or load["cut_off"] else {}
 
 
-def update_company(storage, company, http, settings, now, deadline, texts=None, was=None):
-    """Fetch one company and update its file. Returns its health entry. `was` is the entry of the check before."""
+def update_company(storage, company, http, settings, now, deadline, texts=None, was=None, sweeps=None):
+    """Fetch one company and update its file. Returns its health entry. `was` is the entry of the check before.
+
+    `sweeps` counts down how many full readings each platform may still start in this run, so they do not all come due together.
+    """
     cid, source = company_id(company), company["source"]
     store = CompanyStore(storage, cid)
     before = set(store.jobs)
-    if source == "workday":
-        config = settings["workday"]
-        board = Board(storage, cid, config["full_sweep_hours"], config["full_sweep_hours_capped"], out_of_time=lambda: time.monotonic() > deadline)
+    if source in LISTED_IN_STEPS:
+        config = settings[source]
+        board = Board(storage, cid, config["full_sweep_hours"], config.get("full_sweep_hours_capped", 0), clock=lambda: now, out_of_time=lambda: time.monotonic() > deadline)
+        if board.full_due and not board.progress and source in (sweeps or {}):
+            board.full_due = not board.full_at or sweeps[source] > 0
+            sweeps[source] -= board.full_due
         if store.skipped_version not in (None, c.CLASSIFIER_VERSION):
             board.full_due = True  # the rules changed, so every title is judged again
         listing = ADAPTERS[source].fetch(company, http, config, board)
@@ -219,12 +227,19 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
     details = storage.load_descriptions(cid)
     if store.skipped_version != c.CLASSIFIER_VERSION:
         store.skipped = set()
-    budget, waiting = settings.get(source, {}).get("max_new_descriptions_per_company", settings["max_new_descriptions_per_company"]), []
-    # Definite hardware titles first, then software, then generic ones, each from the newest.
+    limits, waiting = settings.get(source, {}), []
+    budget = limits.get("max_new_descriptions_per_company", settings["max_new_descriptions_per_company"])
+    if company.get("feed") == "sitemap":
+        budget = limits.get("max_new_descriptions_per_sitemap", budget)
+    # Recent postings before the backlog. In each part hardware titles, then software, then generic ones, from the newest.
+    fresh = iso(now - timedelta(days=NEW_DAYS))[:10]
+    refusals, limit = 0, settings["http"]["refusals_before_stopping"]
     order = {"FPGA/RTL": 0, "ASIC/Verification": 1, "Embedded/Firmware": 1, "Other Relevant": 1, "Software": 2, "maybe": 3}
-    todo = [(order[t], e, r, t) for e, r in sorted(seen.items()) if (t := c.track_from_title(r["title"]))]
-    todo.sort(key=lambda x: x[2].get("posted_at") or "", reverse=True)  # a new posting never waits behind an old backlog
-    todo.sort(key=lambda x: x[0])
+    todo = [(order[t], e, r, t) for e, r in sorted(seen.items()) if (t := c.track_from_title(r["title"]))
+            and not (t == "maybe" and e not in store.jobs and c.is_business_title(r["title"]))]
+    age = lambda raw: raw.get("posted_at") or raw.get("changed_at") or ""  # noqa: E731
+    todo.sort(key=lambda x: age(x[2]), reverse=True)
+    todo.sort(key=lambda x: (age(x[2]) < fresh, x[0]))
     for _, ext_id, raw, track in todo:
         old = store.jobs.get(ext_id)
         if ext_id in store.skipped:
@@ -245,10 +260,16 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
                     detail = ADAPTERS[source].describe(company, http, raw["path"])
                     detail["title"] = raw["title"]
                     details[ext_id] = detail
-                except LaneStopped:
-                    pass
+                    refusals = 0
+                except LaneStopped as exc:
+                    budget = 0
+                    log(f"  {company['name']}: no more descriptions in this run, {exc}")
                 except FetchError as exc:
                     log(f"  {company['name']}: description failed, {exc}")
+                    refusals = refusals + 1 if exc.status in REFUSED else 0
+                    if refusals >= limit:
+                        budget = 0
+                        log(f"  {company['name']}: {refusals} refusals in a row, no more descriptions in this run")
         if detail:
             full = {**raw, "description": detail["description"], "locations": [x for x in detail["locations"] if x] or raw["locations"],
                     "posted_at": detail["posted_at"] or raw["posted_at"], "country_codes": detail.get("country_codes") or raw["country_codes"], "url": detail.get("url") or raw["url"],
@@ -285,6 +306,7 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
 def _handle_missing(company, store, seen, complete, http, settings, now):
     missing = [(j["last_seen"], e) for e, j in store.jobs.items() if e not in seen and not j.get("closed_at")]
     checks = settings.get(company["source"], {}).get("max_missing_checks_per_company", settings["max_missing_checks_per_company"]) if hasattr(ADAPTERS[company["source"]], "describe") else 0
+    refusals = 0
     for _, ext_id in sorted(missing):
         job = store.jobs[ext_id]
         if not complete:
@@ -300,6 +322,9 @@ def _handle_missing(company, store, seen, complete, http, settings, now):
                 return
             except FetchError as exc:
                 if exc.status not in (404, 410):  # 403 can also mean that we are not welcome
+                    refusals = refusals + 1 if exc.status in REFUSED else 0
+                    if refusals >= settings["http"]["refusals_before_stopping"]:
+                        return
                     continue
         mark_missing(job, now, settings["close_after_missing_days"])
     if complete:
@@ -318,12 +343,12 @@ def _known(entry):
     return f"{entry['open_jobs']} open jobs" + ("" if entry["status"] == "ok" else f" known, last complete check {entry.get('last_success') or 'never'}")
 
 
-def _run_company(storage, company, http, settings, now, deadline, health, texts=None):
+def _run_company(storage, company, http, settings, now, deadline, health, texts=None, sweeps=None):
     cid = company_id(company)
     previous = health.get(cid, {})
     started = time.monotonic()
     try:
-        entry = update_company(storage, company, http, settings, now, deadline, texts, previous)
+        entry = update_company(storage, company, http, settings, now, deadline, texts, previous, sweeps)
         entry["last_success"] = iso(now) if entry["status"] == "ok" else previous.get("last_success")
     except Exception as exc:  # one broken source must not stop the run
         reason = str(exc) if isinstance(exc, FetchError) else f"{type(exc).__name__} while reading the feed"
@@ -388,10 +413,12 @@ def workday_due(companies, settings, now, health, tenants, everything=False):
 def fetch_companies(storage, companies, settings, now, health, side_jobs=(), texts=None, tenants=None, after=lambda: None):
     """Read the given companies. Each worker handles one host at a time, so requests to a host never overlap.
 
-    `after` is called when a Workday employer is done, to save the progress of a slow run.
+    `after` is called when an employer read in steps is done, to save the progress of a slow run.
     """
-    http = Http(settings["http"], obey_robots=True, on_challenge=tenants.challenged if tenants else None, robots=tenants.robots() if tenants else None)
+    http = Http(settings["http"], obey_robots=True, on_challenge=tenants.challenged if tenants else None, robots=tenants.robots() if tenants else None,
+                platforms=platforms(companies))
     deadline = time.monotonic() + settings["http"]["time_budget_minutes"] * 60
+    sweeps = {x: settings[x]["full_sweeps_per_run"] for x in LISTED_IN_STEPS if "full_sweeps_per_run" in settings.get(x, {})}
     lanes = {}
     for company in companies:
         lanes.setdefault(http.lane(api_url(company)), []).append(company)
@@ -404,11 +431,14 @@ def fetch_companies(storage, companies, settings, now, health, side_jobs=(), tex
                 done.append((cid, {**health.get(cid, {}), "status": "deferred", "note": "time budget used, next run continues",
                                    "name": company["name"], "source": company["source"]}))
             else:
-                done.append(_run_company(storage, company, http, settings, now, deadline, health, texts))
-                if tenants and company["source"] == "workday":
-                    if done[-1][1]["status"] == "ok":
-                        tenants.answered(urlsplit(site_url(company)).hostname)
-                    tenants.keep_robots(http.robots_text)
+                done.append(_run_company(storage, company, http, settings, now, deadline, health, texts, sweeps))
+                http.rest(api_url(company))
+                if tenants and company["source"] in LISTED_IN_STEPS:
+                    host = urlsplit(api_url(company)).hostname
+                    if done[-1][1]["status"] == "ok" and not http.stopped(api_url(company)):
+                        tenants.answered(host)
+                    # Other lanes add to this table at the same time, so only this host's entry is taken.
+                    tenants.keep_robots({host: http.robots_text[host]} if host in http.robots_text else {})
                     health.update([done[-1]])
                     after()
         return done
@@ -747,10 +777,13 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
     due, cooling = workday_due(slow, settings, now, sources, tenants, everything or only is not None)
     if only is None and not everything:
         companies = due_companies(companies, settings, now, sources)
-    companies += due
-    for company in slow:
+    for company in companies:
+        if company["source"] in LISTED_IN_STEPS and (until := tenants.next_try(urlsplit(api_url(company)).hostname)):
+            cooling[company_id(company)] = until
+    companies = [x for x in companies if company_id(x) not in cooling] + due
+    for company in known:
         if until := cooling.get(cid := company_id(company)):
-            sources[cid] = {**sources.get(cid, {}), "name": company["name"], "source": "workday", "status": "deferred", "seconds": 0,
+            sources[cid] = {**sources.get(cid, {}), "name": company["name"], "source": company["source"], "status": "deferred", "seconds": 0,
                             "note": f"asked us to wait with a bot challenge, next try after {until}"}
             log(f"waiting  {company['name']}: next try after {until}")
     texts = dict(storage.load_doc("unread").get("texts", {}))

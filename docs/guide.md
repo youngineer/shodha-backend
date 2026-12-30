@@ -185,7 +185,7 @@ Optional settings for an entry:
 
 - **Every run:** companies in the groups under `schedule.every_run_groups` in `config/settings.json`.
 - **Once a day:** all others. Each run takes the quarter that has waited longest, so a late or missed run needs no fixing.
-- **Speed:** at most 6 hosts at a time and one request at a time to each. All of Workday counts as one host.
+- **Speed:** at most 6 hosts at a time and one request at a time to each. All of Workday counts as one host, and so does all of Eightfold.
 - **Time limit:** after 55 minutes no new company is started. The ones left over go first next time.
 - **Workday:** its employers are left out of the main run and read by `.github/workflows/workday.yml` in eight short runs a day, see [Workday](#workday).
 - **One run at a time:** a run holds a lease in the database. A second one, also on another computer, waits up to 30 minutes and then stops with an error.
@@ -245,6 +245,8 @@ Edit `config/settings.json`:
 | `score` | Points for region, visa support, track and experience. With the current values, matching jobs always rank APAC first, then the rest of the world, then India. A test checks this |
 | `workday.searches` | Search words sent to each Workday site with more than `list_whole_board_up_to` jobs. Smaller sites are read in full |
 | `workday.own_run` | How slowly the Workday run asks, and when it gives up |
+| `http.rest_between_employers`, `eightfold` | The pause between two Eightfold employers in seconds, how many texts each may be asked for per run, and the hours between full readings |
+| `http.refusals_before_stopping` | How many refusals in a row end the reading of job texts for a company in this run |
 | `gemini` | Models, request limits and how many postings go into one request |
 | `startups` | How many new startup websites and a16z company pages each run looks at |
 | `schedule` | Which groups are checked on every run, and how the rest are spread over the day |
@@ -331,6 +333,18 @@ Workday's sites are behind Cloudflare, which sometimes answers automated request
 - **Evidence:** each refusal is logged with its status, a few headers and a short text sample, without cookies, tokens or addresses.
 
 You can also run this part [on your own computer](workday-at-home.md).
+
+## Eightfold
+
+NVIDIA, Micron, Infineon and other large employers run their careers site on Eightfold. AWS WAF guards it and counts requests per caller across all employers together. When it refuses, it answers HTTP 405 (CAPTCHA) or 202 (challenge) with the header `x-amzn-waf-action`. The radar never tries to get around it.
+
+- **Pace:** one request at a time for the whole platform, 2.5 to 3.5 seconds apart, and 30 to 42 seconds of rest between employers.
+- **A challenge stops one employer at once.** It is asked again after 4 hours, then later each time, as with Workday. After two different employers in a row refuse, the run stops asking Eightfold.
+- **Texts:** at most 25 per employer and run, 80 for the two read from a sitemap, and only for relevant titles without a saved text. A vague title that names a business role, such as "Internship - Finance", is skipped. Postings of the last 14 days come first.
+- **Short and full checks:** a short check reads from the newest posting to the first page without a new one. The whole list is read again after 48 hours, for at most two employers per run, so these long readings spread out. A reading that is cut off continues in the next run.
+- **Qualcomm and Microsoft** are read from their sitemap. Their jobs appear on the page only once the text is read, because the sitemap runs title and place together.
+
+To read one employer from your own computer, run `python -m radar run --only eightfold-nvidia.com`.
 
 ## When a source cannot be read
 
