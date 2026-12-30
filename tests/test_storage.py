@@ -111,3 +111,14 @@ def test_an_older_database_gets_the_new_columns(postgres):
     rows = again._query("select ext_id, work_mode, salary_min::float, investor_tags, company_type from {s}.jobs where company_id = 'old' order by 1")
     again.close()
     assert rows == [("1", None, None, None, None), ("2", "Remote", 80.5, ["a16z"], "Startup / VC-Backed")]
+
+
+def test_only_one_run_holds_the_lease(storage):
+    assert storage.take_lease("a", "2026-12-01T00:00:00Z", "2026-12-01T00:15:00Z")
+    assert not storage.take_lease("b", "2026-12-01T00:10:00Z", "2026-12-01T00:25:00Z")
+    assert storage.take_lease("a", "2026-12-01T00:10:00Z", "2026-12-01T00:25:00Z")  # renewed
+    storage.end_lease("b")  # not the holder
+    assert not storage.take_lease("b", "2026-12-01T00:20:00Z", "2026-12-01T00:35:00Z")
+    assert storage.take_lease("b", "2026-12-01T00:26:00Z", "2026-12-01T00:41:00Z")
+    storage.end_lease("b")
+    assert storage.take_lease("c", "2026-12-01T00:27:00Z", "2026-12-01T00:42:00Z")

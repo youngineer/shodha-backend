@@ -17,15 +17,17 @@ def check(source, parts):
     from .classify import track_from_title
     from .http import FetchError, Http
     from .sources import ADAPTERS
+    from .tenants import Board
 
     settings = load_config("settings.json")
     keys = KEYS.get(source, ("slug", "instance"))
     company = {"name": "EDIT ME", "source": source, **dict(zip(keys, parts))}
     if len(parts) < (3 if source == "workday" else 1):
         sys.exit(f"usage: python -m radar check {source} {USAGE[source]}")
-    settings["workday"].update(searches=["FPGA"], max_pages_per_search=1, list_whole_board_up_to=0)
+    pages = iter([False])
     try:
-        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"], obey_robots=True), settings.get(source))
+        one_page = [Board(out_of_time=lambda: next(pages, True))] if source == "workday" else []
+        jobs, _ = ADAPTERS[source].fetch(company, Http(settings["http"], obey_robots=True), settings.get(source), *one_page)
     except FetchError as exc:
         sys.exit(f"FAILED: {exc}")
     relevant = [j for j in jobs if track_from_title(j["title"])]
@@ -69,6 +71,7 @@ def main():
         from .notify import telegram_check
         return print("\n".join(telegram_check(20)))
     from . import pipeline
+    from .lease import Busy
     from .storage import JsonStorage, StorageError, copy_all, open_storage
     try:
         if args.command == "run":
@@ -88,7 +91,7 @@ def main():
             sys.exit("The database already has data, so nothing was copied.")
         companies, jobs, days = copy_all(JsonStorage(pipeline.DATA, pipeline.CACHE), storage)
         print(f"Copied {jobs} jobs from {companies} sources and {days} daily snapshots.")
-    except StorageError as exc:
+    except (StorageError, Busy) as exc:
         sys.exit(f"Stopped: {exc}")
 
 

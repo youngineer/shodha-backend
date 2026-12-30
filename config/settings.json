@@ -12,20 +12,25 @@
     "parallel_hosts": 4,
     "time_budget_minutes": 40,
     "challenge_wait_seconds": 45,
-    "challenges_before_stopping": 3
+    "challenges_before_stopping": 3,
+    "tenant_lanes": ["myworkdayjobs.com"],
+    "tenants_before_pause": 4
   },
   "workday": {
     "searches": ["FPGA", "RTL", "ASIC", "verification", "embedded", "firmware", "software engineer"],
-    "max_pages_per_search": 3,
+    "board_cap": 2000,
+    "full_sweep_hours": 48,
+    "full_sweep_hours_capped": 168,
+    "cooldown_hours": 4,
+    "cooldown_max_hours": 48,
     "max_new_descriptions_per_company": 40,
     "max_missing_checks_per_company": 10,
-    "list_whole_board_up_to": 80,
     "own_run": {
       "delay_seconds": {"myworkdayjobs.com": 12.0, "default": 0.5},
-      "time_budget_minutes": 150,
-      "challenge_wait_seconds": 240,
-      "challenges_before_stopping": 6
-    }
+      "jitter": 0.5,
+      "time_budget_minutes": 35
+    },
+    "own_schedule": {"min_hours_every_run": 10, "min_hours_daily": 20}
   },
   "successfactors": {"max_new_descriptions_per_company": 60},
   "smartrecruiters": {"max_new_descriptions_per_company": 60, "max_missing_checks_per_company": 10, "max_pages": 20},
@@ -39,7 +44,8 @@
     "runs_per_day": 4,
     "min_hours_every_run": 5,
     "min_hours_daily": 20,
-    "smallest_batch": 10
+    "smallest_batch": 10,
+    "wait_for_other_run_minutes": 30
   },
   "jsearch": {
     "daily_cap": 6,
