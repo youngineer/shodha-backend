@@ -6,7 +6,7 @@ import { setupApplications } from "./applications.js";
 
 const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
 const MARKS = { saved: "Saved", applied: "Applied", hidden: "Hidden" };
-const SOURCE_LABEL = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday", smartrecruiters: "SmartRecruiters", successfactors: "SuccessFactors", jsearch: "JSearch", a16z: "a16z job board" };
+const SOURCE_LABEL = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday", smartrecruiters: "SmartRecruiters", successfactors: "SuccessFactors", jsearch: "JSearch", a16z: "a16z job board", eightfold: "Eightfold", oracle: "Oracle", phenom: "Phenom", avature: "Avature", taleo: "Taleo", jobvite: "Jobvite", workable: "Workable", recruitee: "Recruitee", teamtailor: "Teamtailor", personio: "Personio", bamboohr: "BambooHR", breezy: "Breezy", jazzhr: "JazzHR", sitemap: "Employer site", google: "Google Careers", hackernews: "Hacker News", tokyodev: "TokyoDev", bytedance: "ByteDance", shopee: "Shopee", grab: "Grab", careersgov: "Careers@Gov" };
 const SCOPE_LABEL = { Global: "from anywhere", APAC: "from Asia-Pacific", "Country-Restricted": "from certain countries only" };
 // visa_path from radar/worth.py: [words in the table, true when it is our estimate and not the posting's words]
 const VISA_PATH = {

@@ -44,7 +44,7 @@ def _same_place(a, b):
 
 
 UNKNOWN_EMPLOYER = "Unknown employer"  # what JSearch jobs without a company name are saved with
-AGGREGATORS = ("a16z", "jsearch")  # they repeat jobs from employers' own feeds. The better one comes first
+AGGREGATORS = ("a16z", "tokyodev", "hackernews", "jsearch")  # they repeat jobs from employers' own feeds. The better one comes first
 _RANK = {name: n for n, name in enumerate(AGGREGATORS, 1)}
 _PAY = ("salary_raw", "salary_min", "salary_max", "salary_currency", "salary_period", "salary_usd_annual_est")
 
@@ -73,6 +73,17 @@ def listing_keys(job):
     return _posting_ids(job["url"]) | ({norm_url(job["url"])} - {""})
 
 
+def requisition(job):
+    """The employer's own number for the opening, or None when it is too short to tell openings apart."""
+    number = job.get("req_id") or (job["id"].split(":", 1)[-1] if job["source"] == "workday" else "")
+    number = re.sub(r"[^A-Z0-9]", "", re.sub(r"-\d{1,2}$", "", str(number).upper()))  # Workday adds -1 when it posts a requisition again
+    return number if len(re.findall(r"\d", number)) >= 4 else None
+
+
+def _feed(job):
+    return job["id"].split(":", 1)[0]
+
+
 def _last_up(job):
     """When a listing was last known to be up. closed_at can be weeks later, because closing waits for days without the job."""
     if not job.get("closed_at"):
@@ -89,7 +100,7 @@ class _Listings:
     """Jobs that can be looked up by URL, posting id, or company and title."""
 
     def __init__(self):
-        self.by_url, self.by_posting, self.by_name = {}, {}, {}
+        self.by_url, self.by_posting, self.by_name, self.by_number = {}, {}, {}, {}
 
     @staticmethod
     def _name(job):
@@ -101,6 +112,14 @@ class _Listings:
         for posting in _posting_ids(job["url"]):
             self.by_posting.setdefault(posting, []).append(job)
         self.by_name.setdefault(self._name(job), []).append(job)
+        if number := requisition(job):
+            self.by_number.setdefault((norm_company(job["company"]), number), []).append(job)
+
+    def same_opening(self, job):
+        """The same opening in another feed of the same employer: the same requisition number or address, never just a like title."""
+        company = norm_company(job["company"])
+        same = [*self.by_number.get((company, requisition(job)), []), *(k for k in self.by_url.get(norm_url(job["url"]), []) if norm_company(k["company"]) == company)]
+        return next((k for k in same if _feed(k) != _feed(job) and k["source"] not in AGGREGATORS and _overlap(k, job)), None)
 
     def linked(self, job):
         """A listing with the same URL or posting id, or None."""
@@ -120,12 +139,13 @@ def merge(jobs):
 
     Employer feeds win over aggregators, and among copies a direct employer link wins. Pay, work mode and investor tags are
     kept from whichever listing has them.
-    Two postings from the same employer feed are never merged: they are separate openings.
+    Two postings from the same employer feed are never merged: they are separate openings. Two feeds of one employer are
+    merged only on the requisition number or the address.
     """
     ranked = sorted(jobs, key=lambda j: (_RANK.get(j["source"], 0), not j.get("direct_link", True), j["first_seen"], j["id"]))
     kept, listings = [], _Listings()
     for job in ranked:
-        match = (listings.linked(job) or listings.named(job)) if job["source"] in AGGREGATORS else None
+        match = (listings.linked(job) or listings.named(job)) if job["source"] in AGGREGATORS else listings.same_opening(job)
         if match:
             _fold(match, job)
             continue

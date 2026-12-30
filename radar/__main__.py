@@ -8,8 +8,12 @@ from dotenv import load_dotenv
 from .util import ROOT, load_config, now_utc
 
 USAGE = {"greenhouse": "slug", "lever": "slug [eu]", "ashby": "slug", "workday": "tenant server site",
-         "successfactors": "host [path]", "smartrecruiters": "slug"}
-KEYS = {"workday": ("tenant", "server", "site"), "successfactors": ("host", "path")}
+         "successfactors": "host [path]", "smartrecruiters": "slug", "eightfold": "host domain [pcsx|apply|sitemap]",
+         "oracle": "host site [careers-address]", "phenom": "host slug [country/language]", "avature": "host path", "taleo": "tenant section",
+         "sitemap": "host [sitemap]", "google": "google", "hackernews": "who-is-hiring", "tokyodev": "tokyodev", "bytedance": "bytedance", "shopee": "shopee", "grab": "grab",
+         "careersgov": "careersgov", **dict.fromkeys(("workable", "recruitee", "teamtailor", "personio", "bamboohr", "breezy", "jazzhr", "jobvite"), "slug")}
+KEYS = {"workday": ("tenant", "server", "site"), "successfactors": ("host", "path"), "eightfold": ("host", "domain", "feed"),
+        "oracle": ("host", "site", "careers"), "phenom": ("host", "slug", "path"), "avature": ("host", "path"), "taleo": ("tenant", "section"), "sitemap": ("host", "sitemap")}
 
 
 def check(source, parts):
@@ -22,7 +26,7 @@ def check(source, parts):
     settings = load_config("settings.json")
     keys = KEYS.get(source, ("slug", "instance"))
     company = {"name": "EDIT ME", "source": source, **dict(zip(keys, parts))}
-    if len(parts) < (3 if source == "workday" else 1):
+    if len(parts) < len(USAGE[source].split(" [")[0].split()):
         sys.exit(f"usage: python -m radar check {source} {USAGE[source]}")
     pages = iter([False])
     try:

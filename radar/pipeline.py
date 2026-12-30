@@ -12,11 +12,12 @@ from urllib.parse import urlsplit
 
 from . import classify as c
 from . import alerts, boards, enrich, notify, pay, stats, trends, workmode, worth
-from .dedupe import AGGREGATORS, listing_keys, merge, merge_closed, norm_company
+from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, listing_keys, merge, merge_closed, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
 from .sources import ADAPTERS, a16z, api_url, company_id, jsearch
+from .startups import belongs, feeds_in, find_feeds
 from .storage import JsonStorage, open_storage
 from .lease import only_run
 from .sources.listing import too_few
@@ -32,6 +33,7 @@ SITE_SRC = ROOT / "site"
 SITE_OUT = ROOT / "_site"
 MIN_FULL_DESCRIPTION = 200
 RUNS_SHOWN = 120
+SEARCHED = ("google", "jsearch", "tokyodev")  # a job can drop out of these lists while it is still open
 
 _print_lock = threading.Lock()
 
@@ -103,7 +105,7 @@ def build_record(raw, company_name, source, cid, old, settings, now, default_cou
     if ai and ai["key"] == enrich.text_key(raw["title"], description):
         record["ai"] = ai
         enrich.apply(record)
-    for key in ("path", "direct_link", "list_title", "board_company"):
+    for key in ("path", "direct_link", "list_title", "board_company", "company_url", "req_id"):
         if raw.get(key) is not None:
             record[key] = raw[key]
     mark_seen(record, now)
@@ -157,7 +159,7 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
                 mark_seen(old, now)
                 queue_text(texts, old, raw["title"], raw["description"])
                 continue
-            record = build_record(raw, company["name"], source, cid, old, settings, now, company.get("default_country"))
+            record = build_record(raw, raw.get("company") or company["name"], source, cid, old, settings, now, company.get("default_country"))
             queue_text(texts, record, raw["title"], raw["description"])
             if record:
                 store.jobs[ext_id] = record
@@ -167,12 +169,12 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
         _handle_missing(company, store, seen, complete, http, settings, now)
     facts = company_facts(company)
     for job in store.jobs.values():
-        if not job.get("closed_at"):
+        if not job.get("closed_at") and source not in AGGREGATORS:
             job.update(facts)
     store.save(c.CLASSIFIER_VERSION)
     if getattr(listing, "done", None):
         listing.done(waiting)
-    note = ". ".join(p for p in (doubt, getattr(listing, "note", ""), f"{len(waiting)} descriptions still to fetch" if waiting else "") if p)
+    note = ". ".join(p.rstrip(".") for p in (doubt, getattr(listing, "note", ""), f"{len(waiting)} descriptions still to fetch" if waiting else "") if p)
     entry = {"status": "partial" if partial or doubt else "ok", "listed": was.get("listed") if recent_only or partial or doubt else len(raws),
              "reported": getattr(listing, "reported", None) or (was.get("reported") if recent_only else None),
              "open_jobs": sum(not j.get("closed_at") for j in store.jobs.values()), "note": note}
@@ -190,10 +192,12 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
     details = storage.load_descriptions(cid)
     if store.skipped_version != c.CLASSIFIER_VERSION:
         store.skipped = set()
-    budget, waiting = settings[source]["max_new_descriptions_per_company"], []
-    # Definite hardware titles first, then software, then generic ones.
+    budget, waiting = settings.get(source, {}).get("max_new_descriptions_per_company", settings["max_new_descriptions_per_company"]), []
+    # Definite hardware titles first, then software, then generic ones, each from the newest.
     order = {"FPGA/RTL": 0, "ASIC/Verification": 1, "Embedded/Firmware": 1, "Other Relevant": 1, "Software": 2, "maybe": 3}
-    todo = sorted(((order[t], e, r, t) for e, r in seen.items() if (t := c.track_from_title(r["title"]))), key=lambda x: x[:2])
+    todo = [(order[t], e, r, t) for e, r in sorted(seen.items()) if (t := c.track_from_title(r["title"]))]
+    todo.sort(key=lambda x: x[2].get("posted_at") or "", reverse=True)  # a new posting never waits behind an old backlog
+    todo.sort(key=lambda x: x[0])
     for _, ext_id, raw, track in todo:
         old = store.jobs.get(ext_id)
         if ext_id in store.skipped:
@@ -251,7 +255,7 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
 
 def _handle_missing(company, store, seen, complete, http, settings, now):
     missing = [(j["last_seen"], e) for e, j in store.jobs.items() if e not in seen and not j.get("closed_at")]
-    checks = settings.get(company["source"], {}).get("max_missing_checks_per_company", 0)
+    checks = settings.get(company["source"], {}).get("max_missing_checks_per_company", settings["max_missing_checks_per_company"]) if hasattr(ADAPTERS[company["source"]], "describe") else 0
     for _, ext_id in sorted(missing):
         job = store.jobs[ext_id]
         if not complete:
@@ -327,6 +331,13 @@ def due_companies(companies, settings, now, health):
     return waiting(often, plan["min_hours_every_run"]) + waiting(daily, plan["min_hours_daily"])[:size]
 
 
+def _covered_hours(company, health, settings, now):
+    """How long to leave a Workday employer alone whose own site gives us the same jobs. None while that other feed is not working."""
+    fresh = iso(now - timedelta(hours=settings["staleness"]["warn_after_hours"]))
+    other = health.get(company.get("covered_by"), {})
+    return settings["workday"]["covered_check_hours"] if (other.get("last_success") or "") >= fresh else None
+
+
 def workday_due(companies, settings, now, health, tenants, everything=False):
     """Workday employers to ask now, the one without a successful check for the longest time first.
 
@@ -340,7 +351,7 @@ def workday_due(companies, settings, now, health, tenants, everything=False):
         hours = plan["min_hours_every_run" if company.get("group") in plan["every_run_groups"] else "min_hours_daily"]
         if until := tenants.next_try(urlsplit(site_url(company)).hostname):
             waiting[cid] = until
-        elif everything or (entry.get("last_success") or "") < iso(now - timedelta(hours=hours)):
+        elif everything or (entry.get("last_success") or "") < iso(now - timedelta(hours=_covered_hours(company, health, settings, now) or hours)):
             due.append((entry.get("last_success") or "", entry.get("tried_at") or "", company))
     return [company for *_, company in sorted(due, key=lambda x: x[:2])], waiting
 
@@ -457,7 +468,35 @@ def fetch_boards(storage, settings, now, companies, enabled=True, before=()):
         except Exception as exc:  # one broken board must not stop the run
             entry.update(status="failed", note=redact(str(exc) if isinstance(exc, FetchError) else f"{type(exc).__name__} while reading the board"))
         log(f"{entry['status']:9}{board['investor']} board: {entry['note']}")
+    if enabled:
+        try:
+            looked, found = discover_employers(storage, settings, now, known)
+            log(f"Looked up {looked} employers met on job boards, {found} have a feed of their own.")
+        except Exception as exc:  # it is an extra, the next run tries again
+            log(f"Employers met on job boards were not looked up ({type(exc).__name__}).")
     return entries
+
+
+def discover_employers(storage, settings, now, known):
+    """Look for the own job feeds of employers met on boards. Returns how many were found. Every answer is remembered for 60 days."""
+    feeds = storage.load_doc("startup_feeds").get("feeds", {})
+    again, picked = iso(now - timedelta(days=60)), {}
+    for job in storage.open_jobs():
+        host = (urlsplit(job.get("company_url") or "").hostname or "").removeprefix("www.")
+        if not host or job["company"] == UNKNOWN_EMPLOYER or known(job["company"]):
+            continue
+        linked = [f for f in feeds_in(f"{job['url']} {job['company_url']}") if belongs(f[1], job["company"], "")]
+        key = norm_company(job["company"]) if feeds_in(job["company_url"]) else host
+        if feeds.get(key, {}).get("checked", "") < again:
+            picked.setdefault(key, {"name": job["company"], "website": job["company_url"], "feed": {"source": linked[0][0], "slug": linked[0][1]} if linked else None})
+    picked = dict(list(picked.items())[:settings["startups"]["new_board_employers_per_run"]])
+    unknown = [x for x in picked.values() if not x["feed"]]
+    for company, feed in zip(unknown, find_feeds(unknown, settings)):
+        company["feed"] = feed
+    if picked:
+        found = {k: {"checked": iso(now), **({"name": x["name"], **x["feed"]} if x["feed"] else {})} for k, x in picked.items()}
+        storage.save_doc("startup_feeds", {**storage.load_doc("startup_feeds"), "feeds": {**feeds, **found}})
+    return len(picked), sum(bool(x["feed"]) for x in picked.values())
 
 
 def _save_board(storage, cid, investor, raws, read, settings, now, last_success=None):
@@ -507,6 +546,14 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
     return {"status": "failed" if texts and not readings and "HTTP" in note else "ok", "note": note}
 
 
+def keep_unread(storage, jobs, texts):
+    """Keep the texts the model had no allowance left for. Only searches need this: other feeds list a job, with its text, until it closes."""
+    waiting = {j["id"]: texts[j["id"]] for j in jobs if j["id"] in texts and j["source"] in SEARCHED
+               and (j.get("ai") or {}).get("key") != enrich.text_key(j["title"], texts[j["id"]])}
+    if waiting or storage.load_doc("unread"):
+        storage.save_doc("unread", {"texts": waiting})
+
+
 def open_jobs(storage, settings, now):
     """All open jobs, deduplicated and scored, best first and the newest first among equals.
 
@@ -527,8 +574,9 @@ def open_jobs(storage, settings, now):
             job.update(facts.get(norm_company(job["company"]), {}))
         job["opened_at"] = trends.opened_at(job)
         job["old"] = job["opened_at"] < oldest
-        if entry := quiet.get(job["id"].split(":", 1)[0]):
-            job["stale_since"] = entry.get("last_success") or job["last_seen"]  # still shown, but nobody could check it lately
+        feeds = [quiet.get(x.split(":", 1)[0]) for x in (job["id"], *job.get("also", []))]
+        if all(feeds):  # still shown, but none of the feeds that list it could be checked lately
+            job["stale_since"] = max(entry.get("last_success") or job["last_seen"] for entry in feeds)
         job["unlisted"] = bool(job.get("missing_days"))  # not in the latest list, but not yet missing long enough to be closed
         # Read from the config on every run, so the flag also applies to jobs already saved and to JSearch copies.
         job["trends_only"] = job["id"].split(":", 1)[0] in trends_ids or job["source"] == "jsearch" and norm_company(job["company"]) in trends_names
@@ -675,7 +723,7 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
             sources[cid] = {**sources.get(cid, {}), "name": company["name"], "source": "workday", "status": "deferred", "seconds": 0,
                             "note": f"asked us to wait with a bot challenge, next try after {until}"}
             log(f"waiting  {company['name']}: next try after {until}")
-    texts = {}
+    texts = dict(storage.load_doc("unread").get("texts", {}))
     side = [] if only_workday else [lambda: fetch_jsearch(storage, settings, now, use_jsearch, texts), lambda: fetch_boards(storage, settings, now, known, use_boards, saved.get("boards", []))]
     results = fetch_companies(storage, companies, settings, now, sources, side, texts, tenants, lambda: storage.save_doc("health", {**saved, "sources": sources}))
     if not only_workday:
@@ -697,6 +745,7 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
         jobs = open_jobs(storage, settings, now)
     else:
         features["enrichment"] = skipped
+    keep_unread(storage, jobs, texts)
 
     stats.save_snapshot(storage, jobs, now.date().isoformat())
     closed = closed_jobs(storage, jobs, now)
@@ -715,6 +764,7 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
                                 "overview_from": insights.get("generated_at"), "model": insights.get("model"),
                                 **({"overviews": insights["overviews"]} if insights.get("generated_at") == iso(now) else {})})
     stale = alerts.flag_stale(sources, settings, now)
+    stale = {k: v for k, v in stale.items() if k not in {company_id(x) for x in known if x.get("covered_by") and _covered_hours(x, sources, settings, now)}}
     features["telegram"], fresh = _tell(storage, jobs, stale, settings, first_run, timeout, now) if use_notify and not dry_run else (skipped, [])
 
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features, "boards": board_health})
