@@ -1,12 +1,12 @@
 import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showTip, store, timeText, wide } from "./lib.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
-import { setupTrends } from "./trends.js";
+import { openTrends, setupTrends } from "./trends.js";
 import { setupApplications } from "./applications.js";
 
 const VISA_LABEL = { Yes: "Sponsors visa", No: "No visa support", "Not stated": "Visa not stated" };
 const MARKS = { saved: "Saved", applied: "Applied", hidden: "Hidden" };
-const SOURCE_LABEL = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday", smartrecruiters: "SmartRecruiters", successfactors: "SuccessFactors", jsearch: "JSearch", a16z: "a16z job board" };
+const SOURCE_LABEL = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday", smartrecruiters: "SmartRecruiters", successfactors: "SuccessFactors", jsearch: "JSearch", a16z: "a16z job board", eightfold: "Eightfold", oracle: "Oracle", phenom: "Phenom", avature: "Avature", taleo: "Taleo", jobvite: "Jobvite", workable: "Workable", recruitee: "Recruitee", teamtailor: "Teamtailor", personio: "Personio", bamboohr: "BambooHR", breezy: "Breezy", jazzhr: "JazzHR", sitemap: "Employer site", google: "Google Careers", hackernews: "Hacker News", tokyodev: "TokyoDev", bytedance: "ByteDance", shopee: "Shopee", grab: "Grab", careersgov: "Careers@Gov" };
 const SCOPE_LABEL = { Global: "from anywhere", APAC: "from Asia-Pacific", "Country-Restricted": "from certain countries only" };
 // visa_path from radar/worth.py: [words in the table, true when it is our estimate and not the posting's words]
 const VISA_PATH = {
@@ -156,7 +156,8 @@ function facts(job) {
     el("span", { class: job.min_years === undefined ? "unknown" : "" }, yearsText(job)),
     job.investor_tags.length ? el("span", {}, investorText(job)) : "",
     job.trends_only ? el("span", { class: "unknown" }, "Trends only") : "",
-    job.unlisted ? el("span", { class: "unknown" }, "Probably closed") : job.old ? el("span", { class: "unknown" }, "Old posting") : "");
+    job.unlisted ? el("span", { class: "unknown" }, "Probably closed") : job.old ? el("span", { class: "unknown" }, "Old posting") : "",
+    job.stale_since ? el("span", { class: "unknown" }, "Not checked lately") : "");
 }
 
 const tierBadge = (job) => el("span", { class: `tier tier-${job.value_tier.toLowerCase()}` }, `${job.value_tier} ${job.value_points}`);
@@ -369,7 +370,8 @@ function renderReader() {
       el("p", { class: "job-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${morePlaces(job)}`),
       el("button", { type: "button", class: "quiet copy-command", title: "Copies the terminal command that builds your interview dossier for this job", onclick: () => copySaraCommand(job) }, "Copy sara cmd"),
       job.unlisted ? el("p", { class: "muted" }, "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it.")
-        : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : ""),
+        : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : "",
+      job.stale_since ? el("p", { class: "muted" }, `This source could not be checked in full since ${timeText(job.stale_since)}. The job may have closed.`) : ""),
     known,
     job.fit ? el("p", { class: "muted small" }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.") : "",
     el("section", { id: "value" }, ...valuePart(job)),
@@ -646,19 +648,34 @@ function setupJobs() {
 
 // ---------------------------------------------------------------- footer, theme and tabs
 
+// Work for parts that are not on screen yet. The returned function does it right away, for when they are opened first.
+function whenIdle(work) {
+  let done = false;
+  const run = () => { if (!done) { done = true; work(); } };
+  if (window.requestIdleCallback) requestIdleCallback(run); else setTimeout(run, 200);
+  return run;
+}
+let buildTrends = () => {};
+let buildHealth = () => {};
+
 function renderHealth(health, generated) {
   $("updated").textContent = `Updated ${new Date(generated).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`;
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
   const features = Object.entries(health.features || {});
   const count = (status) => sources.filter((s) => s.status === status).length;
-  const problems = [count("failed") && `${count("failed")} failed`, count("deferred") && `${count("deferred")} waiting`].filter(Boolean).join(", ");
+  const quiet = sources.filter((s) => s.stale).length;
+  const problems = [count("failed") && `${count("failed")} failed`, count("partial") && `${count("partial")} incomplete`, count("deferred") && `${count("deferred")} waiting`, quiet && `${quiet} without a recent check`].filter(Boolean).join(", ");
   const broken = features.filter(([, f]) => f.status === "failed").length;
   $("health-button").textContent = `Feeds ${count("ok")}/${sources.length}${broken ? `, ${plural(broken, "issue")}` : ""}`;
   const details = [`${count("ok")} of ${sources.length} company feeds ok`, problems, broken && `${plural(broken, "feature")} failed`].filter(Boolean).join(", ");
   $("health-button").setAttribute("aria-description", details);
   tipOn($("health-button"), () => details);
-  $("health-summary").textContent = "Waiting means the source blocked or paused this run. Its last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
-  const symbol = { ok: "✓ ok", failed: "✕ failed", deferred: "… waiting", skipped: "– skipped" };
+  $("health-summary").textContent = "Waiting means the source was not read in this run. Incomplete means it listed fewer jobs than it should. In both cases the last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
+  buildHealth = whenIdle(() => renderFeeds(health, sources, features));
+}
+
+function renderFeeds(health, sources, features) {
+  const symbol = { ok: "✓ ok", failed: "✕ failed", partial: "◐ incomplete", deferred: "… waiting", skipped: "– skipped" };
   const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium" };
   const table = (head, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
     el("tbody", {}, ...rows.map((r) => el("tr", { class: `is-${r[1]}` }, ...r.map((c, i) => el("td", { class: i === 1 ? "status" : "" }, i === 1 ? symbol[c] || c : c instanceof Node ? c : String(c ?? ""))))))));
@@ -668,7 +685,7 @@ function renderHealth(health, generated) {
     el("h3", {}, "Features"), table(["Name", "Status", "Note"], features.map(([key, f]) => [label[key] || key, f.status, note(key, f)])),
     el("h3", {}, "VC job boards"), el("p", { class: "muted" }, "Skipped boards forbid automated reading. We read their companies' own job feeds instead. Open a board to check it by hand."),
     table(["Board", "Status", "Note"], (health.boards || []).map((b) => [link(b.url, b.name) || b.name, b.status, b.note])),
-    el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last success", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
+    el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last complete check", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs == null || (!s.last_success && !s.open_jobs) ? "not known" : s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
 }
 
 function tipOn(node, words) {
@@ -709,7 +726,7 @@ function setupPage() {
   $("foot").addEventListener("keydown", (e) => { if (e.key === "Escape") { openTools(false); $("tools-button").focus(); } });
   document.addEventListener("click", (e) => { if (!$("foot").contains(e.target)) openTools(false); });
 
-  for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
+  for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { if (what === "health") buildHealth(); $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
   for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   for (const [i, tab] of TABS.entries()) {
@@ -749,6 +766,7 @@ function showTab(tab) {
 // #jobs, #jobs/<job id>, #trends, #applications or #applications/<number, or job id when it is only marked here>
 function route() {
   const [tab, part] = location.hash.slice(1).split("/");
+  if (tab === "trends") { buildTrends(); openTrends(); }
   showTab(TABS.includes(tab) ? tab : "jobs");
   let id = "";
   try { id = decodeURIComponent(part || ""); } catch { /* broken link: show the list */ }
@@ -784,13 +802,14 @@ async function getJson(name, fallback) {
 async function start() {
   let data;
   const synced = syncMarks();
+  const others = [getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", [])];
   try { data = await getJson("jobs"); } catch {
     $("load-state").replaceChildren(el("p", { class: "empty-title" }, "The jobs could not be loaded"),
       el("p", {}, "Check your connection first. If it is fine, see whether the last run in GitHub Actions finished."),
       button("Try again", () => { $("load-state").replaceChildren(el("p", {}, "Loading jobs…")); start(); }));
     return;
   }
-  const [past, health, overview, gone] = await Promise.all([getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", []), synced]);
+  const [past, health, overview, gone] = await Promise.all([...others, synced]);
   setRates(data.rates || {});
   scoreMax = data.score_max || {};
   maxAge = data.max_age_days ?? maxAge;
@@ -801,7 +820,7 @@ async function start() {
   closedById = new Map(gone.map((j) => [j.id, j]));
   setupJobs();
   renderJobs();
-  setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) });
+  buildTrends = whenIdle(() => setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) }));
   renderHealth(health, data.generated_at);
   $("load-state").hidden = true;
   $("tools").hidden = $("tools-button").hidden = false;

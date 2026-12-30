@@ -20,6 +20,7 @@ body:not(.with-panes) { background: var(--paper); }
 .lead b { margin-right: 10px; color: var(--ink); font-weight: 650; }
 
 .trends > section { margin-top: 72px; }
+.trends .waiting { visibility: hidden; }
 .trends > .rising { margin-top: 28px; }
 .trends h2 { font-size: 24px; line-height: 1.2; font-weight: 700; font-stretch: 110%; text-wrap: balance; }
 .trends .rising h2 { font-size: 34px; line-height: 1.12; font-stretch: 114%; }

@@ -12,9 +12,13 @@ class CompanyStore:
         # Generic titles whose description turned out to be irrelevant. Remembered to avoid fetching them again.
         self.skipped = set(saved.get("skipped", []))
         self.skipped_version = saved.get("skipped_version")
+        self.never_read = not self.jobs and self.skipped_version is None
+        # The first reading of a new source: when it was, postings whose text was still missing, and whether the list was cut off.
+        self.first_load = saved.get("first_load") or {}
 
     def save(self, version):
-        self.storage.save_company(self.company_id, {"jobs": self.jobs, "skipped": sorted(self.skipped), "skipped_version": version})
+        self.storage.save_company(self.company_id, {"jobs": self.jobs, "skipped": sorted(self.skipped), "skipped_version": version,
+                                                    **({"first_load": self.first_load} if self.first_load else {})})
 
 
 def mark_seen(record, now):

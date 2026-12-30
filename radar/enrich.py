@@ -122,16 +122,20 @@ def apply(record):
     return record
 
 
-def order(record):
-    """Jobs that may suit the reader first, then the newest."""
-    return (record["track"] not in ("FPGA/RTL", "Software"), record["level"] in ("Senior", "Staff+", "Manager", "Intern"),
-            {"APAC": 0, "Other": 1}.get(record["region"], 2), "".join(chr(255 - ord(ch)) for ch in record["first_seen"]))
+def order(record, settings):
+    """Jobs that may suit the reader first, then the newest posting, then the region.
+
+    An undated posting counts as new when it turned up after its source was first read, and as old when it was there already.
+    """
+    posted = record.get("posted_at") or ("" if record.get("first_load") else record["first_seen"])
+    return (not classify.is_for_me(record, settings), "".join(chr(255 - ord(ch)) for ch in posted[:10]) or "\uffff",
+            {"APAC": 0, "Other": 1}.get(record["region"], 2))
 
 
 def run(queue, gemini, settings, now, log=print):
     """Read the queued postings. queue: [(record, full text)]. Returns ({job id: reading}, note)."""
     config = settings["gemini"]["jobs"]
-    queue = sorted(queue, key=lambda item: order(item[0]))
+    queue = sorted(queue, key=lambda item: order(item[0], settings))
     size, done, problem = config["jobs_per_request"], {}, ""
     failures = 0
     for start in range(0, len(queue), size):

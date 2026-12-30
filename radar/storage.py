@@ -83,6 +83,27 @@ class JsonStorage:
         self.cache.mkdir(parents=True, exist_ok=True)
         self._cache_path(cid).write_bytes(gzip.compress(json.dumps(items, ensure_ascii=False).encode()))
 
+    def take_lease(self, holder, now, until):
+        """Whether this run may write. Another run's lease blocks it until that lease ends."""
+        path = self.cache / "run-lease.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        held = load_json(path, {})
+        if held.get("holder") != holder:
+            if held.get("until", "") > now:
+                return False
+            path.unlink(missing_ok=True)
+            try:
+                path.touch(exist_ok=False)
+            except FileExistsError:  # another run was faster
+                return False
+        save_json(path, {"holder": holder, "until": until})
+        return True
+
+    def end_lease(self, holder):
+        path = self.cache / "run-lease.json"
+        if load_json(path, {}).get("holder") == holder:
+            path.unlink()
+
     def applications(self):
         """None: the applications are only in the database."""
         return None
@@ -160,7 +181,7 @@ class PostgresStorage:
             except psycopg.OperationalError:
                 if attempt < 2:
                     self._sleep(5 * (attempt + 1))
-        raise StorageError("The database did not answer. If Aiven powered it off, turn it on in the Aiven console. "
+        raise StorageError("The database did not answer. If it is asleep or stopped, start it in the Layerbase console. "
                            "Otherwise check DB_SERVICE_URI.")
 
     def _run(self, work, write=True):
@@ -245,6 +266,14 @@ class PostgresStorage:
             f"insert into {self._schema}.documents (name, value) values (%s, %s) on conflict (name) do update set value = excluded.value, updated_at = now()",
             (name, Jsonb(value))))
 
+    def take_lease(self, holder, now, until):
+        """Whether this run may write. One statement, so two runs can never both get it."""
+        return bool(self._query("insert into {s}.documents as d (name, value) values ('run_lease', %s) on conflict (name) do update set value = excluded.value, updated_at = now() "
+                                "where d.value->>'holder' = %s or d.value->>'until' <= %s returning name", (Jsonb({"holder": holder, "until": until}), holder, now)))
+
+    def end_lease(self, holder):
+        self._query("delete from {s}.documents where name = 'run_lease' and value->>'holder' = %s returning name", (holder,))
+
     def save_snapshot(self, day, value):
         self._run(lambda cur: cur.execute(
             f"insert into {self._schema}.snapshots values (%s, %s) on conflict (day) do update set value = excluded.value", (day, Jsonb(value))))
@@ -314,7 +343,7 @@ def copy_all(source, target):
         descriptions = source.load_descriptions(cid)
         if descriptions:
             target.save_descriptions(cid, descriptions)
-    for name in ("health", "state", "insights", "jsearch_usage", "llm_usage", "startup_feeds", "boards", "telegram"):
+    for name in ("health", "state", "insights", "jsearch_usage", "llm_usage", "startup_feeds", "boards", "telegram", "workday", "alerts", "stale_alerts"):
         value = source.load_doc(name)
         if value:
             target.save_doc(name, value)

@@ -80,7 +80,7 @@ def check(sent):
         assert re.sub(r'</?b>|<a href="https?://[^"<>\s]+">|</a>', "", text).count("<") == 0
         assert text.count("<a ") == text.count("</a>") and text.count("<b>") == text.count("</b>")
         assert body["parse_mode"] == "HTML" and body["link_preview_options"] == {"is_disabled": True}
-    assert "".join(b["text"] for b in sent).count("!") <= 1
+    assert "".join({b["text"]: 0 for b in sent}).count("!") <= 1  # a repeated text is the same message sent again
 
 
 def texts(sent):
@@ -137,7 +137,7 @@ def test_a_long_run_is_capped_and_fair(alert):
     assert [t.count("Software Engineer") for t in said] == [0, 5, 5, 0]
     assert "on the page" not in said[1] and "And 20 more software roles on the page." in said[2] and "/#jobs\"" in sent[2]["text"]
     assert "FPGA Engineer 99" in said[3]
-    assert got == {"status": "ok", "note": "sent 4 messages for 32 new jobs and the top pick"}
+    assert got == {"status": "ok", "note": "sent 4 messages for 12 new jobs and the top pick. 20 more wait for the next run"}
     assert waits == [1.1] * 3
 
 
@@ -321,7 +321,7 @@ def test_a_real_run_sends_only_what_is_new(world, monkeypatch):  # noqa: F811
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abcdef")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "987654321")
     real = notify.telegram
-    monkeypatch.setattr(pipeline.notify, "telegram", lambda *a: real(*a, post=lambda url, json, timeout: sent.append(json) or Reply(), sleep=lambda s: None,
+    monkeypatch.setattr(pipeline.notify, "telegram", lambda *a, **kw: real(*a, **kw, post=lambda url, json, timeout: sent.append(json) or Reply(), sleep=lambda s: None,
                                                                       read_marks=lambda s: {"greenhouse-good:2": "applied"}))
     pipeline.run()
     assert sent == []

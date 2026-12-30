@@ -36,7 +36,7 @@ def test_priority_every_run_and_the_rest_once_a_day():
     assert set(seen) == rest and set(seen.values()) == {2}
 
 
-def test_at_most_four_hosts_and_one_request_per_host(monkeypatch):
+def test_hosts_are_limited_and_get_one_request_at_a_time(monkeypatch):
     lock, active, worst = threading.Lock(), Counter(), {"hosts": 0, "same": 0}
 
     def fake(storage, company, http, *rest):
@@ -53,14 +53,14 @@ def test_at_most_four_hosts_and_one_request_per_host(monkeypatch):
     health = {}
     assert pipeline.fetch_companies(None, COMPANIES, SETTINGS, NOW, health, [lambda: "side"]) == ["side"]
     assert len(health) == len(COMPANIES)
-    assert worst == {"hosts": 4, "same": 1}
+    assert worst == {"hosts": SETTINGS["http"]["parallel_hosts"], "same": 1}
 
 
 def test_trends_only_jobs_are_published_but_never_alerted(world, monkeypatch):  # noqa: F811
     feed, root = world
     monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies": [{**GOOD, "trends_only": True}]} if name == "companies.json" else {"startups.json": {"companies": [], "checked_hosts": []}, "vc_boards.json": {"boards": []}}.get(name, SETTINGS))
     alerts = []
-    monkeypatch.setattr(pipeline.notify, "telegram", lambda jobs, *a: alerts.append(jobs) or {"status": "ok", "note": ""})
+    monkeypatch.setattr(pipeline.notify, "telegram", lambda jobs, *a, **kw: alerts.append(jobs) or {"status": "ok", "note": ""})
     feed["good"] = [raw()]
     pipeline.run()
     job, = json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]

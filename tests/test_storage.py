@@ -79,11 +79,11 @@ def test_copy_all(storage, tmp_path):
 
 def test_an_unreachable_database_gives_a_clear_error_without_the_address(monkeypatch):
     def refuse(*a, **k):
-        raise psycopg.OperationalError("connection to server at secret-host.example, user avnadmin failed")
+        raise psycopg.OperationalError("connection to server at secret-host.example, user made-up-user failed")
     monkeypatch.setattr(psycopg, "connect", refuse)
     with pytest.raises(st.StorageError) as err:
         st.PostgresStorage("postgres://u:pw@secret-host.example/db", sleep=lambda s: None)
-    assert "secret-host" not in str(err.value) and "Aiven" in str(err.value)
+    assert "secret-host" not in str(err.value) and "Layerbase" in str(err.value)
     assert "pw" not in redact("failed: postgres://u:pw@secret-host.example:123/db?sslmode=require")
 
 
@@ -111,3 +111,14 @@ def test_an_older_database_gets_the_new_columns(postgres):
     rows = again._query("select ext_id, work_mode, salary_min::float, investor_tags, company_type from {s}.jobs where company_id = 'old' order by 1")
     again.close()
     assert rows == [("1", None, None, None, None), ("2", "Remote", 80.5, ["a16z"], "Startup / VC-Backed")]
+
+
+def test_only_one_run_holds_the_lease(storage):
+    assert storage.take_lease("a", "2026-12-01T00:00:00Z", "2026-12-01T00:15:00Z")
+    assert not storage.take_lease("b", "2026-12-01T00:10:00Z", "2026-12-01T00:25:00Z")
+    assert storage.take_lease("a", "2026-12-01T00:10:00Z", "2026-12-01T00:25:00Z")  # renewed
+    storage.end_lease("b")  # not the holder
+    assert not storage.take_lease("b", "2026-12-01T00:20:00Z", "2026-12-01T00:35:00Z")
+    assert storage.take_lease("b", "2026-12-01T00:26:00Z", "2026-12-01T00:41:00Z")
+    storage.end_lease("b")
+    assert storage.take_lease("c", "2026-12-01T00:27:00Z", "2026-12-01T00:42:00Z")

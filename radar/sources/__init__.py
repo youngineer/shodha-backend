@@ -7,10 +7,14 @@ Where the feed states them it also has work_mode (the feed's own word) and salar
 
 Adapters with a describe() list jobs without their text. The pipeline then asks for the text of relevant titles only.
 """
-from . import ashby, greenhouse, lever, smartrecruiters, successfactors, workday
+from . import (ashby, avature, bamboohr, breezy, bytedance, careersgov, eightfold, google, grab, greenhouse, hackernews, jazzhr, jobvite, lever, oracle,
+               personio, phenom, recruitee, shopee, sitemap, smartrecruiters, successfactors, taleo, teamtailor, tokyodev, workable, workday)
 
 ADAPTERS = {"greenhouse": greenhouse, "workday": workday, "lever": lever, "ashby": ashby,
             "smartrecruiters": smartrecruiters, "successfactors": successfactors}
+_NEWER = (avature, bamboohr, breezy, bytedance, careersgov, eightfold, google, grab, hackernews, jazzhr, jobvite, oracle, personio, phenom, recruitee, shopee,
+          sitemap, taleo, teamtailor, tokyodev, workable)  # these name their own id and host
+ADAPTERS.update((module.__name__.rsplit(".", 1)[-1], module) for module in _NEWER)
 
 
 def company_id(company):
@@ -18,12 +22,16 @@ def company_id(company):
         return f"workday-{company['tenant']}-{company['site']}".lower()
     if company["source"] == "successfactors":
         return "-".join(p for p in ("successfactors", company["host"], company.get("path")) if p).lower()
-    return f"{company['source']}-{company['slug']}".lower()
+    adapter = ADAPTERS[company["source"]]
+    key = adapter.company_key(company) if adapter in _NEWER else company["slug"]
+    return f"{company['source']}-{key}".lower()
 
 
 def api_url(company):
     """An address on the host this company is read from. Companies on the same host are read one after the other."""
     source = company["source"]
+    if ADAPTERS[source] in _NEWER:
+        return ADAPTERS[source].home(company)
     if source == "workday":
         return workday.site_url(company)
     if source == "successfactors":

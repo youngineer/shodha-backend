@@ -3,6 +3,7 @@ import re
 from ..pay import NONE, make, period_of
 from ..util import html_to_text
 from ..workmode import normalise
+from .listing import Listing
 
 _MODE_FIELD = re.compile(r"work ?place|location type|work (?:mode|model|type|arrangement|location type)|remote|hybrid", re.I)
 
@@ -46,4 +47,4 @@ def fetch(company, http, config=None):
             "work_mode": _work_mode(item.get("metadata")),
             "salary": _pay(item.get("pay_input_ranges")),
         })
-    return jobs, True
+    return Listing(jobs, True, (data.get("meta") or {}).get("total"))
