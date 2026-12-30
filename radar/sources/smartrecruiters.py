@@ -1,7 +1,7 @@
 """SmartRecruiters' documented Posting API: https://developers.smartrecruiters.com/docs/posting-api
 
-On 24 December 2026 the API host's robots.txt allowed only LinkedIn, so Http refuses these requests and the
-employers are listed in the README instead. This adapter starts working by itself if that changes.
+On 24 December 2026 the API host's robots.txt allowed only LinkedIn, so Http refuses these requests.
+This adapter starts working by itself if that changes.
 """
 from ..util import html_to_text
 
