@@ -8,7 +8,6 @@ from datetime import timedelta
 import pytest
 
 from radar import pipeline
-from radar.classify import is_business_title
 from radar.http import Challenged, FetchError, Http, LaneStopped, challenge, describe_refusal
 from radar.sources import company_id
 from radar.storage import JsonStorage
@@ -221,11 +220,3 @@ def test_sitemap_employers_have_a_limit_of_their_own(visit):
         return Reply(text=f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>' if count == 2 else page) if count > 1 else None
     site = Site(refuse=answer)
     assert "20 descriptions still to fetch" in visit(site, [company])[company_id(company)]["note"] and len(saved(visit, company)) == 80
-
-
-@pytest.mark.parametrize("title, business", [
-    ("Internship - Finance", True), ("Senior Specialist SCM", True), ("Compensation Specialist", True), ("Internship - Corporate Communications", True),
-    ("Global Trade Compliance Intern (Summer 2027)", True), ("Senior Data Scientist – Finance", False), ("Communications Systems Engineer", False),
-    ("Wireless Communications Intern", False), ("SAP FICO Solution Architect", False), ("Senior Verification Engineer", False), ("Staff Specialist", False)])
-def test_only_clear_business_titles_are_left_out_of_the_text_queue(title, business):
-    assert is_business_title(title) is business

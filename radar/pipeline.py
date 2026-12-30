@@ -235,8 +235,7 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
     fresh = iso(now - timedelta(days=NEW_DAYS))[:10]
     refusals, limit = 0, settings["http"]["refusals_before_stopping"]
     order = {"FPGA/RTL": 0, "ASIC/Verification": 1, "Embedded/Firmware": 1, "Other Relevant": 1, "Software": 2, "maybe": 3}
-    todo = [(order[t], e, r, t) for e, r in sorted(seen.items()) if (t := c.track_from_title(r["title"]))
-            and not (t == "maybe" and e not in store.jobs and c.is_business_title(r["title"]))]
+    todo = [(order[t], e, r, t) for e, r in sorted(seen.items()) if (t := c.track_from_title(r["title"]))]
     age = lambda raw: raw.get("posted_at") or raw.get("changed_at") or ""  # noqa: E731
     todo.sort(key=lambda x: age(x[2]), reverse=True)
     todo.sort(key=lambda x: (age(x[2]) < fresh, x[0]))
@@ -623,7 +622,7 @@ def open_jobs(storage, settings, now):
     facts = {norm_company(x["name"]): company_facts(x) for x in companies}
     trends_ids = {company_id(x) for x in companies if x.get("trends_only")}
     trends_names = {norm_company(x["name"]) for x in companies if x.get("trends_only")}
-    jobs = [j for j in storage.open_jobs() if j["id"].split(":", 1)[0] in configured]
+    jobs = [j for j in storage.open_jobs() if j["id"].split(":", 1)[0] in configured and not c.is_excluded(j["title"])]
     gone = set().union(*(listing_keys(j) for j in storage.closed_jobs(iso(now - timedelta(days=60))) if j["source"] not in AGGREGATORS))
     merged = [j for j in merge(jobs) if j["source"] not in AGGREGATORS or not listing_keys(j) & gone]
     oldest = iso(now - timedelta(days=settings["for_me"]["max_age_days"]))

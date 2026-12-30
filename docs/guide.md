@@ -190,6 +190,7 @@ Optional settings for an entry:
 - **Workday:** its employers are left out of the main run and read by `.github/workflows/workday.yml` in eight short runs a day, see [Workday](#workday).
 - **One run at a time:** a run holds a lease in the database. A second one, also on another computer, waits up to 30 minutes and then stops with an error.
 - **Startups:** they count as "all others", so each is checked once a day.
+- **Titles that are left out:** fab, factory, mechanical, optical, field service and business roles are neither kept nor read, unless the title also names a target such as FPGA, verification, firmware, software or site reliability. The word lists are at the top of `radar/classify.py`.
 - **Descriptions:** Workday, SuccessFactors and most sites of large employers list jobs without their text. Each run opens a limited number of new jobs per company, only those with a relevant title and the newest first, so a new company takes a few runs to fill in.
 
 ## What sites allow
@@ -340,7 +341,7 @@ NVIDIA, Micron, Infineon and other large employers run their careers site on Eig
 
 - **Pace:** one request at a time for the whole platform, 2.5 to 3.5 seconds apart, and 30 to 42 seconds of rest between employers.
 - **A challenge stops one employer at once.** It is asked again after 4 hours, then later each time, as with Workday. After two different employers in a row refuse, the run stops asking Eightfold.
-- **Texts:** at most 25 per employer and run, 80 for the two read from a sitemap, and only for relevant titles without a saved text. A vague title that names a business role, such as "Internship - Finance", is skipped. Postings of the last 14 days come first.
+- **Texts:** at most 25 per employer and run, 80 for the two read from a sitemap, and only for relevant titles without a saved text. Postings of the last 14 days come first.
 - **Short and full checks:** a short check reads from the newest posting to the first page without a new one. The whole list is read again after 48 hours, for at most two employers per run, so these long readings spread out. A reading that is cut off continues in the next run.
 - **Qualcomm and Microsoft** are read from their sitemap. Their jobs appear on the page only once the text is read, because the sitemap runs title and place together.
 

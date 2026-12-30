@@ -144,7 +144,7 @@ def test_visa_negative_beats_general_positive():
     ("Hardware Engineer", "Other Relevant"),
     ("Technical Recruiter, Hardware", None),
     ("Product Manager, Embedded", None),
-    ("Mechanical Engineer", "maybe"),
+    ("Mechanical Engineer", None),
     ("Office Coordinator", None),
     ("Director, Engineering IT Operations", None),
     ("Embedded Lab Technician", None),

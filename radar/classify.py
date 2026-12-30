@@ -30,15 +30,45 @@ _NOT_A_JOB_FOR_US = _rx(
     r"technician|category manager|commodity manager|public policy|communications manager|"
     r"solutions? (?:consultant|sales)|partner manager|operations associate|legal)\b"
 )
+# The four lists below judge only titles that name no target track. A title such as "Equipment Software Engineer" never gets there.
+_FAB = _rx(
+    r"\b(?:process (?:\w+ )?(?:engineer\w*|integration|development|technolog\w+|control|owner|module|specialist|expert)|(?:unit|wafer|etch|wet|dry|assembly) process\w*|"
+    r"engineer\w*,? ?[-–(]? ?(?:\w+ )?process\b|process (?:&|and) equipment|equipment|maintenance|technician|operators?|yield|(?:photo)?lithograph\w*|etch(?:ing)?|thin[- ]?films?|implant\w*|cmp|cvd|pvd|metrology|"
+    r"(?:engineer\w*,? ?[-–(]? ?|process |module |furnace |dry |wet )diffusion|diffusion (?:process|engineer\w*|module|equipment|furnace|area)|failure analysis|packaging|"
+    r"package (?:technolog\w+|development|engineer\w*|assembly|integration)|assembly|wafers?|(?:\d+mm )?fabs?|fabrication|clean ?room|foundry operations|facility|facilities|ehs|"
+    r"environment\w*,?(?: health| safety|,? &| and)+|industrial engineer\w*|manufacturing|production (?:engineer\w*|manage\w+|supervis\w+|shift|control|operations?)|"
+    r"shift (?:engineer\w*|lead\w*|supervis\w+|manager)|proc[ée]d[ée]s?|reliability)\b"
+)
+_OTHER_DISCIPLINE = _rx(
+    r"\b(?:mechanical|mechanic|mechatronic\w*|civil|chemical|chemist\w*|materials?|thermal|structural|optical|optics|hvac|wastewater|electrical maintenance|field service|"
+    r"applications? sales|supplier (?:quality|qa|development|engineer\w*)|factory qa|quality control|incoming quality)\b"
+)
 _BUSINESS = _rx(
-    r"\b(?:financ\w+|controlling|pricing|m&a|compensation|total rewards|talent|employee relations|communications?|kommunik\w+|pr specialist|go-to-market|"
-    r"(?:account|contract|order|vendor|risk|facility) management|(?:revenue|business) operations|business controls|scm|logistics?|purchasing|trade compliance|"
-    r"industry development|real estate|environment\w* (?:health|safety)|(?:operations?|production|line|strategic) plann\w+|pmo|strategy)\b"
+    r"\b(?:financ(?:e|ial)|fico|fp&a|accounting|hr|recruit\w*|legal|sales|marketing|supply chain|scm|procurement|purchasing|logistics?|buyer|"
+    r"(?:demand|supply|material|production|operations?|line|strategic) plann\w+|(?:corporate|global|internal|external|employee|innovation and) communications?|"
+    r"communications? (?:specialist|manager|intern\w*|coordinator|associate)|specialist,? communications?|kommunik\w+|customer support|administrative|project coordinator|office (?:manage\w+|assistant|coordinator|administrat\w+|operations|services)|workplace|"
+    r"controlling|pricing|m&a|compensation|total rewards|talent development|employee relations|pr specialist|go-to-market|trade compliance|industry development|real estate|"
+    r"(?:account|contract|order|vendor|facility) management|(?:revenue|business) operations|business controls|pmo)\b"
 )
+_SOFT_BUSINESS = _rx(r"\b(?:planner|strategy|talent|risk management|communications?)\b")
 _TECHNICAL = _rx(
-    r"\b(?:engineer\w*|ing[ée]nieur\w*|architect\w*|developer|entwickler|scientist|research\w*|software|hardware|design\w*|verification|data|analytics|security|cloud|"
-    r"infrastructure|network\w*|wireless|embedded|systems?|r&d|ai|ml|robotics)\b"
+    r"\b(?:engineer\w*|ing[ée]nieur\w*|architect\w*|developer|entwickler|scientist|research\w*|hardware|design\w*|data|analytics|security|network\w*|wireless|r&d|robotics|quant\w*|trading)\b"
 )
+# Words that keep a title whatever else it says.
+_TARGET = _rx(
+    r"(?<!\w)(?:fpgas?|cplds?|rtl|asics?|socs?|vlsi|verilog|vhdl|uvm|dft|verification|(?:pre|post)[- ]?silicon|emulation|prototyping|firmware|embedded|software|swe|sde|"
+    r"(?:silicon|chip|asic|soc|system|design|electrical|hardware|ip|cpu|gpu|npu) validation|digital (?:design|ic|asic|logic|circuit|layout|verification|hardware|concept|engineer\w*)|"
+    r"(?:silicon|chip|soc|ic|cpu|gpu|npu|circuit|logic) (?:design\w*|architect\w*)|comput(?:er|ing) architect\w*|micro-?architect\w*|"
+    r"(?:site|network|service|data|database|platform|infrastructure|infra|cloud|production|systems?) reliability|sre|storage production|supercomput\w*|hpc|clusters?|"
+    r"cpus?|gpus?|tpus?|npus?|trading|control plane|agentic|ngc|methodology|aec|scm engineer|reliability specialist|(?<!fico )solutions? architect\w*|devops|back[- ]?end software|distributed systems?|kernel|linux|compilers?|kubernetes|cloud|(?:platform|infrastructure|backend|systems?) (?:software )?engineer\w*|"
+    r"machine learning|deep learning|ml|llms?|(?:ai|ml)(?:/ml)? (?:systems?|engineer\w*|research\w*|infrastructure|infra|platforms?|scientist|compiler)|"
+    r"low[- ]latency|hft|quant|quantitative|c\+\+|python|rust)(?!\w)"
+)
+# At equipment makers a customer engineer services tools; at chip companies the title names the product they integrate.
+_CUSTOMER_ENGINEER = _rx(r"\bcustomer engineer\w*\b")
+_CHIP_PRODUCT = _rx(r"\b(?:adas|automotive|cockpit|camera|sw|hw|processors?|platforms?|v2x|modem|wireless|5g|wi-?fi|bluetooth|audio|gaming|ai|data center|field applications?)\b")
+# For mechanical, optical and similar work the bare words are enough: "Optical Systems Engineer" stays.
+_TARGET_IN_DISCIPLINE = _rx(r"\b(?:digital|systems)\b")
 _FPGA = _rx(r"\b(?:fpgas?|cplds?)\b")
 _RTL = _rx(
     r"\b(?:rtl|verilog|vhdl|system\s?verilog|digital (?:logic |ic |circuit |hardware |design|ip )|digital design|logic design\w*|digital (?:asic )?engineer|"
@@ -76,7 +106,7 @@ _SOFTWARE_NOISE = _rx(
     r"\b(?:mechanical|hardware|electrical|process|manufacturing|test technician|technician|field service|field applications?|field engineer|facilities|"
     r"product engineer|production engineer|quality engineer|equipment|yield|sales engineer|solutions? engineer|support engineer|applications? engineer|propulsion|structures?|thermal|"
     r"systems? (?:test )?engineer|data ?cent(?:er|re)|network (?:deployment|operations) engineer|automation engineer|tool(?:s|ing)? engineer|build engineer|developer (?:advocate|relations|marketing)|"
-    r"real estate|land developer|business developer|curriculum|content developer|leadership developer|power|rf|optical|packaging|materials?)\b"
+    r"factory qa|supplier qa|real estate|land developer|business developer|curriculum|content developer|leadership developer|power|rf|optical|packaging|materials?)\b"
 )
 _ENGINEERISH = _rx(
     r"\b(?:engineer\w*|developer|architect|designer|researcher|scientist|technical (?:lead\w*|staff)|technologist|intern(?:ship)?|graduate|specialist|"
@@ -91,15 +121,37 @@ def _count(rx, text):
     return len(rx.findall(text or ""))
 
 
-def is_business_title(title):
-    """Whether a "maybe" title names a business role and nothing technical, so its text is not worth a request."""
-    return bool(_BUSINESS.search(title or "")) and not _TECHNICAL.search(title)
+def _plain(title):
+    return re.sub(r"\s+", " ", re.sub(r"[_/|]+", " / ", title or ""))
 
 
+def is_excluded(title):
+    """Whether a title names fab, factory, other engineering or business work and no target track, so it is neither kept nor read."""
+    title = _plain(title)
+    return _other_work(title, _track(title))
+
+
+def _other_work(title, track):
+    if track not in ("maybe", "Other Relevant") or _TARGET.search(title):
+        return False
+    if _FAB.search(title) or _BUSINESS.search(title):
+        return True
+    return track == "maybe" and bool(
+        _OTHER_DISCIPLINE.search(title) and not _TARGET_IN_DISCIPLINE.search(title)
+        or _CUSTOMER_ENGINEER.search(title) and not _CHIP_PRODUCT.search(title)
+        or _SOFT_BUSINESS.search(title) and not _TECHNICAL.search(title)
+    )
+
+
+@lru_cache(maxsize=65536)
 def track_from_title(title):
     """A track, "maybe" if only the description can tell, or None if not relevant."""
-    t = re.sub(r"[_/|]+", " / ", title or "")
-    t = re.sub(r"\s+", " ", t)
+    t = _plain(title)
+    track = _track(t)
+    return None if _other_work(t, track) else track
+
+
+def _track(t):
     fpga = bool(_FPGA.search(t))
     if _NOT_A_JOB_FOR_US.search(t) and not (fpga and _ENGINEERISH.search(t)):
         return None
@@ -124,7 +176,7 @@ def track_from_title(title):
         return "maybe" if _HARDWARE_NOISE.search(t) else "Other Relevant"
     if re.search(r"\bsoftware\b", t, re.I) and _ENGINEERISH.search(t) and not re.search(r"\b(?:sales|solutions?|support) engineer", t, re.I):
         return "Software"
-    if _SOFTWARE.search(t) and not _SOFTWARE_NOISE.search(t):
+    if re.search(r"\b(?:site reliability|sre)\b", t, re.I) or _SOFTWARE.search(t) and not _SOFTWARE_NOISE.search(t):
         return "Software"
     return "maybe" if _ENGINEERISH.search(t) else None
 
