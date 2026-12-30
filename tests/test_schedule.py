@@ -60,7 +60,7 @@ def test_trends_only_jobs_are_published_but_never_alerted(world, monkeypatch):  
     feed, root = world
     monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies": [{**GOOD, "trends_only": True}]} if name == "companies.json" else {"startups.json": {"companies": [], "checked_hosts": []}, "vc_boards.json": {"boards": []}}.get(name, SETTINGS))
     alerts = []
-    monkeypatch.setattr(pipeline.notify, "telegram", lambda jobs, *a: alerts.append(jobs) or {"status": "ok", "note": ""})
+    monkeypatch.setattr(pipeline.notify, "telegram", lambda jobs, *a, **kw: alerts.append(jobs) or {"status": "ok", "note": ""})
     feed["good"] = [raw()]
     pipeline.run()
     job, = json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]

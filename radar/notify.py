@@ -1,4 +1,5 @@
 """Telegram alerts. Optional. The words are in message.py."""
+import html
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -110,8 +111,26 @@ def _retry_after(response):
     return seconds if 0 <= seconds <= 30 else None
 
 
-def telegram(fresh, jobs, settings, first_run, timeout, storage, now, post=requests.post, sleep=time.sleep, read_marks=marks.read):
-    """Send the new jobs and the best job not applied to yet. Returns a health entry and never raises, so the run always goes on."""
+def send_text(text, settings, timeout=(10, 40), post=requests.post, sleep=time.sleep):
+    """Send one message. Returns why it did not arrive, or an empty text."""
+    token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        return "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set"
+    return _send([text], token, chat, timeout, settings["telegram"]["pause_seconds"], post, sleep)[1]
+
+
+def _carried(job, texts):
+    """Whether one of these messages holds the job."""
+    url, title = html.escape(str(job.get("url") or "")), message.clean(job.get("title"), 120)
+    return any(f'href="{url}"' in text or not url and title in text for text in texts)
+
+
+def telegram(fresh, jobs, settings, first_run, timeout, storage, now, post=requests.post, sleep=time.sleep, read_marks=marks.read, shown=None):
+    """Send the new jobs and the best job not applied to yet. Returns a health entry and never raises, so the run always goes on.
+
+    Jobs that arrived, or that were applied to or hidden already, are added to `shown`. The others wait for the next run.
+    """
+    shown = [] if shown is None else shown
     token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return {"status": "skipped", "note": "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set"}
@@ -125,6 +144,8 @@ def telegram(fresh, jobs, settings, first_run, timeout, storage, now, post=reque
         pick, marked, why = None, {}, ""
         try:
             marked = read_marks(settings)
+            shown += [j for j in fresh if marked.get(j["id"]) in ("applied", "hidden")]
+            fresh = [j for j in fresh if marked.get(j["id"]) not in ("applied", "hidden")]
             pick = best_unapplied(jobs, marked)
             why = "" if pick else ". No pick: no open job is left without an application"
         except Exception as exc:  # without the marks a pick could be a job already applied to
@@ -133,11 +154,14 @@ def telegram(fresh, jobs, settings, first_run, timeout, storage, now, post=reque
         if not texts:
             return {"status": "ok", "note": redact(f"no new matching jobs{why}")}
         sent, problem = _send(texts, token, chat, timeout, settings["telegram"]["pause_seconds"], post, sleep)
+        arrived = [j for j in fresh if _carried(j, texts[:sent])]
+        shown += arrived
         if problem:
             return {"status": "failed", "note": redact(f"sent {sent} of {len(texts)} messages. {problem}{why}")}
         if pick:
             storage.save_doc("telegram", {"pick": pick["id"], "since": last["since"] if last.get("pick") == pick["id"] and last.get("since") else iso(now), "sent": iso(now)})
-        parts = [f"{len(fresh)} new job{'s' if len(fresh) != 1 else ''}"] * bool(fresh) + ["the top pick"] * bool(pick)
+        why += f". {len(fresh) - len(arrived)} more wait for the next run" if len(fresh) > len(arrived) else ""
+        parts = [f"{len(arrived)} new job{'s' if len(arrived) != 1 else ''}"] * bool(arrived) + ["the top pick"] * bool(pick)
         return {"status": "ok", "note": redact(f"sent {sent} message{'s' if sent != 1 else ''} for {' and '.join(parts)}{why}")}
     except Exception as exc:
         return {"status": "failed", "note": redact(f"{type(exc).__name__} after {sent} messages")}

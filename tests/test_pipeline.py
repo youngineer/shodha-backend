@@ -189,12 +189,14 @@ def jsearch_job(storage, ext_id, url, now):
     store.save(1)
 
 
-def test_jsearch_jobs_close_after_21_days_unseen(world, monkeypatch):
+def test_jsearch_jobs_close_after_21_days_of_searches_without_them(world, monkeypatch):
     _, root = world
+    searched = [0]
+    monkeypatch.setattr(pipeline, "fetch_jsearch", lambda *a: {"status": "ok" if searched[0] else "failed", "note": ""})
     storage = pipeline.open_storage(pipeline.DATA, pipeline.CACHE)
     jsearch_job(storage, "j1", "https://other.example/zz", NOW)
     monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": type("Down", (), {"fetch": staticmethod(lambda *a: (_ for _ in ()).throw(RuntimeError()))})})
-    for day, listed in ((21, True), (22, False)):
+    for day, listed, searched[0] in ((40, True, 0), (21, True, 1), (22, False, 1)):  # an outage closes nothing
         days_later(monkeypatch, day)
         pipeline.run()
         assert ("jsearch:j1" in published(root)) == listed

@@ -343,7 +343,7 @@ def copy_all(source, target):
         descriptions = source.load_descriptions(cid)
         if descriptions:
             target.save_descriptions(cid, descriptions)
-    for name in ("health", "state", "insights", "jsearch_usage", "llm_usage", "startup_feeds", "boards", "telegram", "workday"):
+    for name in ("health", "state", "insights", "jsearch_usage", "llm_usage", "startup_feeds", "boards", "telegram", "workday", "alerts", "stale_alerts"):
         value = source.load_doc(name)
         if value:
             target.save_doc(name, value)

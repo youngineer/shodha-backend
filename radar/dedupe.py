@@ -52,6 +52,7 @@ _PAY = ("salary_raw", "salary_min", "salary_max", "salary_currency", "salary_per
 def _fold(kept, copy):
     """Add what the second listing knows and the first does not. The employer's own feed is never overruled."""
     kept["sources"] = sorted(set(kept["sources"]) | {copy["source"]})
+    kept["also"] = [*kept.get("also", []), copy["id"], *copy.get("also", [])]
     kept["first_seen"] = min(kept["first_seen"], copy["first_seen"])
     tags = [*(kept.get("investor_tags") or []), *(copy.get("investor_tags") or [])]
     kept["investor_tags"] = list(dict.fromkeys(tags))

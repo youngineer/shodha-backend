@@ -156,7 +156,8 @@ function facts(job) {
     el("span", { class: job.min_years === undefined ? "unknown" : "" }, yearsText(job)),
     job.investor_tags.length ? el("span", {}, investorText(job)) : "",
     job.trends_only ? el("span", { class: "unknown" }, "Trends only") : "",
-    job.unlisted ? el("span", { class: "unknown" }, "Probably closed") : job.old ? el("span", { class: "unknown" }, "Old posting") : "");
+    job.unlisted ? el("span", { class: "unknown" }, "Probably closed") : job.old ? el("span", { class: "unknown" }, "Old posting") : "",
+    job.stale_since ? el("span", { class: "unknown" }, "Not checked lately") : "");
 }
 
 const tierBadge = (job) => el("span", { class: `tier tier-${job.value_tier.toLowerCase()}` }, `${job.value_tier} ${job.value_points}`);
@@ -369,7 +370,8 @@ function renderReader() {
       el("p", { class: "job-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${morePlaces(job)}`),
       el("button", { type: "button", class: "quiet copy-command", title: "Copies the terminal command that builds your interview dossier for this job", onclick: () => copySaraCommand(job) }, "Copy sara cmd"),
       job.unlisted ? el("p", { class: "muted" }, "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it.")
-        : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : ""),
+        : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : "",
+      job.stale_since ? el("p", { class: "muted" }, `This source could not be checked in full since ${timeText(job.stale_since)}. The job may have closed.`) : ""),
     known,
     job.fit ? el("p", { class: "muted small" }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.") : "",
     el("section", { id: "value" }, ...valuePart(job)),
@@ -661,18 +663,19 @@ function renderHealth(health, generated) {
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
   const features = Object.entries(health.features || {});
   const count = (status) => sources.filter((s) => s.status === status).length;
-  const problems = [count("failed") && `${count("failed")} failed`, count("deferred") && `${count("deferred")} waiting`].filter(Boolean).join(", ");
+  const quiet = sources.filter((s) => s.stale).length;
+  const problems = [count("failed") && `${count("failed")} failed`, count("partial") && `${count("partial")} incomplete`, count("deferred") && `${count("deferred")} waiting`, quiet && `${quiet} without a recent check`].filter(Boolean).join(", ");
   const broken = features.filter(([, f]) => f.status === "failed").length;
   $("health-button").textContent = `Feeds ${count("ok")}/${sources.length}${broken ? `, ${plural(broken, "issue")}` : ""}`;
   const details = [`${count("ok")} of ${sources.length} company feeds ok`, problems, broken && `${plural(broken, "feature")} failed`].filter(Boolean).join(", ");
   $("health-button").setAttribute("aria-description", details);
   tipOn($("health-button"), () => details);
-  $("health-summary").textContent = "Waiting means the source blocked or paused this run. Its last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
+  $("health-summary").textContent = "Waiting means the source was not read in this run. Incomplete means it listed fewer jobs than it should. In both cases the last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
   buildHealth = whenIdle(() => renderFeeds(health, sources, features));
 }
 
 function renderFeeds(health, sources, features) {
-  const symbol = { ok: "✓ ok", failed: "✕ failed", deferred: "… waiting", skipped: "– skipped" };
+  const symbol = { ok: "✓ ok", failed: "✕ failed", partial: "◐ incomplete", deferred: "… waiting", skipped: "– skipped" };
   const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium" };
   const table = (head, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
     el("tbody", {}, ...rows.map((r) => el("tr", { class: `is-${r[1]}` }, ...r.map((c, i) => el("td", { class: i === 1 ? "status" : "" }, i === 1 ? symbol[c] || c : c instanceof Node ? c : String(c ?? ""))))))));
@@ -682,7 +685,7 @@ function renderFeeds(health, sources, features) {
     el("h3", {}, "Features"), table(["Name", "Status", "Note"], features.map(([key, f]) => [label[key] || key, f.status, note(key, f)])),
     el("h3", {}, "VC job boards"), el("p", { class: "muted" }, "Skipped boards forbid automated reading. We read their companies' own job feeds instead. Open a board to check it by hand."),
     table(["Board", "Status", "Note"], (health.boards || []).map((b) => [link(b.url, b.name) || b.name, b.status, b.note])),
-    el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last success", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
+    el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last complete check", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs == null || (!s.last_success && !s.open_jobs) ? "not known" : s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
 }
 
 function tipOn(node, words) {

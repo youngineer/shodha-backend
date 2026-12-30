@@ -59,6 +59,7 @@
     "close_after_unseen_days": 21
   },
   "close_after_missing_days": 3,
+  "staleness": {"warn_after_hours": 48, "remind_every_days": 7, "believe_drop_after_days": 7},
   "excerpt_chars": 1200,
   "for_me": {
     "tracks": ["FPGA/RTL", "Software"],
