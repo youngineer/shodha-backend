@@ -25,7 +25,6 @@
     {"name": "Lattice Semiconductor", "group": "chips", "source": "workday", "tenant": "latticesemi", "server": "wd5", "site": "latticesemiconductorscareers"},
     {"name": "NVIDIA", "group": "chips", "source": "workday", "tenant": "nvidia", "server": "wd5", "site": "NVIDIAExternalCareerSite", "covered_by": "eightfold-nvidia.com"},
     {"name": "Intel", "group": "chips", "source": "workday", "tenant": "intel", "server": "wd1", "site": "External"},
-    {"name": "Qualcomm", "group": "chips", "source": "workday", "tenant": "qualcomm", "server": "wd12", "site": "External", "covered_by": "eightfold-qualcomm.com"},
     {"name": "NXP Semiconductors", "group": "chips", "source": "workday", "tenant": "nxp", "server": "wd3", "site": "careers"},
     {"name": "SiFive", "group": "chips", "source": "workday", "tenant": "sifive", "server": "wd1", "site": "sifivecareers"},
     {"name": "Analog Devices", "group": "chips", "source": "workday", "tenant": "analogdevices", "server": "wd1", "site": "External"},

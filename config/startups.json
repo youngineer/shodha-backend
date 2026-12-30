@@ -1,6 +1,7 @@
 {
-  "about": "Startups whose own public job feed was found through a link on their website or on a16z's board, each checked with one live request. checked_hosts are the Y Combinator websites already looked at, so runs do not repeat them for 60 days.",
+  "about": "Startups whose own public job feed was found through a link on their website or on a16z's board, each checked with one live request. checked_hosts are the Y Combinator websites already looked at, so runs do not repeat them for 60 days. retired are feeds that no longer exist, which some websites still link to.",
   "checked_on": "2026-12-24T00:00:00Z",
+  "retired": ["ashby-delphi", "ashby-hitpayapp.com", "ashby-whatnot"],
   "companies": [
     {"name": "1Password", "source": "ashby", "slug": "1password", "investors": ["Lightspeed"]},
     {"name": "9 Mothers", "source": "ashby", "slug": "9-mothers", "investors": ["Y Combinator"], "batch": "X26", "about": "Counter Drone Systems. $1.6m sales. We delivered for the DoW."},
@@ -190,7 +191,6 @@
     {"name": "Decoda Health", "source": "ashby", "slug": "decodahealth", "investors": ["Y Combinator"], "batch": "S23", "about": "The all-in-one EMR built for med spas and elective care"},
     {"name": "Deepgram", "source": "ashby", "slug": "Deepgram", "investors": ["Y Combinator"], "batch": "W16", "about": "Making voice AI conversations actually conversational "},
     {"name": "Deeptune", "source": "ashby", "slug": "deeptune", "investors": ["a16z"]},
-    {"name": "Delphi", "source": "ashby", "slug": "delphi", "investors": ["Sequoia"]},
     {"name": "Descope", "source": "greenhouse", "slug": "descope", "investors": ["Lightspeed"]},
     {"name": "Descript", "source": "greenhouse", "slug": "descript", "investors": ["a16z"]},
     {"name": "Dialogue AI", "source": "ashby", "slug": "dialogueai", "investors": ["Lightspeed"]},
