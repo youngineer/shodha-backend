@@ -133,6 +133,7 @@ The old public page stays online until you remove it, and its marks exist only i
 - **New jobs:** after each run you get the new jobs that suit you, FPGA and hardware first and software after. Up to five jobs are one message. More are split by track, five to a message, with at most four messages per run. Only the first one makes a sound.
 - **Your top pick:** the last message is the open job with the highest score that you have not marked Applied or Hide. When nothing is new, it comes on its own, 20 hours or more after the last one.
 - **How it knows:** the run signs in to your page with `LOGIN_PASSWORD` and reads your marks. If it can't, you still get the new jobs, but no pick, because it could be one you applied to already.
+- **New sources:** jobs that were already up when a source is read for the first time go to the page without an alert each. One message says how many. Jobs posted in the 7 days before that reading are still sent, see `first_load_days`.
 - **Settings:** the limits are under `telegram` in `config/settings.json`. `site_url` there is the address of your page, change it if you use your own copy.
 
 ## Add a company
@@ -204,6 +205,7 @@ Every request to a job site is checked against its `robots.txt` first. If it say
 - **Employers with two feeds:** when an employer on Workday also lists its jobs on its own careers site, both are configured and the Workday entry names the other one in `covered_by`. The own site is read daily. Workday is asked once a week, or as usual when the own site cannot be read. The two copies of a job are merged by requisition number or address, never by a like title.
 - **Very large boards:** some sites show only the first results of a search or no total. Such a source says so in its note and never counts as complete, so nothing closes only because a search did not show it.
 - **Job boards used to find employers:** Hacker News "Who is hiring?" and the TokyoDev feed. Their jobs are shown until the employer's own feed has them. Employers they mention are looked up, and a job feed linked from the employer's own site is read from then on.
+- **Feeds that are gone:** add the id to `retired` in `config/startups.json`. That also stops a run from finding the same dead address again.
 - **Not read, because they forbid it or refuse it:** LinkedIn, Indeed, Glassdoor, JobStreet, MyCareersFuture, and the careers sites of Amazon, Apple, Meta and TikTok. Use their own email alerts for those.
 - **iCIMS:** there is no adapter yet.
 

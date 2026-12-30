@@ -4,7 +4,7 @@ A job is new until a message with it has arrived in Telegram. So nothing is lost
 down, or when a source comes back after days with more jobs than one run may send.
 """
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from . import message, notify
 from .util import iso
@@ -16,11 +16,36 @@ def _ids(job):
     return {job["id"], *(job.get("also") or [])}
 
 
+def quiet(job, days):
+    """Whether a job was already up for a while, or for an unknown time, when its source was read for the first time.
+
+    Such a job is on the page but is no news. Anything posted in the last `days` days before that reading is still sent.
+    """
+    if not job.get("first_load"):
+        return False
+    loaded = datetime.strptime(job["first_load"], "%Y-%m-%dT%H:%M:%SZ")
+    return (job.get("posted_at") or "")[:10] < (loaded - timedelta(days=days)).date().isoformat()
+
+
+def tell_first_load(jobs, settings, now, send=notify.send_text):
+    """One message on the jobs that sources read for the first time in this run brought in without an alert. Returns a note."""
+    days = settings["telegram"]["first_load_days"]
+    found = [j for j in jobs if j["for_me"] and j.get("first_load") == iso(now) and quiet(j, days)]
+    if not found:
+        return ""
+    names = len({j["company"] for j in found})
+    text = (f"<b>{len(found)} older job{'s' if len(found) != 1 else ''} for you from {names} newly added employer{'s' if names != 1 else ''}</b>\n\n"
+            f"They were posted more than {days} days ago or have no date, so they are {message.link(f'{message.site_url(settings)}/#jobs', 'on the page')} and not sent one by one.")
+    problem = send(text, settings)
+    return f"{len(found)} older jobs of new sources not sent one by one" + (f", and the message about them did not arrive: {problem}" if problem else "")
+
+
 class Outbox:
     """The document "alerts": {"seen": {job id: the last day it was listed}}."""
 
-    def __init__(self, storage, jobs, now):
+    def __init__(self, storage, jobs, now, first_load_days=0):
         self.storage, self.jobs, self.today, self.now = storage, jobs, now.date().isoformat(), now
+        self.first_load_days = first_load_days
         doc = storage.load_doc("alerts")
         self.seen = doc.get("seen", {})
         if not doc:  # the first run with an outbox: earlier runs have dealt with everything they found
@@ -32,7 +57,7 @@ class Outbox:
 
     def pending(self):
         """Jobs for me that no message has carried, whichever run or source found them first."""
-        return [j for j in self.jobs if j["for_me"] and not _ids(j) & self.seen.keys()]
+        return [j for j in self.jobs if j["for_me"] and not _ids(j) & self.seen.keys() and not quiet(j, self.first_load_days)]
 
     def save(self):
         self.mark([j for j in self.jobs if _ids(j) & self.seen.keys()])

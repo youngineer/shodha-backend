@@ -34,6 +34,7 @@ def world(tmp_path, monkeypatch):
     site.mkdir()
     (site / "index.html").write_text("x")
     monkeypatch.setattr(pipeline, "DATA", tmp_path / "data")
+    monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")  # it also holds the run lease, which test processes must not share
     monkeypatch.setattr(pipeline, "SITE_SRC", site)
     monkeypatch.setattr(pipeline, "SITE_OUT", tmp_path / "_site")
     monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": Adapter})

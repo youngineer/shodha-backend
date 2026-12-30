@@ -33,6 +33,7 @@ SITE_SRC = ROOT / "site"
 SITE_OUT = ROOT / "_site"
 MIN_FULL_DESCRIPTION = 200
 RUNS_SHOWN = 120
+FIRST_LOAD_DAYS = 30  # how long a list that was cut off on its first reading may still bring in old postings
 SEARCHED = ("google", "jsearch", "tokyodev")  # a job can drop out of these lists while it is still open
 
 _print_lock = threading.Lock()
@@ -63,9 +64,11 @@ def employers(storage):
     taken = {company_id(x): x for x in companies}
     names = {norm_company(x["name"]) for x in companies}
     found = [x for x in storage.load_doc("startup_feeds").get("feeds", {}).values() if x.get("slug")]
-    for startup in [*(load_config("startups.json") or {}).get("companies", []), *found]:
+    startups = load_config("startups.json") or {}
+    retired = set(startups.get("retired", []))  # feeds that are gone, although the employer's website still links to them
+    for startup in [*startups.get("companies", []), *found]:
         cid = company_id(startup)
-        if cid not in taken and norm_company(startup["name"]) not in names:
+        if cid not in retired and cid not in taken and norm_company(startup["name"]) not in names:
             taken[cid] = startup
             names.add(norm_company(startup["name"]))
             companies.append(startup)
@@ -108,6 +111,8 @@ def build_record(raw, company_name, source, cid, old, settings, now, default_cou
     for key in ("path", "direct_link", "list_title", "board_company", "company_url", "req_id"):
         if raw.get(key) is not None:
             record[key] = raw[key]
+    if (old or {}).get("first_load"):
+        record["first_load"] = old["first_load"]
     mark_seen(record, now)
     return record
 
@@ -131,10 +136,31 @@ def _doubt(company, listed, reported, was, open_now, settings, now):
     return ""
 
 
+def _mark_first_load(store, before, waiting, cut_off, now):
+    """Mark the postings a new source already had when we first read it, so they do not all become alerts. See alerts.quiet.
+
+    Postings whose text comes in a later run belong to them. So do dated ones that a cut-off list brings in later.
+    """
+    load = store.first_load
+    if store.never_read:
+        load = {"at": iso(now), "waiting": [], "cut_off": cut_off}
+    elif not load:
+        return
+    late = set(load["waiting"])
+    more = load["cut_off"] and load["at"] > iso(now - timedelta(days=FIRST_LOAD_DAYS))
+    for ext_id in store.jobs.keys() - before:
+        if store.never_read or ext_id in late or more and store.jobs[ext_id].get("posted_at"):
+            store.jobs[ext_id]["first_load"] = load["at"]
+    load["waiting"] = sorted(waiting if store.never_read else late & set(waiting))
+    load["cut_off"] = load["cut_off"] and cut_off
+    store.first_load = load if load["waiting"] or load["cut_off"] else {}
+
+
 def update_company(storage, company, http, settings, now, deadline, texts=None, was=None):
     """Fetch one company and update its file. Returns its health entry. `was` is the entry of the check before."""
     cid, source = company_id(company), company["source"]
     store = CompanyStore(storage, cid)
+    before = set(store.jobs)
     if source == "workday":
         config = settings["workday"]
         board = Board(storage, cid, config["full_sweep_hours"], config["full_sweep_hours_capped"], out_of_time=lambda: time.monotonic() > deadline)
@@ -171,6 +197,7 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
     for job in store.jobs.values():
         if not job.get("closed_at") and source not in AGGREGATORS:
             job.update(facts)
+    _mark_first_load(store, before, waiting, bool(partial or doubt or not complete and not recent_only), now)
     store.save(c.CLASSIFIER_VERSION)
     if getattr(listing, "done", None):
         listing.done(waiting)
@@ -209,7 +236,7 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
             if ext_id in details:
                 queue_text(texts, old, old["title"], details[ext_id]["description"])
             continue
-        detail = details.get(ext_id)
+        detail, stored = details.get(ext_id), ext_id in details
         if not detail or detail["title"] != raw["title"]:
             detail = None
             if budget > 0 and time.monotonic() < deadline and not http.stopped(raw["url"]):
@@ -235,6 +262,8 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
             else:
                 store.skipped.add(ext_id)
                 store.jobs.pop(ext_id, None)
+                if not stored:
+                    del details[ext_id]  # the text of an irrelevant posting is never saved
             continue
         waiting.append(ext_id)
         if old:
@@ -663,14 +692,15 @@ def publish(storage, settings, now, jobs=None):
 
 def _tell(storage, jobs, stale, settings, first_run, timeout, now):
     """Send what no message has carried yet, and warn about sources that went quiet. Returns (health entry, jobs waiting to be sent)."""
-    outbox, shown = alerts.Outbox(storage, jobs, now), []
+    outbox, shown = alerts.Outbox(storage, jobs, now, settings["telegram"]["first_load_days"]), []
     fresh = outbox.pending()
     entry = notify.telegram(fresh, jobs, settings, first_run, timeout, storage, now, shown=shown)
     outbox.mark(fresh if first_run or entry["status"] == "skipped" else shown)
     outbox.save()
     if entry["status"] != "skipped":
+        loaded = "" if first_run else alerts.tell_first_load(jobs, settings, now)
         warning = alerts.warn_stale(storage, stale, settings, now)
-        entry["note"] = ". ".join(p for p in (entry["note"], warning) if p)
+        entry["note"] = ". ".join(p for p in (entry["note"], loaded, warning) if p)
     return entry, fresh
 
 

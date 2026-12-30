@@ -97,7 +97,7 @@
     "level_cap": {"Intern": 6, "Senior": 5, "Staff+": 0, "Manager": 0}
   },
   "site_url": "https://shodha.youngineer.workers.dev",
-  "telegram": {"jobs_per_message": 5, "messages_per_track": 2, "messages_per_run": 4, "pause_seconds": 1.1, "pick_every_hours": 20},
+  "telegram": {"jobs_per_message": 5, "messages_per_track": 2, "messages_per_run": 4, "pause_seconds": 1.1, "pick_every_hours": 20, "first_load_days": 7},
   "gemini": {
     "jobs": {
       "model": "gemini-3.5-flash-lite", "thinking": "minimal", "attempts": 3,
