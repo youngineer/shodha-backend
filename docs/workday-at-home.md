@@ -63,7 +63,7 @@ hours. What was read until then is saved.
 
 ## When a run on GitHub is working
 
-Only one run writes at a time.
+Only one run writes at a time. The scheduled run writes in its last stage only, so you can start `bin/workday` while it is still reading sites.
 
 - If a run on GitHub is already working, the local one waits up to 90 minutes. Press Ctrl+C to give up.
 - If the scheduled run is waiting for the local one, the local run saves and stops, so that the scheduled one does not fail. Run the

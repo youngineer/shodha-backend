@@ -53,7 +53,9 @@ def main():
     if sys.argv[1:2] == ["sara"]:
         from .sara.cli import main as sara
         return sara(sys.argv[2:])
-    load_dotenv(ROOT / ".env")
+    if sys.argv[1:2] != ["scrape"]:  # that stage never needs a key
+        load_dotenv(ROOT / ".env")
+    from .shards import SHARDS
     parser = argparse.ArgumentParser(prog="python -m radar")
     commands = parser.add_subparsers(dest="command", required=True)
     run_cmd = commands.add_parser("run", help="fetch everything and build the site")
@@ -67,6 +69,24 @@ def main():
     run_cmd.add_argument("--workday-only", action="store_true", help="only Workday, slowly. It has its own workflow")
     run_cmd.add_argument("--force-overview", action="store_true", help="write the market overview even when no job is new")
     run_cmd.add_argument("--dry-run", action="store_true", help="use temporary files in .cache/dry-run: no database, no alerts")
+    prepare_cmd = commands.add_parser("prepare", help="stage 1 of the scheduled run: write what the shards need to know")
+    prepare_cmd.add_argument("--state", required=True, metavar="DIR", help="folder for the snapshots")
+    prepare_cmd.add_argument("--only", nargs="+", metavar="ID", help="company ids, due or not")
+    prepare_cmd.add_argument("--all", action="store_true", help="every company, not only the ones that are due")
+    scrape_cmd = commands.add_parser("scrape", help="stage 2: read one shard, without the database and without any key")
+    scrape_cmd.add_argument("shard", choices=SHARDS)
+    scrape_cmd.add_argument("--state", required=True, metavar="DIR", help="folder with the snapshots")
+    scrape_cmd.add_argument("--results", required=True, metavar="DIR", help="folder for the recording")
+    scrape_cmd.add_argument("--minutes", type=_count, metavar="N", help="start no new company after N minutes")
+    scrape_cmd.add_argument("--limit", type=_count, metavar="N", help="only the first N companies, without the VC boards")
+    merge_cmd = commands.add_parser("merge", help="stage 3: save the recordings, send the alerts and build the site")
+    merge_cmd.add_argument("--state", required=True, metavar="DIR")
+    merge_cmd.add_argument("--results", required=True, metavar="DIR")
+    for name in ("jsearch", "notify", "gemini"):
+        merge_cmd.add_argument(f"--no-{name}", action="store_true")
+    merge_cmd.add_argument("--force-overview", action="store_true", help="write the market overview even when no job is new")
+    for stage in (prepare_cmd, merge_cmd):
+        stage.add_argument("--dry-run", action="store_true", help="use temporary files in .cache/dry-run: no database, no alerts")
     local_cmd = commands.add_parser("workday-local", help="read the Workday employers from this computer. Ctrl+C saves and stops")
     local_cmd.add_argument("--limit", type=_count, metavar="N", help="only the N employers that have waited longest")
     local_cmd.add_argument("--only", nargs="+", metavar="NAME", help="these employers now, for example sifive altera")
@@ -87,7 +107,7 @@ def main():
     if args.command == "telegram" and not args.preview:
         from .notify import telegram_check
         return print("\n".join(telegram_check(20)))
-    from . import local, pipeline
+    from . import local, pipeline, shards
     from .lease import Busy
     from .storage import JsonStorage, StorageError, copy_all, open_storage
     try:
@@ -96,6 +116,12 @@ def main():
         if args.command == "run":
             return pipeline.run(args.only, not args.no_jsearch, not args.no_notify, not args.no_gemini, not args.no_workday, args.all,
                                 args.workday_only, not args.no_boards, args.force_overview, args.dry_run)
+        if args.command == "prepare":
+            return shards.prepare(args.state, args.only, args.all, args.dry_run)
+        if args.command == "scrape":
+            return shards.scrape(args.shard, args.state, args.results, args.minutes, args.limit)
+        if args.command == "merge":
+            return shards.merge(args.state, args.results, not args.no_jsearch, not args.no_notify, not args.no_gemini, args.force_overview, args.dry_run)
         storage = open_storage(pipeline.DATA, pipeline.CACHE)
         if args.command == "telegram":
             from .notify import preview
@@ -110,7 +136,7 @@ def main():
             sys.exit("The database already has data, so nothing was copied.")
         companies, jobs, days = copy_all(JsonStorage(pipeline.DATA, pipeline.CACHE), storage)
         print(f"Copied {jobs} jobs from {companies} sources and {days} daily snapshots.")
-    except (StorageError, Busy) as exc:
+    except (StorageError, Busy, shards.BadFile) as exc:
         sys.exit(f"Stopped: {exc}")
     except KeyboardInterrupt:
         print("\nStopped at once. Every company that was finished is saved.", file=sys.stderr)

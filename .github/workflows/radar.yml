@@ -1,4 +1,4 @@
-# Reads every employer except Workday, and publishes the Workday jobs that local runs saved in the database: docs/workday-at-home.md
+# Reads every employer except Workday, on six machines side by side, and publishes the Workday jobs that local runs saved in the database: docs/workday-at-home.md
 name: Job Radar
 
 on:
@@ -13,9 +13,91 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 120 # 55 for reading, up to 30 waiting for a run on another computer, the rest for the tests, the model and the page
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Test
+        run: python -m pytest -q
+        continue-on-error: true # some tests check config/, and a changed setting should not stop the updates
+      - name: Choose the employers and write the snapshots
+        env:
+          DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
+        run: python -m radar prepare --state state
+      - uses: actions/upload-artifact@v7
+        with:
+          name: radar-state
+          path: state/*.json.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0 # already compressed
+          overwrite: true # a repeated attempt has the same name
+
+  # No secrets here. Artifacts and logs of this repo are public, and these jobs talk to outside sites only.
+  scrape:
+    needs: prepare
+    name: scrape (${{ matrix.shard }})
+    runs-on: ubuntu-latest # not ubuntu-slim, which stops after 15 minutes
+    timeout-minutes: ${{ matrix.job_minutes }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The names are those of SHARDS in radar/shards.py. After `minutes` no new employer is started, 3 minutes later nothing is asked any more.
+        # The step ends before the job does, so the results are always uploaded.
+        include:
+          - { shard: eightfold, minutes: 65, step_minutes: 75, job_minutes: 85 }
+          - { shard: greenhouse, minutes: 30, step_minutes: 40, job_minutes: 50 }
+          - { shard: ashby-lever, minutes: 30, step_minutes: 40, job_minutes: 50 }
+          - { shard: successfactors, minutes: 30, step_minutes: 40, job_minutes: 50 }
+          - { shard: large-sites, minutes: 30, step_minutes: 40, job_minutes: 50 }
+          - { shard: small-boards, minutes: 30, step_minutes: 40, job_minutes: 50 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          name: radar-state
+          path: state
+      - name: Read the employers
+        timeout-minutes: ${{ matrix.step_minutes }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          MINUTES: ${{ matrix.minutes }}
+        run: python -m radar scrape "$SHARD" --state state --results results --minutes "$MINUTES"
+      - uses: actions/upload-artifact@v7
+        if: always() # what was read before a problem still counts
+        with:
+          name: radar-result-${{ matrix.shard }}
+          path: results/${{ matrix.shard }}.jsonl.gz
+          if-no-files-found: warn
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+
+  # The only job that writes: database, model, messages and page.
+  merge:
+    needs: [prepare, scrape]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }} # a failed shard does not cost the others their results
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # up to 30 waiting for a run on another computer, the rest for saving, the model and the page
     permissions:
       contents: write # commit data/
     steps:
@@ -25,10 +107,17 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Test
-        run: python -m pytest -q
-        continue-on-error: true # some tests check config/, and a changed setting should not stop the updates
-      - name: Collect, classify and build
+      - uses: actions/download-artifact@v8
+        with:
+          name: radar-state
+          path: ${{ runner.temp }}/state
+      - uses: actions/download-artifact@v8
+        continue-on-error: true # with no shard at all, the saved jobs are still published
+        with:
+          pattern: radar-result-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+      - name: Save, classify and build
         env:
           DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
@@ -36,7 +125,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
-        run: python -m radar run --no-workday
+        run: python -m radar merge --state "$RUNNER_TEMP/state" --results "$RUNNER_TEMP/results"
       - name: Commit data
         if: always() # with JSON storage, keeps the JSearch counter even when the run failed
         run: |
