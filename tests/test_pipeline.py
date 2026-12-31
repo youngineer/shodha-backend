@@ -217,3 +217,11 @@ def test_a_board_copy_goes_together_with_the_employers_posting(world, monkeypatc
         pipeline.run()
     ids = set(published(root))
     assert "greenhouse-good:1" not in ids and "jsearch:copy" not in ids
+
+
+def test_a_full_page_leaves_out_the_last_rows_and_counts_them():
+    rows = [{"id": str(i), "title": "é" * 10} for i in range(10)]
+    size = len('{"id":"0","title":"éééééééééé"}'.encode()) + 1
+    assert pipeline.fit_page(rows, size * 4) == (rows[:4], 6)  # counted in bytes, not in letters
+    assert pipeline.fit_page(rows, size * 10) == (rows, 0)
+    assert pipeline.PAGE_BYTES < 25 * 1024 * 1024 - 500_000  # room for the rest of the file

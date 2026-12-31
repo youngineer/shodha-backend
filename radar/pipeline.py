@@ -667,15 +667,28 @@ def closed_jobs(storage, jobs, now):
 
 
 _TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years", "years_by_degree",
-                 "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "last_seen", "opened_at", "desc_complete", "old", "unlisted", "stale_since", "trends_only", "for_me", "score", "points",
+                 "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "opened_at", "desc_complete", "old", "unlisted", "stale_since", "trends_only", "for_me", "score", "points",
                  "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", "fit", *worth.TABLE_KEYS)
 _DETAIL_FIELDS = ("excerpt", "locations", "visa_evidence", "years_evidence", "contact_email", "relocation_evidence", "summary", "fit_reason", "contact_name", "more_skills", "about",
                   "work_mode_basis", *worth.DETAIL_KEYS)
 
 
+PAGE_BYTES = 25_000_000  # Cloudflare refuses a file above 25 MiB (26.2 million bytes), and then nothing is published
+
+
 def compact(job):
     """Leave out empty fields to keep the page light. Zero is kept: 0 years is not "not stated"."""
     return {k: job[k] for k in _TABLE_FIELDS if job.get(k) is not None and job[k] is not False and job[k] not in ("", [], {})}
+
+
+def fit_page(rows, limit=PAGE_BYTES):
+    """As many rows as one file may hold, and how many were left out. The best jobs come first, so the least suitable ones go."""
+    size = 0
+    for i, row in enumerate(rows):
+        size += len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()) + 1
+        if size > limit:
+            return rows[:i], len(rows) - i
+    return rows, 0
 
 
 def publish_applications(storage, out, now):
@@ -718,7 +731,10 @@ def publish(storage, settings, now, jobs=None):
         group = job["id"].split(":", 1)[0]
         details.setdefault(group, {})[job["id"]] = {k: job[k] for k in _DETAIL_FIELDS if job.get(k)}
         table.append(compact(job))
-    save_json(out / "jobs.json", {"generated_at": iso(now), "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"],
+    table, left_out = fit_page(table)
+    if left_out:
+        log(f"The page is full: {left_out} jobs with the lowest scores were left out.")
+    save_json(out / "jobs.json", {"generated_at": iso(now), "left_out": left_out, "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"],
                                   **worth.about(), "jobs": table}, compact=True)
     for group, items in details.items():
         save_json(out / "details" / f"{group}.json", items, compact=True)
