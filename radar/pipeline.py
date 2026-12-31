@@ -1,4 +1,5 @@
 """One run: fetch, classify, store, publish, notify."""
+import hashlib
 import json
 import os
 import re
@@ -677,14 +678,14 @@ def closed_jobs(storage, jobs, now):
     return merge_closed(storage.closed_jobs(iso(now - timedelta(days=2 * trends.WINDOWS["yearly"]))), jobs)
 
 
-_TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years", "years_by_degree",
-                 "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "opened_at", "desc_complete", "old", "unlisted", "stale_since", "trends_only", "for_me", "score", "points",
-                 "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", "fit", *worth.TABLE_KEYS)
+_TABLE_FIELDS = ("id", "title", "company", "url", "region", "country", "city", "countries", "track", "level", "level_basis", "min_years",
+                 "visa", "relocation", "skills", "sources", "posted_at", "first_seen", "opened_at", "desc_complete", "old", "unlisted", "stale_since", "trends_only", "for_me", "score",
+                 "work_mode", "remote_scope", *pay.KEYS, "company_type", "investor_tags", "batch", *worth.TABLE_KEYS)
 _DETAIL_FIELDS = ("excerpt", "locations", "visa_evidence", "years_evidence", "contact_email", "relocation_evidence", "summary", "fit_reason", "contact_name", "more_skills", "about",
-                  "work_mode_basis", *worth.DETAIL_KEYS)
+                  "work_mode_basis", "points", "fit", "years_by_degree", *worth.DETAIL_KEYS)
 
 
-PAGE_BYTES = 25_000_000  # Cloudflare refuses a file above 25 MiB (26.2 million bytes), and then nothing is published
+CHUNK_BYTES = 4_500_000  # keep every static chunk well under 5 MiB (and far below Cloudflare's 25 MiB cap)
 
 
 def compact(job):
@@ -692,14 +693,31 @@ def compact(job):
     return {k: job[k] for k in _TABLE_FIELDS if job.get(k) is not None and job[k] is not False and job[k] not in ("", [], {})}
 
 
-def fit_page(rows, limit=PAGE_BYTES):
-    """As many rows as one file may hold, and how many were left out. The best jobs come first, so the least suitable ones go."""
-    size = 0
-    for i, row in enumerate(rows):
-        size += len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()) + 1
-        if size > limit:
-            return rows[:i], len(rows) - i
-    return rows, 0
+def _pack_chunks(rows, limit):
+    """Split rows into UTF-8 byte-bounded chunks without dropping any row."""
+    chunks, current, size = [], [], 0
+    for row in rows:
+        row_bytes = len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()) + 1
+        if current and size + row_bytes > limit:
+            chunks.append(current)
+            current, size = [], 0
+        current.append(row)
+        size += row_bytes
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def chunk_jobs(rows, limit=CHUNK_BYTES):
+    """Priority-pack `for_me` jobs into the first chunk(s), then the remaining jobs in score order.
+
+    Returns [(is_for_me, [row, ...]), ...]. Never drops a job.
+    """
+    priority = [r for r in rows if r.get("for_me")]
+    rest = [r for r in rows if not r.get("for_me")]
+    packed = [(True, chunk) for chunk in _pack_chunks(priority, limit)]
+    packed.extend((False, chunk) for chunk in _pack_chunks(rest, limit))
+    return packed or [(True, [])]
 
 
 def publish_applications(storage, out, now):
@@ -742,11 +760,16 @@ def publish(storage, settings, now, jobs=None):
         group = job["id"].split(":", 1)[0]
         details.setdefault(group, {})[job["id"]] = {k: job[k] for k in _DETAIL_FIELDS if job.get(k)}
         table.append(compact(job))
-    table, left_out = fit_page(table)
-    if left_out:
-        log(f"The page is full: {left_out} jobs with the lowest scores were left out.")
-    save_json(out / "jobs.json", {"generated_at": iso(now), "left_out": left_out, "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"],
-                                  **worth.about(), "jobs": table}, compact=True)
+    manifest_chunks = []
+    for index, (is_for_me, chunk_rows) in enumerate(chunk_jobs(table)):
+        filename = f"jobs-{index}.json"
+        payload = {"jobs": chunk_rows}
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+        chunk_hash = hashlib.sha256(encoded).hexdigest()[:12]
+        save_json(out / filename, payload, compact=True)
+        manifest_chunks.append({"file": filename, "hash": chunk_hash, "count": len(chunk_rows), "for_me": is_for_me})
+    save_json(out / "jobs-index.json", {"generated_at": iso(now), "total": len(table), "left_out": 0, "score_max": c.score_max(settings), "max_age_days": settings["for_me"]["max_age_days"],
+                                        **worth.about(), "chunks": manifest_chunks}, compact=True)
     for group, items in details.items():
         save_json(out / "details" / f"{group}.json", items, compact=True)
     save_json(out / "history.json", stats.load_history(storage), compact=True)

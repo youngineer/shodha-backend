@@ -63,7 +63,7 @@ def test_trends_only_jobs_are_published_but_never_alerted(world, monkeypatch):  
     monkeypatch.setattr(pipeline.notify, "telegram", lambda jobs, *a, **kw: alerts.append(jobs) or {"status": "ok", "note": ""})
     feed["good"] = [raw()]
     pipeline.run()
-    job, = json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]
+    job, = json.loads((root / "_site" / "data" / "jobs-0.json").read_text())["jobs"]
     assert job["trends_only"] and "for_me" not in job
     assert alerts == [[]]
     assert json.loads(next((root / "data" / "snapshots").glob("*.json")).read_text())["cells"]
@@ -74,4 +74,4 @@ def test_jobs_of_removed_employers_are_not_shown(world, monkeypatch):  # noqa: F
     pipeline.run()
     monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies": []} if name == "companies.json" else {"startups.json": {"companies": [], "checked_hosts": []}, "vc_boards.json": {"boards": []}}.get(name, SETTINGS))
     pipeline.run()
-    assert json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"] == []
+    assert json.loads((root / "_site" / "data" / "jobs-0.json").read_text())["jobs"] == []

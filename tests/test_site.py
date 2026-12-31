@@ -25,4 +25,5 @@ def test_every_filter_has_its_control_and_is_applied():
 
 def test_the_job_list_is_preloaded_the_way_it_is_fetched():
     # Without crossorigin the browser would not reuse it for fetch() and would download it twice.
-    assert '<link rel="preload" href="data/jobs.json" as="fetch" crossorigin>' in PAGE
+    assert '<link rel="preload" href="data/jobs-index.json" as="fetch" crossorigin>' in PAGE
+    assert '<link rel="preload" href="data/jobs-0.json" as="fetch" crossorigin>' in PAGE

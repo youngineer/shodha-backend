@@ -36,7 +36,8 @@ async function storePdf(state) {
 before(async () => {
   cpSync(join(root, "site"), join(folder, "page"), { recursive: true });
   mkdirSync(join(folder, "page", "data", "details"), { recursive: true });
-  writeFileSync(join(folder, "page", "data", "jobs.json"), '{"jobs":[]}');
+  writeFileSync(join(folder, "page", "data", "jobs-index.json"), '{"chunks":[{"file":"jobs-0.json","hash":"000000000000","count":0,"for_me":true}]}');
+  writeFileSync(join(folder, "page", "data", "jobs-0.json"), '{"jobs":[]}');
   writeFileSync(join(folder, "page", "data", "details", "imc.json"), "{}");
   writeFileSync(join(folder, "page", "data", "applications.json"), '{"applications":[]}');
   const state = join(folder, "state");
@@ -63,8 +64,8 @@ const tryPassword = (password, ip = "192.0.2.1", headers = {}) => post("/login",
 const signIn = async () => (await tryPassword(PASSWORD)).headers.get("set-cookie").split(";")[0];
 
 test("nothing but the sign-in page is readable without signing in", async () => {
-  for (const path of ["/data/jobs.json", "/data/details/imc.json", "/app.js", "/index.html", "/", "//data/jobs.json", "/fonts/../data/jobs.json",
-    "/fonts/..%2fdata/jobs.json", "/style.css/../data/jobs.json", "/DATA/jobs.json", "/login/../data/jobs.json", "/api/marks", "/missing"]) {
+  for (const path of ["/data/jobs-index.json", "/data/jobs-0.json", "/data/details/imc.json", "/app.js", "/index.html", "/", "//data/jobs-index.json", "/fonts/../data/jobs-index.json",
+    "/fonts/..%2fdata/jobs-index.json", "/style.css/../data/jobs-index.json", "/DATA/jobs-index.json", "/login/../data/jobs-index.json", "/api/marks", "/missing"]) {
     const response = await ask(path);
     assert.equal(response.status, 401, path);
     assert.equal(await response.text(), "Sign in first", path);
@@ -87,7 +88,8 @@ test("the right password opens everything", async () => {
   assert.match(await page.text(), /id="jobs"/);
   assert.equal(page.headers.get("cache-control"), "private, no-cache");
   assert.match(page.headers.get("content-security-policy"), /frame-ancestors 'none'/);
-  assert.equal((await ask("/data/jobs.json", { headers: { cookie } })).status, 200);
+  assert.equal((await ask("/data/jobs-index.json", { headers: { cookie } })).status, 200);
+  assert.equal((await ask("/data/jobs-0.json", { headers: { cookie } })).status, 200);
   assert.equal((await ask("/login", { headers: { cookie } })).headers.get("location"), "/");
 });
 
@@ -98,7 +100,7 @@ test("made-up, changed and expired sessions are refused", async () => {
   const past = String(Math.floor(Date.now() / 1000) - 1);
   const expired = Buffer.from(await crypto.subtle.sign("HMAC", key, Buffer.from(`session:${past}`))).toString("hex");
   for (const bad of ["", "x", `${end}.${"0".repeat(64)}`, `${Number(end) + 1}.${signature}`, `${past}.${expired}`, `${end}.`, signature])
-    assert.equal((await ask("/data/jobs.json", { headers: { cookie: `${name}=${bad}` } })).status, 401, bad);
+    assert.equal((await ask("/data/jobs-index.json", { headers: { cookie: `${name}=${bad}` } })).status, 401, bad);
 });
 
 test("five wrong passwords block that address only", async () => {
@@ -137,7 +139,7 @@ test("other sites can't sign in, change marks or sign out", async () => {
 });
 
 test("a missing or short password locks the page", async () => {
-  for (const path of ["/", "/login", "/data/jobs.json"]) assert.equal((await read(locked, new URL(path, (await locked.url).origin))).status, 503, path);
+  for (const path of ["/", "/login", "/data/jobs-index.json", "/data/jobs-0.json"]) assert.equal((await read(locked, new URL(path, (await locked.url).origin))).status, 503, path);
 });
 
 test("application data is not readable without signing in", async () => {

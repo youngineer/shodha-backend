@@ -93,6 +93,7 @@ With the database, runs on your computer and on GitHub share the same data and J
    | `RAPIDAPI_KEY` | Optional | JSearch |
    | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional | New matching jobs, and the best one you have not applied to, see [Telegram alerts](#telegram-alerts) |
    | `GEMINI_API_KEY` | Optional | Reading new postings and the market overviews, see [below](#how-gemini-is-used) |
+   | `CF_AI_GATEWAY_ID`, `CF_AI_GATEWAY_TOKEN` | Optional | Route Gemini requests (pipeline and `sara`) through Cloudflare AI Gateway for free caching and observability; falls back directly to Google AI Studio when unset or unavailable |
 
 4. Go to **Actions > Job Radar > Run workflow** to start it straight away. Telegram alerts begin with the second run overall.
 
@@ -225,7 +226,7 @@ To see whether a company is covered already, open **Feeds** at the bottom of the
 - **Time limit:** `python -m radar run` starts no new company after 55 minutes. On GitHub each shard has [its own limit](#the-stages-of-a-scheduled-run). The ones left over go first next time.
 - **Workday:** nothing on GitHub reads these employers on a schedule. You run `bin/workday` when you like, and the main run publishes the jobs it saved, see [Workday](#workday). An employer is due 10 hours after its last complete check if it is in one of the groups above, and after 20 hours otherwise.
 - **One run at a time:** a run holds a lease in the database. The scheduled run on GitHub needs it only for its last stage, so `bin/workday` can work while the sites are being read. A second one, also on another computer, waits up to 30 minutes and then stops with an error. `bin/workday` waits up to 90 minutes. If the scheduled run is waiting for `bin/workday`, the local run saves and stops, so that the scheduled one does not fail.
-- **A full page:** Cloudflare refuses files above 25 MiB. The page holds about 28,000 jobs. If there are more, those with the lowest scores are left out, and "Feeds" says how many.
+- **Sharded job chunks:** Cloudflare refuses single static files above 25 MiB, so the publisher splits open jobs into chunks under ~4.5 MiB (`jobs-0.json`, `jobs-1.json`, …) referenced by `jobs-index.json`. `jobs-0.json` holds the "Fits me" jobs first so the default view renders immediately while the rest stream in the background, and no open jobs are dropped.
 - **Startups:** they count as "all others", so each is checked once a day.
 - **Titles that are left out:** fab, factory, mechanical, optical, field service and business roles are neither kept nor read, unless the title also names a target such as FPGA, verification, firmware, software or site reliability. The word lists are at the top of `radar/classify.py`.
 - **Descriptions:** Workday, SuccessFactors and most sites of large employers list jobs without their text. Each run opens a limited number of new jobs per company, only those with a relevant title and the newest first, so a new company takes a few runs to fill in.
