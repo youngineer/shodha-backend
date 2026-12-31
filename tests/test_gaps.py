@@ -160,6 +160,75 @@ def test_a_long_warning_fits_in_one_message():
     assert message.length(text) <= message.LIMIT and "900 sources" in text and "more" in text
 
 
+@pytest.fixture
+def warn(tmp_path):
+    """Flag and warn `after` some time on sources last read at NOW. Returns the note and the messages of that call."""
+    storage = pipeline.JsonStorage(tmp_path / "data", tmp_path / "cache")
+
+    def call(sources, problem="", **after):
+        sent, now = [], NOW + timedelta(**after)
+        note = alerts.warn_stale(storage, alerts.flag_stale(sources, SETTINGS, now), SETTINGS, now, send=lambda text, settings: sent.append(text) or problem)
+        return note, sent
+    call.storage = storage
+    return call
+
+
+def source(name, kind="workday", **read_after):
+    return {"name": name, "source": kind, "last_success": iso(NOW + timedelta(**read_after))}
+
+
+def local_line(count):
+    return f"Workday sources are due for a local run: {count} not checked in full for 5 days. Run bin/workday on your computer when it suits you."
+
+
+def test_workday_goes_stale_after_five_days_and_others_after_48_hours():
+    sources = {"w": source("Altera"), "g": source("Good", "greenhouse")}
+    stale = lambda **after: set(alerts.flag_stale(sources, SETTINGS, NOW + timedelta(**after)))  # noqa: E731
+    assert stale(hours=48) == set()
+    assert stale(hours=49) == {"g"}
+    assert stale(days=5) == {"g"}
+    assert stale(days=5, hours=1) == {"g", "w"} and sources["w"]["stale"]
+
+
+def test_workday_sources_share_one_line_without_names(warn):
+    assert warn({"a": source("Altera"), "s": source("SiFive")}, days=6) == ("2 Workday sources due for a local run", [local_line(2)])
+
+
+def test_more_workday_sources_do_not_repeat_the_line_before_the_reminder(warn):
+    sources = {"a": source("Altera"), "s": source("SiFive", days=1)}
+    assert warn(sources, days=5, hours=1)[1] == [local_line(1)]
+    assert warn(sources, days=6, hours=1) == ("2 Workday sources due for a local run", [])
+    assert warn(sources, days=12, hours=2)[1] == [local_line(2)]
+
+
+def test_both_warnings_share_a_message_but_not_a_clock(warn):
+    sources = {"a": source("Altera"), "g": source("Good", "greenhouse")}
+    note, (text,) = warn(sources, days=6)
+    assert note == "1 sources without a recent check, 1 Workday source due for a local run"
+    assert text.startswith("<b>1 source without a complete check for 48 hours</b>") and text.endswith("\n\n" + local_line(1))
+    assert "Good" in text and "Altera" not in text
+    sources["b"] = source("Bad", "greenhouse")
+    text, = warn(sources, days=7)[1]
+    assert "2 sources" in text and "Workday" not in text
+    text, = warn(sources, days=13, hours=1)[1]  # 7 days after the line, 6 after the list
+    assert text == local_line(1)
+
+
+def test_the_line_can_come_back_after_a_local_run(warn):
+    warned = lambda: warn.storage.load_doc("stale_alerts")["warned"]  # noqa: E731
+    warn.storage.save_doc("stale_alerts", {"warned": {"a": iso(NOW)}})  # stored by an older version
+    assert warn({"a": source("Altera")}, days=6)[1] == [local_line(1)]
+    assert set(warned()) == {"workday-local"}
+    assert warn({"a": source("Altera", days=6)}, days=7) == ("", []) and warned() == {}
+    assert warn({"a": source("Altera", days=6)}, days=11, hours=1)[1] == [local_line(1)]
+
+
+def test_a_line_that_did_not_arrive_is_tried_again(warn):
+    sources = {"a": source("Altera")}
+    assert warn(sources, "offline", days=6)[0] == "1 Workday source due for a local run, but the warning was not sent: offline"
+    assert warn(sources, days=6, hours=1)[1] == [local_line(1)]
+
+
 def test_only_a_missing_page_is_proof_that_a_job_is_gone(world, monkeypatch):  # noqa: F811
     _, root = world
     pipeline.run()

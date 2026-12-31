@@ -60,7 +60,9 @@ npx wrangler dev                                             # http://localhost:
 | `python -m radar run --all` | Fetches every company now |
 | `python -m radar run --only greenhouse-imc` | Fetches only the companies you name, due or not |
 | `python -m radar run --no-workday --no-jsearch --no-boards --no-notify --no-gemini` | Leaves out the parts you name |
-| `python -m radar run --workday-only` | Reads only the Workday employers, slowly |
+| `bin/workday` | Reads the Workday employers that are due and saves them in the database. Works from any folder, see [Workday](#workday) |
+| `python -m radar workday-local` | The same, without the wrapper |
+| `python -m radar run --workday-only` | The slower Workday run that the manual workflow on GitHub uses |
 | `python -m radar run --force-overview` | Writes the market overview even when no job is new |
 | `python -m radar run --dry-run --only greenhouse-imc` | Uses temporary files in `.cache/dry-run`: no database and no alerts. It still makes real requests and replaces `_site/` |
 | `python -m radar telegram` | Checks the Telegram settings without sending a message, and prints the chat ids the bot can write to |
@@ -93,6 +95,14 @@ With the database, runs on your computer and on GitHub share the same data and J
    | `GEMINI_API_KEY` | Optional | Reading new postings and the market overviews, see [below](#how-gemini-is-used) |
 
 4. Go to **Actions > Job Radar > Run workflow** to start it straight away. Telegram alerts begin with the second run overall.
+
+The three workflows are in `.github/workflows/`:
+
+| Workflow | Starts | What it does |
+|---|---|---|
+| **Job Radar** | Every 6 hours, or by hand | Reads every source except Workday, sends the alerts and publishes the page |
+| **Publish the page** | By hand, or with `bin/workday --publish` | Rebuilds the page from the saved jobs, without reading any source |
+| **Workday employers** | By hand | Reads Workday from GitHub's addresses, to test whether they are challenged |
 
 For Telegram, open your bot and press **Start** first. A bot can't message you until you do. Then run `python -m radar telegram`, which prints your chat id, and put that number in `TELEGRAM_CHAT_ID` in `.env` and in the GitHub secret. "HTTP 400 chat not found" means this number is wrong.
 
@@ -187,8 +197,8 @@ Optional settings for an entry:
 - **Once a day:** all others. Each run takes the quarter that has waited longest, so a late or missed run needs no fixing.
 - **Speed:** at most 6 hosts at a time and one request at a time to each. All of Workday counts as one host, and so does all of Eightfold.
 - **Time limit:** after 55 minutes no new company is started. The ones left over go first next time.
-- **Workday:** its employers are left out of the main run and read by `.github/workflows/workday.yml` in eight short runs a day, see [Workday](#workday).
-- **One run at a time:** a run holds a lease in the database. A second one, also on another computer, waits up to 30 minutes and then stops with an error.
+- **Workday:** nothing on GitHub reads these employers on a schedule. You run `bin/workday` when you like, and the main run publishes the jobs it saved, see [Workday](#workday). An employer is due 10 hours after its last complete check if it is in one of the groups above, and after 20 hours otherwise.
+- **One run at a time:** a run holds a lease in the database. A second one, also on another computer, waits up to 30 minutes and then stops with an error. `bin/workday` waits up to 90 minutes. If the scheduled run is waiting for `bin/workday`, the local run saves and stops, so that the scheduled one does not fail.
 - **Startups:** they count as "all others", so each is checked once a day.
 - **Titles that are left out:** fab, factory, mechanical, optical, field service and business roles are neither kept nor read, unless the title also names a target such as FPGA, verification, firmware, software or site reliability. The word lists are at the top of `radar/classify.py`.
 - **Descriptions:** Workday, SuccessFactors and most sites of large employers list jobs without their text. Each run opens a limited number of new jobs per company, only those with a relevant title and the newest first, so a new company takes a few runs to fill in.
@@ -203,7 +213,7 @@ Every request to a job site is checked against its `robots.txt` first. If it say
 
 - **VC boards:** most forbid automated reading, see the next section.
 
-- **Employers with two feeds:** when an employer on Workday also lists its jobs on its own careers site, both are configured and the Workday entry names the other one in `covered_by`. The own site is read daily. Workday is asked once a week, or as usual when the own site cannot be read. The two copies of a job are merged by requisition number or address, never by a like title.
+- **Employers with two feeds:** an employer with its own readable careers site is configured once, with that site and not Workday. This applies to NVIDIA, Micron, GlobalFoundries, Applied Materials, HPE, Cisco and Thales.
 - **Very large boards:** some sites show only the first results of a search or no total. Such a source says so in its note and never counts as complete, so nothing closes only because a search did not show it.
 - **Job boards used to find employers:** Hacker News "Who is hiring?" and the TokyoDev feed. Their jobs are shown until the employer's own feed has them. Employers they mention are looked up, and a job feed linked from the employer's own site is read from then on.
 - **Feeds that are gone:** add the id to `retired` in `config/startups.json`. That also stops a run from finding the same dead address again.
@@ -245,7 +255,8 @@ Edit `config/settings.json`:
 | `for_me` | Which tracks, years, levels and ages appear in the default view. `max_age_days` is the oldest posting it shows |
 | `score` | Points for region, visa support, track and experience. With the current values, matching jobs always rank APAC first, then the rest of the world, then India. A test checks this |
 | `workday.searches` | Search words sent to each Workday site with more than `list_whole_board_up_to` jobs. Smaller sites are read in full |
-| `workday.own_run` | How slowly the Workday run asks, and when it gives up |
+| `workday.local_run` | How slowly `bin/workday` asks, how many challenges in a row stop it, and how long it waits for another run |
+| `workday.own_run` | The pace and time limit of the slower manual run on GitHub |
 | `http.rest_between_employers`, `eightfold` | The pause between two Eightfold employers in seconds, how many texts each may be asked for per run, and the hours between full readings |
 | `http.refusals_before_stopping` | How many refusals in a row end the reading of job texts for a company in this run |
 | `gemini` | Models, request limits and how many postings go into one request |
@@ -253,6 +264,7 @@ Edit `config/settings.json`:
 | `schedule` | Which groups are checked on every run, and how the rest are spread over the day |
 | `jsearch` | Countries, queries and request caps |
 | `telegram`, `site_url` | How the alerts are split, and the address of your page |
+| `staleness` | When a source without a complete check is reported: `warn_after_hours` for ordinary sources, `local_warn_after_days` for Workday, and `remind_every_days` between reminders |
 | `close_after_missing_days` | Days a job can be missing from its feed before it closes |
 
 Skills are in `config/skills.json`. Each name has a list of regular expressions, and a pattern starting with `(?-i)` is case-sensitive. The next run classifies saved jobs again.
@@ -326,14 +338,16 @@ These go in `.env`, never in GitHub's secrets:
 
 Workday's sites are behind Cloudflare, which sometimes answers automated requests with a bot challenge. The radar never tries to get around one.
 
-- **Pace:** one request at a time, 12 to 18 seconds apart, with an ordinary session per employer. Change it under `workday.own_run` in `config/settings.json`.
-- **A challenge stops one employer only.** It is asked again after 4 hours, then 8, 16, 32 and at most 48, or later if its `Retry-After` says so. After 4 different employers in a row refuse, the run stops asking Workday.
+- **How to run it:** `bin/workday` on your own computer, see [Reading Workday employers from your own computer](workday-at-home.md). It needs `DB_SERVICE_URI` in `.env`.
+- **What a local run does:** it saves the jobs, reads new postings with Gemini and sends the Telegram messages. The market overview, the daily snapshot and `_site/` are left to the main run.
+- **When the jobs appear:** with the next main run, at 00:17, 06:17, 12:17 or 18:17 UTC, or at once with `bin/workday --publish`.
+- **Pace:** one request at a time, 5 to 7.5 seconds apart, with an ordinary session per employer. The manual run on GitHub waits 12 to 18 seconds. Change them under `workday.local_run` and `workday.own_run` in `config/settings.json`.
+- **A challenge stops one employer only.** It then has a cooldown of 4 hours, then 8, 16, 32 and at most 48, or longer if its `Retry-After` says so. The manual run on GitHub keeps to it. A local run asks again anyway, unless you add `--no-ignore-cooldown`.
+- **Several challenges in a row stop the run.** A local run stops after 3 employers and says that a VPN exit may be the reason. The run on GitHub stops after 4 employers in a row refuse.
 - **Order:** the employer without a successful check for the longest time goes first.
-- **Progress** is saved after every page. The next run continues there.
+- **Progress** is saved after every employer, and list pages as they are read. After Ctrl+C the next run continues there.
 - **Short and full checks:** a short check reads from the newest posting to the first page without a new one. Every 48 hours the whole board is read, up to the total the site reports. A site shows at most 2,000 postings, so larger boards are also searched by term, once a week.
 - **Evidence:** each refusal is logged with its status, a few headers and a short text sample, without cookies, tokens or addresses.
-
-You can also run this part [on your own computer](workday-at-home.md).
 
 ## Eightfold
 
@@ -351,7 +365,7 @@ To read one employer from your own computer, run `python -m radar run --only eig
 
 - A failed, waiting or incomplete check never closes a job and never counts as zero jobs. The last known jobs stay, and the page shows the last complete check.
 - A list that is shorter than the total the site reports, or suddenly empty, is marked incomplete. A sudden drop is believed after 7 days.
-- After 48 hours without a complete check, one Telegram message names every such source. It repeats after 7 days. See `staleness` in `config/settings.json`.
+- After 48 hours without a complete check, one Telegram message names every such source. It repeats after 7 days. Workday sources count after 5 days and get one line together, saying that a local run is due, at most once a week. See `staleness` in `config/settings.json`.
 - A new job counts as sent only when Telegram has taken the message. The rest wait for the next run, so a backlog arrives in parts, each job once.
 
 ## Folders

@@ -99,11 +99,13 @@ class Http:
     `platforms` maps hosts to a lane, for platforms whose employers use domains of their own: {"jobs.nvidia.com": "eightfold"}.
     """
 
-    def __init__(self, config, sleep=time.sleep, clock=time.monotonic, obey_robots=False, on_challenge=None, robots=None, platforms=None):
+    def __init__(self, config, sleep=time.sleep, clock=time.monotonic, obey_robots=False, on_challenge=None, robots=None, platforms=None,
+                 halted=lambda: False):
         self._obey_robots = obey_robots
         self.robots_text = dict(robots or {})  # {host: text}, kept by the caller between runs
         self._robots = {host: Rules(text) for host, text in self.robots_text.items()}
         self.on_challenge = on_challenge
+        self._halted = halted  # asked before every request, so a run can end between two of them
         self.tenant_lanes = set(config.get("tenant_lanes", ()))
         self.tenant_limits = {"default": 4, **config.get("tenants_before_pause", {})}
         self.platforms = dict(platforms or {})
@@ -227,6 +229,8 @@ class Http:
             if self.stopped(url):
                 raise LaneStopped(f"{lane}: paused for this run, {f'{self._limit(lane)} employers in a row' if tenant else 'it'} answered with bot challenges", 429)
             self._wait_turn(url)
+            if self._halted():
+                raise LaneStopped("stopped before the next request")
             status, retry_after = None, None
             try:
                 response = (self._session(host) if tenant else self._session()).request(method, url, timeout=self.timeout, **kwargs)

@@ -7,6 +7,7 @@ import threading
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
@@ -39,11 +40,25 @@ NEW_DAYS = 14  # texts of postings younger than this come before any backlog
 SEARCHED = ("google", "jsearch", "tokyodev")  # a job can drop out of these lists while it is still open
 
 _print_lock = threading.Lock()
+_quiet = False
 
 
 def log(message):
+    if _quiet:
+        return
     with _print_lock:
         print(redact(message), flush=True)
+
+
+@contextmanager
+def quiet():
+    """For a caller that shows progress in its own way."""
+    global _quiet
+    _quiet = True
+    try:
+        yield
+    finally:
+        _quiet = False
 
 
 def text_hash(raw):
@@ -212,7 +227,7 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
     note = ". ".join(p.rstrip(".") for p in (doubt, getattr(listing, "note", ""), f"{len(waiting)} descriptions still to fetch" if waiting else "") if p)
     entry = {"status": "partial" if partial or doubt else "ok", "listed": was.get("listed") if recent_only or partial or doubt else len(raws),
              "reported": getattr(listing, "reported", None) or (was.get("reported") if recent_only else None),
-             "open_jobs": sum(not j.get("closed_at") for j in store.jobs.values()), "note": note}
+             "open_jobs": sum(not j.get("closed_at") for j in store.jobs.values()), "new_jobs": len(store.jobs.keys() - before), "note": note}
     if doubt or not raws and was.get("drop_since"):  # a drop that is believed stays believed while the list is empty
         entry["drop_since"] = was.get("drop_since") or iso(now)
     return entry
@@ -384,29 +399,31 @@ def due_companies(companies, settings, now, health):
     return waiting(often, plan["min_hours_every_run"]) + waiting(daily, plan["min_hours_daily"])[:size]
 
 
-def _covered_hours(company, health, settings, now):
-    """How long to leave a Workday employer alone whose own site gives us the same jobs. None while that other feed is not working."""
-    fresh = iso(now - timedelta(hours=settings["staleness"]["warn_after_hours"]))
-    other = health.get(company.get("covered_by"), {})
-    return settings["workday"]["covered_check_hours"] if (other.get("last_success") or "") >= fresh else None
-
-
-def workday_due(companies, settings, now, health, tenants, everything=False):
+def workday_due(companies, settings, now, health, tenants, everything=False, ignore_cooldown=False):
     """Workday employers to ask now, the one without a successful check for the longest time first.
 
     Among equals the one that was tried longest ago leads, so the same employer never leads twice. Employers that asked us to
-    wait are left out until their time is up, also with `everything`. Returns (due, waiting), where waiting is {company id: when it may be asked}.
+    wait are left out until their time is up, also with `everything`, unless `ignore_cooldown` is set. Returns (due, waiting), where waiting is {company id: when it may be asked}.
     """
     plan, due, waiting = settings["schedule"], [], {}
     for company in companies:
         cid = company_id(company)
         entry = health.get(cid, {})
         hours = plan["min_hours_every_run" if company.get("group") in plan["every_run_groups"] else "min_hours_daily"]
-        if until := tenants.next_try(urlsplit(site_url(company)).hostname):
+        if not ignore_cooldown and (until := tenants.next_try(urlsplit(site_url(company)).hostname)):
             waiting[cid] = until
-        elif everything or (entry.get("last_success") or "") < iso(now - timedelta(hours=_covered_hours(company, health, settings, now) or hours)):
+        elif everything or (entry.get("last_success") or "") < iso(now - timedelta(hours=hours)):
             due.append((entry.get("last_success") or "", entry.get("tried_at") or "", company))
     return [company for *_, company in sorted(due, key=lambda x: x[:2])], waiting
+
+
+def remember(tenants, http, company, entry):
+    """Keep what this visit taught us about the employer's host."""
+    host = urlsplit(api_url(company)).hostname
+    if entry["status"] == "ok" and not http.stopped(api_url(company)):
+        tenants.answered(host)
+    # Other lanes add to this table at the same time, so only this host's entry is taken.
+    tenants.keep_robots({host: http.robots_text[host]} if host in http.robots_text else {})
 
 
 def fetch_companies(storage, companies, settings, now, health, side_jobs=(), texts=None, tenants=None, after=lambda: None):
@@ -433,11 +450,7 @@ def fetch_companies(storage, companies, settings, now, health, side_jobs=(), tex
                 done.append(_run_company(storage, company, http, settings, now, deadline, health, texts, sweeps))
                 http.rest(api_url(company))
                 if tenants and company["source"] in LISTED_IN_STEPS:
-                    host = urlsplit(api_url(company)).hostname
-                    if done[-1][1]["status"] == "ok" and not http.stopped(api_url(company)):
-                        tenants.answered(host)
-                    # Other lanes add to this table at the same time, so only this host's entry is taken.
-                    tenants.keep_robots({host: http.robots_text[host]} if host in http.robots_text else {})
+                    remember(tenants, http, company, done[-1][1])
                     health.update([done[-1]])
                     after()
         return done
@@ -720,7 +733,7 @@ def publish(storage, settings, now, jobs=None):
 
 
 def _tell(storage, jobs, stale, settings, first_run, timeout, now):
-    """Send what no message has carried yet, and warn about sources that went quiet. Returns (health entry, jobs waiting to be sent)."""
+    """Send what no message has carried yet, and warn about sources that went quiet, unless `stale` is None. Returns (health entry, jobs waiting to be sent)."""
     outbox, shown = alerts.Outbox(storage, jobs, now, settings["telegram"]["first_load_days"]), []
     fresh = outbox.pending()
     entry = notify.telegram(fresh, jobs, settings, first_run, timeout, storage, now, shown=shown)
@@ -728,7 +741,7 @@ def _tell(storage, jobs, stale, settings, first_run, timeout, now):
     outbox.save()
     if entry["status"] != "skipped":
         loaded = "" if first_run else alerts.tell_first_load(jobs, settings, now)
-        warning = alerts.warn_stale(storage, stale, settings, now)
+        warning = alerts.warn_stale(storage, stale, settings, now) if stale is not None else ""
         entry["note"] = ". ".join(p for p in (entry["note"], loaded, warning) if p)
     return entry, fresh
 
@@ -826,7 +839,6 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
                                 "overview_from": insights.get("generated_at"), "model": insights.get("model"),
                                 **({"overviews": insights["overviews"]} if insights.get("generated_at") == iso(now) else {})})
     stale = alerts.flag_stale(sources, settings, now)
-    stale = {k: v for k, v in stale.items() if k not in {company_id(x) for x in known if x.get("covered_by") and _covered_hours(x, sources, settings, now)}}
     features["telegram"], fresh = _tell(storage, jobs, stale, settings, first_run, timeout, now) if use_notify and not dry_run else (skipped, [])
 
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features, "boards": board_health})
@@ -836,6 +848,9 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
         # The data is in the database. This small file gives each scheduled run something to commit, which keeps the schedule
         # alive. Local runs leave it alone, so they never get in the way of git pull.
         save_json(DATA / "last_run.json", {"finished": iso(now), "open_jobs": len(jobs), "for_me": sum(j["for_me"] for j in jobs)})
-    bad = [f"{s['name']} ({s['status']})" for s in sources.values() if s["status"] != "ok"]
+    # Workday employers are read by hand, so the main run does not list them as failures of its own.
+    bad = [f"{s['name']} ({s['status']})" for s in sources.values() if s["status"] != "ok" and (only_workday or not alerts.local_only(s))]
+    if not only_workday and any(alerts.local_only(s) for s in stale.values()):
+        log("Workday sources are due for a local run.")
     log(f"Done: {len(jobs)} open jobs, {added} new, {sum(j['for_me'] for j in jobs)} for you, {len(fresh)} not sent before. Telegram: {features['telegram']['note']}. "
         f"Postings read: {features['enrichment']['note']}. Overview: {features['gemini']['note']}. Not ok: {', '.join(bad) or 'none'}")

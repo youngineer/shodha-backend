@@ -1,6 +1,6 @@
 # 🌿 śōdha
 
-A personal job radar for hardware and software roles. It reads the public job feeds of employers, sorts and scores the postings, publishes a private page and sends new matches to Telegram. GitHub Actions runs it on a schedule, and a Cloudflare Worker serves the page behind a password.
+A personal job radar for hardware and software roles. It reads the public job feeds of employers, sorts and scores the postings, publishes a private page and sends new matches to Telegram. GitHub Actions runs it on a schedule, except for Workday employers, which you read with a local command. A Cloudflare Worker serves the page behind a password.
 
 ## Quick start
 
@@ -32,7 +32,7 @@ Employers, filters and limits are in `config/`. Keys go in `.env` on your comput
 | Command | What it does |
 |---|---|
 | `python -m radar run` | Reads the sources that are due and builds the page |
-| `python -m radar run --workday-only` | Reads Workday employers slowly, continuing where the last run stopped |
+| `bin/workday` | Reads the Workday employers that are due, from your own computer, continuing where the last run stopped |
 | `python -m radar check SOURCE ...` | Tests a job feed before you add it |
 | `python -m radar telegram` | Checks the alert settings |
 | `python -m pytest` and `npm test` | Tests |

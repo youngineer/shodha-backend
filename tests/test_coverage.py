@@ -62,19 +62,10 @@ def test_a_job_is_only_marked_unchecked_when_every_feed_with_it_is_quiet(storage
     assert pipeline.open_jobs(storage, SETTINGS, NOW)[0]["stale_since"] == old["last_success"]
 
 
-def test_a_covered_workday_employer_waits_only_while_the_other_feed_works():
-    company = {"name": "NVIDIA", "source": "workday", "tenant": "nvidia", "server": "wd5", "site": "s", "covered_by": "eightfold-nvidia.com"}
-
-    class Free:
-        def next_try(self, host):
-            return None
-    health = {company_id(company): {"last_success": iso(NOW - timedelta(days=3))}, "eightfold-nvidia.com": {"last_success": iso(NOW)}}
-    assert pipeline.workday_due([company], SETTINGS, NOW, health, Free())[0] == []
-    health["eightfold-nvidia.com"]["last_success"] = iso(NOW - timedelta(days=3))
-    assert pipeline.workday_due([company], SETTINGS, NOW, health, Free())[0] == [company]
-    health["eightfold-nvidia.com"]["last_success"] = iso(NOW)
-    health[company_id(company)]["last_success"] = iso(NOW - timedelta(days=8))
-    assert pipeline.workday_due([company], SETTINGS, NOW, health, Free())[0] == [company]
+def test_an_employer_with_its_own_careers_site_is_not_read_from_workday_too():
+    companies = load_config("companies.json")["companies"]
+    names = {x["name"]: [y["source"] for y in companies if y["name"] == x["name"]] for x in companies}
+    assert not [name for name, sources in names.items() if "workday" in sources and set(sources) != {"workday"}]
 
 
 def test_postings_the_model_could_not_read_wait_for_the_next_run(storage):
@@ -122,7 +113,6 @@ def test_every_configured_employer_can_be_read():
     ids = [company_id(x) for x in companies]
     assert len(ids) == len(set(ids)) and all(re.fullmatch(r"[\w.\-]+", x) for x in ids)
     assert all(api_url(x).startswith("https://") and x["source"] in ADAPTERS for x in companies)
-    assert {x["covered_by"] for x in companies if x.get("covered_by")} <= set(ids)
     page = Path(__file__).parent.parent.joinpath("site", "app.js").read_text()
     labels = re.search(r"SOURCE_LABEL = \{(.*?)\};", page)[1]
     assert all(re.search(rf"\b{name}:", labels) for name in ADAPTERS)

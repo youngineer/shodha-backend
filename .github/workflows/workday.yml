@@ -1,11 +1,8 @@
-# Workday employers are read slowly, one request about every 12 seconds, in several short runs a day. Each run continues where the
-# last one stopped and starts with the employer that has waited longest. Both workflows use the same group, so they never overlap.
-# To read them from your own computer instead, see docs/workday-at-home.md.
+# Started by hand only, to test whether Workday answers GitHub's addresses. Asks about every 12 to 18 seconds and continues where the
+# last run stopped. Same group as radar.yml, so the two never overlap. The normal way to read these employers is docs/workday-at-home.md.
 name: Workday employers
 
 on:
-  schedule:
-    - cron: "17 2,4,8,10,14,16,20,22 * * *" # between the main runs
   workflow_dispatch:
 
 permissions: {}
@@ -16,7 +13,6 @@ concurrency:
 
 jobs:
   update:
-    if: vars.WORKDAY_AT_HOME != 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 100 # 35 for reading, up to 30 waiting for a run on another computer, the rest for the model and the page
     permissions:

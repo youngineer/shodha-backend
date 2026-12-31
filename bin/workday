@@ -1,0 +1,4 @@
+#!/bin/sh
+# Works from any folder and through a link in ~/.local/bin.
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$repo" exec "$repo/.venv/bin/python" -P -m radar workday-local "$@"

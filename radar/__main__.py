@@ -42,6 +42,13 @@ def check(source, parts):
     print(json.dumps(company))
 
 
+def _count(text):
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
 def main():
     if sys.argv[1:2] == ["sara"]:
         from .sara.cli import main as sara
@@ -60,6 +67,12 @@ def main():
     run_cmd.add_argument("--workday-only", action="store_true", help="only Workday, slowly. It has its own workflow")
     run_cmd.add_argument("--force-overview", action="store_true", help="write the market overview even when no job is new")
     run_cmd.add_argument("--dry-run", action="store_true", help="use temporary files in .cache/dry-run: no database, no alerts")
+    local_cmd = commands.add_parser("workday-local", help="read the Workday employers from this computer. Ctrl+C saves and stops")
+    local_cmd.add_argument("--limit", type=_count, metavar="N", help="only the N employers that have waited longest")
+    local_cmd.add_argument("--only", nargs="+", metavar="NAME", help="these employers now, for example sifive altera")
+    local_cmd.add_argument("--no-telegram", action="store_true", help="send no messages. The next main run sends the new jobs")
+    local_cmd.add_argument("--publish", action="store_true", help="then rebuild the page on GitHub. Needs the GitHub CLI")
+    local_cmd.add_argument("--ignore-cooldown", action=argparse.BooleanOptionalAction, default=True, help="also ask employers that challenged an earlier run (default: yes)")
     telegram_cmd = commands.add_parser("telegram", help="check the Telegram settings without sending a message")
     telegram_cmd.add_argument("--preview", action="store_true", help="print the messages for the saved jobs, without sending them")
     commands.add_parser("copy-to-db", help="copy the JSON files in data/ into the database, once")
@@ -74,10 +87,12 @@ def main():
     if args.command == "telegram" and not args.preview:
         from .notify import telegram_check
         return print("\n".join(telegram_check(20)))
-    from . import pipeline
+    from . import local, pipeline
     from .lease import Busy
     from .storage import JsonStorage, StorageError, copy_all, open_storage
     try:
+        if args.command == "workday-local":
+            return local.run(args.limit, args.only, not args.no_telegram, args.publish, args.ignore_cooldown)
         if args.command == "run":
             return pipeline.run(args.only, not args.no_jsearch, not args.no_notify, not args.no_gemini, not args.no_workday, args.all,
                                 args.workday_only, not args.no_boards, args.force_overview, args.dry_run)
@@ -97,6 +112,9 @@ def main():
         print(f"Copied {jobs} jobs from {companies} sources and {days} daily snapshots.")
     except (StorageError, Busy) as exc:
         sys.exit(f"Stopped: {exc}")
+    except KeyboardInterrupt:
+        print("\nStopped at once. Every company that was finished is saved.", file=sys.stderr)
+        sys.exit(130)
 
 
 if __name__ == "__main__":

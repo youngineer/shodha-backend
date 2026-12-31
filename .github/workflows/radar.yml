@@ -1,4 +1,4 @@
-# Every employer except Workday, which needs hours and has its own workflow: workday.yml
+# Reads every employer except Workday, and publishes the Workday jobs that local runs saved in the database: docs/workday-at-home.md
 name: Job Radar
 
 on:

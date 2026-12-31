@@ -682,15 +682,17 @@ function renderHealth(health, generated) {
   $("updated").textContent = `Updated ${new Date(generated).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`;
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
   const features = Object.entries(health.features || {});
-  const count = (status) => sources.filter((s) => s.status === status).length;
-  const quiet = sources.filter((s) => s.stale).length;
+  const local = (s) => s.source === "workday"; // read only when the owner runs it, so waiting is normal
+  const count = (status) => sources.filter((s) => s.status === status && (status === "ok" || !local(s))).length;
+  const quiet = sources.filter((s) => s.stale && !local(s)).length;
+  const due = sources.some((s) => s.stale && local(s)) && "Workday sources are due for a local run";
   const problems = [count("failed") && `${count("failed")} failed`, count("partial") && `${count("partial")} incomplete`, count("deferred") && `${count("deferred")} waiting`, quiet && `${quiet} without a recent check`].filter(Boolean).join(", ");
   const broken = features.filter(([, f]) => f.status === "failed").length;
   $("health-button").textContent = `Feeds ${count("ok")}/${sources.length}${broken ? `, ${plural(broken, "issue")}` : ""}`;
-  const details = [`${count("ok")} of ${sources.length} company feeds ok`, problems, broken && `${plural(broken, "feature")} failed`].filter(Boolean).join(", ");
+  const details = [`${count("ok")} of ${sources.length} company feeds ok`, problems, due, broken && `${plural(broken, "feature")} failed`].filter(Boolean).join(", ");
   $("health-button").setAttribute("aria-description", details);
   tipOn($("health-button"), () => details);
-  $("health-summary").textContent = "Waiting means the source was not read in this run. Incomplete means it listed fewer jobs than it should. In both cases the last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
+  $("health-summary").textContent = "Workday is read by local runs, so those sources wait between them. Waiting means the source was not read in this run. Incomplete means it listed fewer jobs than it should. In both cases the last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
   buildHealth = whenIdle(() => renderFeeds(health, sources, features));
 }
 

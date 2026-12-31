@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from . import message, notify
 from .util import iso
 
+LOCAL_KEY = "workday-local"  # one entry in the stored warnings for all local-only sources
 FORGET_DAYS = 200  # longer than any posting stays in "Fits me"
 
 
@@ -65,10 +66,17 @@ class Outbox:
         self.storage.save_doc("alerts", {"seen": {k: day for k, day in self.seen.items() if day >= oldest}})
 
 
+def local_only(entry):
+    """Whether a source is read only when the owner runs a command on their computer."""
+    return entry.get("source") == "workday"
+
+
 def flag_stale(sources, settings, now):
-    """Set `stale` on every source without a successful check within the limit. Returns those sources by id."""
-    limit = iso(now - timedelta(hours=settings["staleness"]["warn_after_hours"]))
+    """Set `stale` on every source without a successful check within its limit. Returns those sources by id."""
+    rules = settings["staleness"]
+    scheduled, local = iso(now - timedelta(hours=rules["warn_after_hours"])), iso(now - timedelta(days=rules["local_warn_after_days"]))
     for entry in sources.values():
+        limit = local if local_only(entry) else scheduled
         entry["stale"] = (entry.get("last_success") or entry.get("tracked_since") or "") < limit
     return {k: v for k, v in sources.items() if v["stale"]}
 
@@ -95,16 +103,32 @@ def stale_message(stale, hours):
     return "\n\n".join(lines)
 
 
+def local_message(count, days):
+    """One calm line for all local-only sources."""
+    return f"Workday sources are due for a local run: {count} not checked in full for {days} days. Run bin/workday on your computer when it suits you."
+
+
 def warn_stale(storage, stale, settings, now, send=notify.send_text):
     """Warn when a source goes quiet, and remind once in a while. Returns a note for the health page."""
     rules = settings["staleness"]
-    warned = {k: at for k, at in storage.load_doc("stale_alerts").get("warned", {}).items() if k in stale}  # a source that recovered can be warned about again
+    listed = {k: v for k, v in stale.items() if not local_only(v)}
+    local = len(stale) - len(listed)
+    current = {*listed, *([LOCAL_KEY] if local else [])}
+    warned = {k: at for k, at in storage.load_doc("stale_alerts").get("warned", {}).items() if k in current}  # a source that recovered can be warned about again
     again = iso(now - timedelta(days=rules["remind_every_days"]))
-    note = f"{len(stale)} sources without a recent check" if stale else ""
-    if any(warned.get(k, "") < again for k in stale):
-        problem = send(stale_message(stale, rules["warn_after_hours"]), settings)
+    note = ", ".join(filter(None, [f"{len(listed)} sources without a recent check" if listed else "",
+                                   f"{local} Workday source{'s' if local != 1 else ''} due for a local run" if local else ""]))
+    parts, marks = [], {}
+    if any(warned.get(k, "") < again for k in listed):
+        parts.append(stale_message(listed, rules["warn_after_hours"]))
+        marks.update(dict.fromkeys(listed, iso(now)))
+    if local and warned.get(LOCAL_KEY, "") < again:
+        parts.append(local_message(local, rules["local_warn_after_days"]))
+        marks[LOCAL_KEY] = iso(now)
+    if parts:
+        problem = send("\n\n".join(parts), settings)
         if problem:
             return f"{note}, but the warning was not sent: {problem}"
-        warned = dict.fromkeys(stale, iso(now))
+        warned.update(marks)
     storage.save_doc("stale_alerts", {"warned": warned})
     return note
