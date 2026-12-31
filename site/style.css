@@ -27,6 +27,8 @@
   --high-wash: light-dark(#d3eadc, #1d3b2c);
   --best: light-dark(#08803f, #2fe08a);
   --on-best: light-dark(#fff, #04190e);
+  /* the corner mark that shows where pin 1 of a chip is. Here it marks the job that is open, and the sign-in form */
+  --pin: linear-gradient(135deg, var(--green) 7px, transparent 7.5px) 0 0 / 10px 10px no-repeat;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -42,6 +44,8 @@ h3 { font-size: 15px; font-weight: 650; }
 a { color: var(--green); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 .muted { color: var(--ink-2); }
+::selection { background: var(--green); color: var(--paper); }
+* { scrollbar-color: var(--edge) transparent; }
 main { overflow-y: auto; scrollbar-width: thin; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .num { text-align: right; white-space: nowrap; }
@@ -49,12 +53,14 @@ main { overflow-y: auto; scrollbar-width: thin; }
 button, select, input { font: inherit; color: inherit; }
 button, select { min-height: 36px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); padding: 0 12px; cursor: pointer; }
 button:hover, select:hover { border-color: var(--ink); }
-select { padding-right: 4px; max-width: 100%; }
-select.on { background: var(--wash); border-color: var(--green); font-weight: 600; }
+button:active { background-color: var(--wash); }
+/* the arrow is drawn here, so it looks the same in every browser and follows the theme */
+select { appearance: none; max-width: 100%; padding-right: 28px; text-overflow: ellipsis; background: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%) calc(100% - 15px) 52% / 5px 5px no-repeat, linear-gradient(135deg, var(--ink-2) 50%, transparent 50%) calc(100% - 10px) 52% / 5px 5px no-repeat, var(--paper); }
+select.on { background-color: var(--wash); border-color: var(--green); font-weight: 600; }
 option { background: var(--paper); color: var(--ink); font-weight: 400; }
 button.quiet { border-color: transparent; background: none; color: var(--green); padding: 0 8px; }
 button.quiet:hover { text-decoration: underline; text-underline-offset: 3px; }
-button.quiet[aria-pressed="true"] { background: var(--wash); border-color: var(--green); font-weight: 600; }
+.toggle[aria-pressed="true"] { background: var(--wash); border-color: var(--green); font-weight: 600; }
 input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); padding: 0 12px; }
 ::placeholder { color: var(--ink-2); opacity: 1; }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
@@ -67,13 +73,17 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .tier-best { background: var(--best); color: var(--on-best); }
 
 /* sign-in */
-.login { width: 100%; max-width: 408px; padding: 48px 24px; }
-.login h2 { font-size: 22px; font-stretch: 112%; font-weight: 700; margin: 0 0 20px; }
+.login { display: grid; place-items: center; padding: 32px 16px 12vh; }
+.login form { width: 100%; max-width: 400px; padding: 36px 32px 32px; border: 1px solid var(--line); border-radius: 4px; background: var(--pin) var(--paper); }
+.login h2 { font-size: 28px; line-height: 1.15; font-stretch: 112%; font-weight: 720; }
+.login h2 + .muted { margin: 8px 0 28px; }
 .login label { display: block; margin-bottom: 6px; font-weight: 600; }
 .login input { min-height: 44px; width: 100%; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); padding: 0 12px; }
 #login-message { min-height: 24px; margin: 6px 0 12px; font-weight: 600; }
-.primary { min-height: 44px; padding: 0 24px; border-color: var(--green); background: var(--green); color: var(--paper); font-weight: 650; }
-.login .muted { margin-top: 16px; font-size: 14px; }
+.primary { min-height: 44px; width: 100%; padding: 0 24px; border-color: var(--green); background: var(--green); color: var(--paper); font-weight: 650; }
+.primary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.primary:active { background: var(--ink); }
+.login .small { margin-top: 16px; }
 
 /* header */
 .top { position: relative; display: flex; align-items: center; gap: 28px; background: var(--head); color: var(--on-head); padding: 0 24px; min-height: 52px; }
@@ -87,7 +97,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .currency { display: flex; margin-left: auto; }
 .top .currency button { padding: 0 9px; font-size: 14px; }
 .currency [aria-pressed="true"] { color: var(--on-head); font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.top select { margin-left: auto; min-width: 0; border-color: var(--on-head-2); background: none; color: var(--on-head); padding: 0 2px 0 6px; }
+.top select { --ink-2: var(--on-head); margin-left: auto; min-width: 0; border-color: var(--on-head-2); background-color: transparent; color: var(--on-head); padding-left: 6px; }
 .icons { display: flex; margin-right: -12px; }
 .top .icons button { display: grid; place-items: center; width: 44px; padding: 0; }
 .icons svg { width: 20px; height: 20px; fill: currentcolor; }
@@ -97,8 +107,11 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .sizer { visibility: hidden; }
 .typing { box-shadow: 2px 0 currentcolor; } /* the caret, only while letters change */
 
-.load-state { padding: 64px 24px; max-width: 520px; }
-.load-state p { margin-bottom: 12px; }
+.load-state { padding: 32px 24px; }
+.load-state p { max-width: 520px; margin-bottom: 12px; }
+/* rows of the height the list will have. They stand still */
+.ghost { display: grid; margin: 20px -24px 0; }
+.ghost i { height: 88px; border-top: 1px solid var(--line); background: linear-gradient(var(--line) 0 0) 24px 18px / min(300px, 60%) 12px no-repeat, linear-gradient(var(--line) 0 0) 24px 41px / min(200px, 42%) 9px no-repeat, linear-gradient(var(--line) 0 0) 24px 61px / min(240px, 50%) 9px no-repeat; }
 .empty-title { font-size: 18px; font-weight: 650; }
 
 /* toolbar */
@@ -112,8 +125,8 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .row input[type="search"] { max-width: 380px; margin-left: auto; }
 .filters { flex-wrap: wrap; gap: 8px; }
 .fields { display: flex; flex-wrap: wrap; gap: 8px; }
-.toolbar .fields select { max-width: 142px; }
-.switch { display: flex; margin-right: 6px; }
+.toolbar .fields select { max-width: 152px; }
+.switch { display: flex; }
 .switch button:first-child { border-radius: 4px 0 0 4px; }
 .switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
 .switch [aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 600; }
@@ -123,6 +136,12 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 #only-new { order: 2; }
 #filters-more { order: 4; }
 #clear { order: 3; }
+.chosen { display: flex; flex-wrap: wrap; gap: 8px; }
+.chosen button { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; border-color: var(--green); background: var(--wash); font-size: 13px; font-weight: 600; }
+.chosen button:hover { border-color: var(--ink); }
+.chosen button span { font-size: 16px; line-height: 1; }
+.toolbar.open .chosen, .chosen:not(:has(:not(.main-field))) { display: none; }
+.chosen .main-field { display: none; } /* its own control is in view above */
 
 /* list: a table of the figures to compare, next to the job itself */
 .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--line); }
@@ -131,11 +150,11 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .views button:hover { color: var(--ink); }
 .views [aria-pressed="true"] { color: var(--ink); font-weight: 650; box-shadow: inset 0 -3px var(--green); }
 .sort { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-2); }
-.sort select { border-color: transparent; background: none; color: var(--ink); min-height: 32px; padding: 0 2px; }
+.sort select { border-color: transparent; background-color: transparent; color: var(--ink); min-height: 32px; padding: 0 26px 0 6px; font-weight: 600; }
 .sort button { min-height: 32px; }
 .jobs-table, .jobs-table tbody { display: block; }
 .jobs-table thead { display: block; position: sticky; top: 0; z-index: 1; background: var(--ground); border-bottom: 1px solid var(--line); }
-.jobs-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 30px 124px 132px; gap: 0 12px; padding: 0 16px 0 24px; }
+.jobs-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 34px 124px 128px; gap: 0 20px; padding: 0 16px 0 24px; }
 .jobs-table th, .jobs-table td { padding: 0; font-weight: 400; text-align: left; }
 .jobs-table .c-score { text-align: right; }
 .jobs-table thead button { min-height: 36px; border: 0; background: none; padding: 0; font-size: 13px; color: var(--ink-2); text-align: inherit; white-space: nowrap; }
@@ -146,7 +165,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .jobs-table .item { position: relative; padding-top: 12px; padding-bottom: 13px; align-items: start; }
 .item + .item { border-top: 1px solid var(--line); }
 .item:hover { background: var(--paper); }
-.item[aria-current="true"] { background: var(--wash); }
+.item[aria-current="true"] { background: var(--pin) var(--wash); }
 .item-title { display: block; min-height: 0; width: 100%; border: 0; border-radius: 0; background: none; padding: 0; text-align: left; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 .item-title::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the job */
 .item-title:focus-visible { outline: none; }
@@ -172,6 +191,14 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 /* reader */
 .reader { background: var(--paper); display: flex; flex-direction: column; }
 .reader-body { padding: 30px 40px 40px; display: grid; gap: 34px; align-content: start; grid-template-columns: minmax(0, 720px); }
+.caution { margin-top: 12px; padding: 10px 14px; border-radius: 4px; background: var(--ground); font-size: 14px; }
+.caution p + p { margin-top: 6px; }
+.glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; padding: 18px 0; border: solid var(--line); border-width: 1px 0; }
+.glance dt { font-size: 13px; color: var(--ink-2); }
+.glance dd { margin-top: 1px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.glance .unknown { font-weight: 400; color: var(--ink-2); }
+.glance span { font-weight: 400; color: var(--ink-2); }
+.glance .fit { font-size: 22px; line-height: 1; font-weight: 720; color: var(--ink); }
 .job-head h2 { font-size: 30px; line-height: 1.15; font-weight: 720; font-stretch: 112%; text-wrap: balance; overflow-wrap: anywhere; outline: none; }
 .job-place { margin-top: 10px; font-size: 17px; color: var(--ink-2); }
 .job-place .firm { color: var(--ink); margin-right: 6px; }
@@ -179,7 +206,7 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .known { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 9px 16px; }
 .known dt { color: var(--ink-2); }
 .known dd { overflow-wrap: anywhere; }
-.known q { display: block; margin-top: 2px; color: var(--ink-2); font-size: 14px; }
+.known q { display: block; color: var(--ink-2); font-size: 14px; }
 .reader section { display: grid; gap: 10px; }
 .score-parts { border-collapse: collapse; width: 100%; }
 .score-parts th, .score-parts td { padding: 5px 16px 5px 0; text-align: left; font-weight: 400; vertical-align: middle; }
@@ -207,6 +234,13 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .actions { display: flex; gap: 8px; padding: 12px 40px; border-top: 1px solid var(--line); background: var(--paper); }
 .actions > * { min-height: 44px; min-width: 88px; }
+/* the key of a button, only while the list or the job has the keyboard, because that is when it works */
+.actions button { position: relative; }
+.actions kbd { display: none; position: absolute; top: 3px; right: 5px; font: 600 11px/1 Archivo, Arial, sans-serif; color: var(--ink-2); }
+.actions [aria-pressed="true"] kbd { color: inherit; }
+@media (min-width: 1200px) {
+  .panes:has(#list :focus) .actions kbd, #reader:focus-within .actions kbd { display: block; }
+}
 .actions [aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 650; }
 .apply { display: grid; place-items: center; min-width: 150px; padding: 0 20px; border-radius: 4px; background: var(--copper); color: var(--on-copper); font-weight: 700; text-decoration: none; }
 .apply:hover { text-decoration: underline; }
@@ -230,6 +264,8 @@ dialog::backdrop { background: rgb(8 16 12 / .55); }
 dialog h3 { margin: 24px 0 6px; }
 dialog p { max-width: 68ch; margin-bottom: 12px; }
 #data-message { margin: 16px 0 0; font-weight: 600; }
+.find { display: grid; gap: 6px; max-width: 360px; margin: 12px 0 8px; font-weight: 600; }
+.find input { font-weight: 400; }
 .scroll { overflow-x: auto; }
 dialog table, .data table { border-collapse: collapse; width: 100%; font-size: 14px; }
 dialog th, .data th { text-align: left; font-weight: 600; }
@@ -237,7 +273,8 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 .status { white-space: nowrap; }
 .is-failed .status { font-weight: 700; color: var(--copper); }
 .is-ok .status { color: var(--green); }
-.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 8px 10px 8px 16px; border-radius: 4px; background: var(--ink); color: var(--paper); box-shadow: 0 6px 24px rgb(0 0 0 / .3); z-index: 5; }
+/* clear of the bar with Apply, which is where the next click goes */
+.toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 8px 10px 8px 16px; border-radius: 4px; background: var(--ink); color: var(--paper); box-shadow: 0 6px 24px rgb(0 0 0 / .3); z-index: 5; }
 .toast span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .toast button { flex: none; border-color: currentcolor; background: none; }
 .toast :focus-visible { outline-color: var(--paper); }
@@ -255,6 +292,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 
 /* wide: the table and the job side by side, each with its own scrollbar */
 @media (min-width: 1200px) {
+  .with-panes .toast { left: 30%; bottom: 52px; }
   .with-panes main { overflow: hidden; }
   .with-panes .split-tab { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .panes { display: grid; grid-template-columns: minmax(760px, 60%) minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--line); }
@@ -266,6 +304,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 }
 
 @media (min-width: 1200px) and (max-width: 1439px) {
+  .toolbar .fields select { max-width: 138px; }
   .reader-body { padding: 24px 28px 32px; gap: 28px; }
   .job-head h2 { font-size: 26px; }
   .actions { padding: 12px 28px; }
@@ -301,7 +340,13 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .row input[type="search"] { max-width: none; min-height: 44px; }
   .on-phone { display: inline; }
   .on-wide { display: none; }
-  .toolbar:not(.open) .fields { display: none; }
+  .toolbar:not(.open) .fields, .toolbar:not(.open) #only-paid { display: none; }
+  .filters { gap: 8px 12px; }
+  #filters-button { border-color: var(--edge); background: var(--paper); padding: 0 14px; }
+  .toolbar .chosen { display: flex; }
+  .toolbar.open .chosen { display: none; }
+  .chosen .main-field { display: inline-flex; }
+  .chosen button { min-height: 44px; padding: 0 12px; }
   .fields { order: 4; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields select, .toolbar .fields select { width: 100%; max-width: none; }
   .list-head { padding: 0 8px 0 16px; }
@@ -314,6 +359,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .reader-body { padding: 20px 16px 32px; gap: 28px; }
   .job-head h2 { font-size: 25px; }
   .known { grid-template-columns: 84px minmax(0, 1fr); }
+  .login form { padding: 28px 20px 24px; }
   .score-parts th { width: auto; }
   .meter-cell { width: 22%; }
   .actions { padding: 8px 16px; gap: 6px; }
@@ -363,6 +409,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 
 @media (max-width: 374px) {
   .top { column-gap: 4px; }
+  .greeting { left: 57%; font-size: 14px; }
   .tabs button { padding: 0 8px; }
   .tabs { margin-left: -8px; }
 }
@@ -376,6 +423,7 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
 }
 
 @media (forced-colors: active) {
+  select { appearance: auto; }
   .fill, .meter-fill, .legend i { forced-color-adjust: none; }
   [aria-pressed="true"], [aria-current="true"], [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

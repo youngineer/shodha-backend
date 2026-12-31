@@ -7,6 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14563f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e3b2b" media="(prefers-color-scheme: dark)">
 <title>śōdha</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +24,7 @@
 <link rel="preload" href="data/jobs.json" as="fetch" crossorigin>
 <script src="app.js" type="module"></script>
 </head>
-<body>
+<body class="with-panes">
 <header class="top" id="top">
   <h1>śōdha</h1>
   <div class="tabs" role="tablist" aria-label="Views">
@@ -45,7 +47,7 @@
 </header>
 
 <main id="main">
-  <div id="load-state" class="load-state" role="status"><p>Loading jobs…</p></div>
+  <div id="load-state" class="load-state" role="status"><p>Loading jobs…</p><div class="ghost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
   <section id="jobs" class="split-tab" role="tabpanel" aria-labelledby="tab-jobs" hidden>
     <div class="toolbar" id="toolbar">
@@ -57,8 +59,8 @@
         <div class="switch" role="group" aria-label="Which jobs">
           <button type="button" id="scope-fit" aria-pressed="true">Fits me</button><button type="button" id="scope-all" aria-pressed="false">All jobs</button>
         </div>
-        <button type="button" id="only-new" class="quiet" aria-pressed="false" hidden></button>
-        <button type="button" id="only-paid" class="quiet" aria-pressed="false">Salary stated only</button>
+        <button type="button" id="only-new" class="toggle" aria-pressed="false" hidden></button>
+        <button type="button" id="only-paid" class="toggle" aria-pressed="false">Salary stated</button>
         <button type="button" id="filters-button" class="quiet" aria-expanded="false" aria-controls="filters-main filters-more"></button>
         <div class="fields" id="filters-main">
           <select id="f-track" aria-label="Track"></select>
@@ -68,14 +70,16 @@
           <select id="f-country" aria-label="Country"></select>
         </div>
         <div class="fields" id="filters-more">
+          <select id="f-company" aria-label="Company"></select>
           <select id="f-type" aria-label="Company type"></select>
           <select id="f-investor" aria-label="Investor"></select>
           <select id="f-level" aria-label="Level"></select>
           <select id="f-skill" aria-label="Skill"></select>
           <select id="f-source" aria-label="Source"></select>
         </div>
-        <button type="button" id="clear" class="quiet" hidden>Clear filters</button>
+        <button type="button" id="clear" class="quiet" aria-label="Clear filters" hidden><span class="on-wide">Clear filters</span><span class="on-phone">Clear</span></button>
       </div>
+      <div class="chosen" id="chosen" role="group" aria-label="Filters in use" hidden></div>
     </div>
 
     <div class="panes">

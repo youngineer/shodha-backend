@@ -7,6 +7,7 @@
 **Shape:** shortlist and reader. A table on the left with the figures that decide between two jobs (fit, salary, and when it was posted
 and found), the whole job on the right, and Apply, Save, Applied and Hide always in the same place. Every column heading sorts.
 Resting on a row, or reaching it with the keyboard, opens a small block with what is left of the pay, the living costs and the work visa. Touch screens have no hover, so there the open job shows them.
+The job opens with six answers in fixed places: fit, pay, experience, work mode, visa, posting date. Below them come the words of the posting they rest on.
 Marking a job moves on to the next one, so the list works like an inbox. Below 1200px a job opens in place of the table, and on a phone each row is a short block.
 
 **Frame:** the header and the footer never move, only the middle scrolls. They take part in the page grid instead of floating over it, so nothing can hide behind them.
@@ -32,12 +33,17 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 
 **Icons:** a sun and a moon for the theme switch and a door with an arrow for signing out, because they are the known signs for it, each with a tooltip and a spoken name. The tab icon is a green briefcase. Nothing else has an icon.
 
+**Motif:** the corner mark that shows where pin 1 of a chip is. It marks the open job in both lists, and the sign-in form. Nowhere else.
+
 **Type:** Archivo, self-hosted (SIL Open Font License). Its width axis gives wide titles and normal-width text from one file, and its figures line up in columns.
 
 **Rules**
 - Flat surfaces. Only things that float (dialog, message, tooltip, hover block) have a shadow.
 - One corner radius, 4px. No pills or cards inside cards.
-- In the list only work mode and the tier have a box. Every other fact stays plain text.
+- In the list only work mode and the tier have a box. Every other fact stays plain text. In the reader only a warning has one, because it can make the job not worth reading.
+- A filter in use is always visible. When its control is folded away, a button with its value takes its place and removes it.
+- The keys S, A and H are shown on their buttons only while they work, which is when the list or the job has the focus.
+- A message never covers the bar with Apply.
 - Money follows one switch in the header (USD, INR, SGD). The reader still quotes the pay as the posting states it.
 - An estimate always says so. What the posting says and what we work out never look the same.
 - Unknown values are written in words, stay quiet, and sort last in both directions.
@@ -52,5 +58,6 @@ Pay against living costs has four tiers, asked for by the owner. They are a scal
 - "Copy sara cmd" under the job title is a quiet text button, because it is used once per interview. It copies a terminal command with the job id and sends nothing.
 - Every empty state says why it is empty and what to do next.
 - Follows the system theme, with a switch. It is read in daylight and at night.
+- Loading shows still rows of the height the list will have, and says what is loading.
 - No motion except the short message after marking a job and two typewriters asked for by the owner: the word in the greeting and the footer line. They move nothing around them, stop while the page is out of sight, and do not type when the system asks for reduced motion.
 - Sign-in is one password field on the same flat surface. The page says when a mark has not reached the account yet, and stays quiet otherwise.

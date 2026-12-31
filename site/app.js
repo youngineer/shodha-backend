@@ -95,8 +95,9 @@ const COLUMNS = [
 
 // ---------------------------------------------------------------- filtering
 
-const FIELDS = ["track", "years", "mode", "visa", "country", "type", "investor", "level", "skill", "source"];
-const MORE_FIELDS = ["type", "investor", "level", "skill", "source"];
+const MAIN_FIELDS = ["track", "years", "mode", "visa", "country"];
+const MORE_FIELDS = ["company", "type", "investor", "level", "skill", "source"];
+const FIELDS = [...MAIN_FIELDS, ...MORE_FIELDS];
 const field = (name) => $(`f-${name}`).value;
 
 function filteredJobs(change = {}) {
@@ -110,6 +111,7 @@ function filteredJobs(change = {}) {
     if (s.onlyNew && !isNew(j)) return false;
     if (s.onlyPaid && j.salary_raw === undefined) return false;
     if (f.mode && j.work_mode !== f.mode) return false;
+    if (f.company && j.company !== f.company) return false;
     if (f.type && j.company_type !== f.type) return false;
     if (f.investor && !j.investor_tags.includes(f.investor)) return false;
     if (s.region && j.region !== s.region) return false;
@@ -142,6 +144,19 @@ function clearFilters() {
   state.onlyNew = false;
   state.onlyPaid = false;
   refresh();
+}
+
+// Filters whose controls are folded away right now stay visible as buttons that remove them. The style sheet hides the ones that can be seen above.
+function renderChosen() {
+  const remove = (words, main, undo) => el("button", { type: "button", class: main ? "main-field" : "", ariaLabel: `Remove filter: ${words}`, onclick: () => { undo(); refresh(); $("filters-button").focus(); } },
+    words, el("span", { "aria-hidden": "true" }, "×"));
+  const fields = FIELDS.filter((name) => field(name)).map((name) => {
+    const select = $(`f-${name}`);
+    return remove(select.selectedOptions[0].textContent.replace(/ \(\d+\)$/, ""), MAIN_FIELDS.includes(name), () => { select.value = ""; });
+  });
+  if (state.onlyPaid) fields.unshift(remove("Salary stated", true, () => { state.onlyPaid = false; }));
+  $("chosen").replaceChildren(...fields);
+  $("chosen").hidden = !fields.length;
 }
 
 // ---------------------------------------------------------------- list
@@ -263,6 +278,7 @@ function renderJobs() {
   const count = (names) => { const n = names.filter((x) => field(x)).length; return n ? ` (${n})` : ""; };
   $("filters-button").replaceChildren(el("span", { class: "on-wide" }, `More filters${count(MORE_FIELDS)}`), el("span", { class: "on-phone" }, `Filters${count(FIELDS)}`));
   $("clear").hidden = !narrowed();
+  renderChosen();
   $("count").textContent = plural(list.length, "job");
   $("sort-key").value = state.sort;
   $("sort-dir").textContent = SORTS[state.sort][state.dir > 0 ? 3 : 4];
@@ -270,13 +286,26 @@ function renderJobs() {
   renderColumns();
 
   $("list").replaceChildren(...list.slice(0, state.shown).map(listItem));
+  renderListEnd(list);
+  if (focused) itemOf(focused)?.focus({ preventScroll: true });
+  return list;
+}
+
+function renderListEnd(list) {
   const closed = state.view === "todo" ? 0 : Object.entries(marks).filter(([id, m]) => m === state.view && !byId.has(id)).length;
   $("list-end").replaceChildren(
     list.length ? "" : emptyMessage(),
-    list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => { state.shown += PAGE; renderJobs(); $("list").children[state.shown - PAGE]?.querySelector(".item-title").focus(); }, "more") : "",
+    list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => showMore(list), "more") : "",
     closed ? el("p", { class: "muted closed" }, `${plural(closed, "more job")} you marked ${closed === 1 ? "is" : "are"} no longer open.`) : "");
-  if (focused) itemOf(focused)?.focus({ preventScroll: true });
-  return list;
+}
+
+// Only the new rows are made. The ones above stay as they are.
+function showMore(list) {
+  const from = state.shown;
+  state.shown += PAGE;
+  $("list").append(...list.slice(from, state.shown).map(listItem));
+  renderListEnd(list);
+  $("list").children[from]?.querySelector(".item-title").focus();
 }
 
 const itemOf = (id) => [...$("list").querySelectorAll(".item-title")].find((b) => b.dataset.id === id);
@@ -312,12 +341,20 @@ function scoreParts(job) {
 }
 
 function fact(name, value, quote) {
-  return value ? [el("dt", {}, name), el("dd", {}, value, quote ? el("q", {}, quote.replace(/^[\s\-–•*·]+/, "")) : "")] : [];
+  return value || quote ? [el("dt", {}, name), el("dd", {}, value, quote ? el("q", {}, quote.replace(/^[\s\-–•*·]+/, "")) : "")] : [];
 }
 
-// What the posting says about visas, then what the country's own rules add to it.
-function visaFact(job, detail) {
-  return el("span", {}, job.visa_path === "home" ? "No visa needed, the job is in India" : VISA_LABEL[job.visa], detail.visa_note ? el("span", { class: "note" }, detail.visa_note, " ", link(detail.visa_source, "Official rules") || "") : "");
+// The six answers that decide whether to read on, in the same place for every job.
+function glance(job) {
+  const pay = payText(job), visa = visaWords(job);
+  const cell = (name, value, known = true) => el("div", {}, el("dt", {}, name), el("dd", { class: known ? "" : "unknown" }, value));
+  return el("dl", { class: "glance" },
+    cell("Fit", el("span", {}, el("b", { class: "fit" }, String(job.score)), " of 100")),
+    cell(pay && !job.salary_usd_annual_est ? "Pay as stated" : "Pay a year", pay || "Not stated", Boolean(pay)),
+    cell("Experience", yearsText(job), job.min_years !== undefined),
+    cell("Work mode", job.work_mode === "Unspecified" ? "Not stated" : modeText(job), job.work_mode !== "Unspecified"),
+    cell("Work visa", visa || "Not stated", Boolean(visa)),
+    cell("Posted", job.posted_at ? dateText(job.posted_at) : "Not stated", Boolean(job.posted_at)));
 }
 
 // Pay after tax as one bar: living costs, and what is left of it.
@@ -356,8 +393,11 @@ function renderReader() {
     return;
   }
   const level = job.level + ({ assumed: ", assumed because the posting does not say", years: ", from the years asked for", model: ", as Gemini reads the posting" }[job.level_basis] || "");
-  const dates = [job.posted_at && `Posted ${dateText(job.posted_at)}`, `First seen ${dateText(job.first_seen)}`].filter(Boolean).join(". ");
   const byDegree = Object.entries(job.years_by_degree || {}).map(([k, v]) => `${v}+ with ${k}`).join(", ");
+  const cautions = [
+    job.unlisted ? "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it."
+      : job.old && `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`,
+    job.stale_since && `This source could not be checked in full since ${timeText(job.stale_since)}. The job may have closed.`].filter(Boolean);
   const known = el("dl", { class: "known" });
   const posting = el("div", { class: "posting" }, el("p", { class: "muted" }, "Loading the posting…"));
   const fill = (d) => {
@@ -366,20 +406,20 @@ function renderReader() {
     const paid = job.salary_raw && job.salary_raw + (job.salary_period && !/year|month|hour|annu|\/|per |lpa|p\.a/i.test(job.salary_raw) ? ` ${PERIOD_LABEL[job.salary_period]}` : "");
     const rough = job.salary_usd_annual_est && (job.salary_currency !== currency() || job.salary_period !== "yearly") ? `. Roughly ${payText(job)} a year` : "";
     const employer = [[job.company_type, investorText(job) && `backed by ${investorText(job)}`].filter(Boolean).join(", "), d.about].filter(Boolean).join(". ");
+    // Pay, experience and visa are answered in the summary above. What follows is what those answers rest on.
     known.replaceChildren(
       ...fact("In short", d.summary),
       ...fact("Your fit", job.fit && `${job.fit}. ${d.fit_reason || ""}`),
-      ...fact("Pay", paid ? paid + rough : "Not stated"),
-      ...fact("Work mode", modeText(job)),
-      ...fact("Experience", yearsText(job) + (byDegree ? ` (${byDegree})` : ""), d.years_evidence),
-      ...fact("Visa", visaFact(job, d), d.visa_evidence),
+      ...fact("Pay", paid && paid + rough),
+      ...fact("Experience", byDegree, d.years_evidence),
+      ...fact("Visa", d.visa_note && el("span", {}, d.visa_note, " ", link(d.visa_source, "Official rules") || ""), d.visa_evidence),
       ...fact("Moving", { Yes: "Helps with relocation", No: "No relocation help" }[job.relocation], d.relocation_evidence),
       ...fact("Skills", [...job.skills, ...(d.more_skills || [])].join(", ")),
       ...fact("Level", level),
       ...fact("Employer", employer),
       ...fact("Locations", places && places !== placeText(job) ? places : ""),
       ...fact("Contact", d.contact_name && mail ? el("span", {}, `${d.contact_name}, `, mail) : mail || d.contact_name),
-      ...fact("Listing", `${dates}. Found on ${job.sources.map((x) => SOURCE_LABEL[x] || x).join(", ")}.`));
+      ...fact("Listing", `First seen ${dateText(job.first_seen)}. Found on${job.sources.map((x) => SOURCE_LABEL[x] || x).join(", ")}.`));
   };
   fill({});
   body.replaceChildren(
@@ -387,9 +427,8 @@ function renderReader() {
       el("h2", { id: "job-title", tabIndex: -1 }, job.title),
       el("p", { class: "job-place" }, el("span", { class: "firm" }, job.company), ` ${placeText(job)}${morePlaces(job)}`),
       el("button", { type: "button", class: "quiet copy-command", title: "Copies the terminal command that builds your interview dossier for this job", onclick: () => copySaraCommand(job) }, "Copy sara cmd"),
-      job.unlisted ? el("p", { class: "muted" }, "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it.")
-        : job.old ? el("p", { class: "muted" }, `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`) : "",
-      job.stale_since ? el("p", { class: "muted" }, `This source could not be checked in full since ${timeText(job.stale_since)}. The job may have closed.`) : ""),
+      cautions.length ? el("div", { class: "caution" }, ...cautions.map((text) => el("p", {}, text))) : ""),
+    glance(job),
     known,
     job.fit ? el("p", { class: "muted small" }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.") : "",
     el("section", { id: "value" }, ...valuePart(job)),
@@ -414,8 +453,9 @@ function renderReader() {
 
 function renderActions() {
   const mark = marks[current.id];
-  const markButton = (name, label) => el("button", { type: "button", "aria-pressed": String(mark === name), onclick: () => setMark(current, name) }, label);
-  $("actions").replaceChildren(button("List", closeReader, "back"), link(current.url, "Apply", "apply") || "", markButton("saved", "Save"), markButton("applied", "Applied"), markButton("hidden", "Hide"));
+  // The style sheet shows the key only while it works, see onKey.
+  const markButton = (name, label, key) => el("button", { type: "button", "aria-pressed": String(mark === name), "aria-keyshortcuts": key, "data-mark": name, onclick: () => setMark(current, name) }, label, el("kbd", { "aria-hidden": "true" }, key));
+  $("actions").replaceChildren(button("List", closeReader, "back"), link(current.url, "Apply", "apply") || "", markButton("saved", "Save", "S"), markButton("applied", "Applied", "A"), markButton("hidden", "Hide", "H"));
 }
 
 // Put a job in the reader without touching the address or, on a phone, opening the reader screen.
@@ -469,7 +509,7 @@ function setMark(job, mark) {
   if (next && document.body.classList.contains("reading")) openJob(next);
   else { showJob(next); if (!next) { if (document.body.classList.contains("reading")) closeReader(); } else if (wide.matches) window.history.replaceState(null, "", `#jobs/${encodeURIComponent(next.id)}`); }
   if (wide.matches) {
-    if (inReader) [...$("actions").children].find((b) => b.textContent === { saved: "Save", applied: "Applied", hidden: "Hide" }[mark])?.focus();
+    if (inReader) $("actions").querySelector(`[data-mark="${mark}"]`)?.focus();
     else itemOf(next?.id)?.focus();
     itemOf(next?.id)?.scrollIntoView({ block: "nearest" });
   }
@@ -633,6 +673,7 @@ function setupJobs() {
   fillSelect($("f-track"), TRACKS.map((t) => [t]), "Any track");
   fillSelect($("f-years"), [...[0, 1, 2, 3, 5, 8].map((n) => [String(n), n ? `Up to ${plural(n, "year")}` : "No experience"]), ["unknown", "Years not stated"]], "Any experience");
   fillSelect($("f-mode"), MODES.map((m) => [m, MODE_LABEL[m]]), "Any work mode");
+  fillSelect($("f-company"), values((j) => j.company).sort((a, b) => a[0].localeCompare(b[0])), "Any company");
   fillSelect($("f-type"), TYPES.map((t) => [t]), "Any company type");
   fillSelect($("f-investor"), values((j) => j.investor_tags), "Any investor");
   fillSelect($("f-visa"), VISAS.map((v) => [v, VISA_LABEL[v]]), "Any visa status");
@@ -678,7 +719,7 @@ function whenIdle(work) {
 let buildTrends = () => {};
 let buildHealth = () => {};
 
-function renderHealth(health, generated) {
+function renderHealth(health, generated, leftOut) {
   $("updated").textContent = `Updated ${new Date(generated).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`;
   const sources = Object.values(health.sources || {}).sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.name.localeCompare(b.name));
   const features = Object.entries(health.features || {});
@@ -692,7 +733,8 @@ function renderHealth(health, generated) {
   const details = [`${count("ok")} of ${sources.length} company feeds ok`, problems, due, broken && `${plural(broken, "feature")} failed`].filter(Boolean).join(", ");
   $("health-button").setAttribute("aria-description", details);
   tipOn($("health-button"), () => details);
-  $("health-summary").textContent = "Workday is read by local runs, so those sources wait between them. Waiting means the source was not read in this run. Incomplete means it listed fewer jobs than it should. In both cases the last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off.";
+  $("health-summary").textContent = "Workday is read by local runs, so those sources wait between them. Waiting means the source was not read in this run. Incomplete means it listed fewer jobs than it should. In both cases the last known jobs stay in the list and it is tried again on a later run. Skipped means the feature is not set up or was turned off."
+    + (leftOut ? ` The page is full, so ${plural(leftOut, "job")} with the lowest scores ${leftOut === 1 ? "is" : "are"} not shown.` : "");
   buildHealth = whenIdle(() => renderFeeds(health, sources, features));
 }
 
@@ -703,11 +745,22 @@ function renderFeeds(health, sources, features) {
     el("tbody", {}, ...rows.map((r) => el("tr", { class: `is-${r[1]}` }, ...r.map((c, i) => el("td", { class: i === 1 ? "status" : "" }, i === 1 ? symbol[c] || c : c instanceof Node ? c : String(c ?? ""))))))));
   const note = (key, f) => (key === "jsearch" && f.used_today !== undefined
     ? [f.note, `${f.used_today} requests today, ${f.used_31_days} in 31 days`, f.empty_searches?.length ? `No results: ${f.empty_searches.join(", ")}` : ""].filter(Boolean).join(". ") : [f.note, f.use].filter(Boolean).join(". "));
+  const feeds = table(["Company", "Status", "Source", "Open jobs", "Last complete check", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs == null || (!s.last_success && !s.open_jobs) ? "not known" : s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note]));
+  const rows = [...feeds.querySelectorAll("tbody tr")];
+  const found = el("p", { class: "muted", role: "status" }, plural(rows.length, "feed"));
+  const search = () => {
+    const words = find.querySelector("input").value.trim();
+    let shown = 0;
+    rows.forEach((row, i) => { row.hidden = !sources[i].name.toLowerCase().includes(words.toLowerCase()); shown += !row.hidden; });
+    feeds.hidden = !shown;
+    found.textContent = shown ? (words ? `${shown} of ${plural(rows.length, "feed")}` : plural(rows.length, "feed")) : `No feed is called “${words}”. The guide says how to add a company.`;
+  };
+  const find = el("label", { class: "find" }, "Find a company", el("input", { type: "search", autocomplete: "off", oninput: search }));
   $("health").replaceChildren(
     el("h3", {}, "Features"), table(["Name", "Status", "Note"], features.map(([key, f]) => [label[key] || key, f.status, note(key, f)])),
     el("h3", {}, "VC job boards"), el("p", { class: "muted" }, "Skipped boards forbid automated reading. We read their companies' own job feeds instead. Open a board to check it by hand."),
     table(["Board", "Status", "Note"], (health.boards || []).map((b) => [link(b.url, b.name) || b.name, b.status, b.note])),
-    el("h3", {}, "Company feeds"), table(["Company", "Status", "Source", "Open jobs", "Last complete check", "Note"], sources.map((s) => [s.name, s.status, SOURCE_LABEL[s.source] || s.source, s.open_jobs == null || (!s.last_success && !s.open_jobs) ? "not known" : s.open_jobs, s.last_success ? timeText(s.last_success) : "never", s.note])));
+    el("h3", {}, "Company feeds"), find, found, feeds);
 }
 
 function tipOn(node, words) {
@@ -781,6 +834,7 @@ function showTab(tab) {
     $(`tab-${name}`).setAttribute("aria-selected", String(on));
     $(`tab-${name}`).tabIndex = on ? 0 : -1;
   }
+  document.title = `${{ jobs: "Jobs", trends: "Market trends", applications: "Applications" }[tab]} | śōdha`;
   document.body.classList.toggle("with-panes", tab !== "trends");
   $("main").scrollTop = scrolls[tab] ?? 0;
 }
@@ -843,7 +897,7 @@ async function start() {
   setupJobs();
   renderJobs();
   buildTrends = whenIdle(() => setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) }));
-  renderHealth(health, data.generated_at);
+  renderHealth(health, data.generated_at, data.left_out);
   $("load-state").hidden = true;
   $("tools").hidden = $("tools-button").hidden = false;
   window.history.scrollRestoration = "manual"; // otherwise going back jumps to the element called "jobs"
