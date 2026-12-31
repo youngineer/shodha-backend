@@ -42,13 +42,13 @@ def tell_first_load(jobs, settings, now, send=notify.send_text):
 
 
 class Outbox:
-    """The document "alerts": {"seen": {job id: the last day it was listed}}."""
+    """The document "alerts": {"seen": {job id: the last day it was listed}, "first_load_told": the last run that told about new sources}."""
 
     def __init__(self, storage, jobs, now, first_load_days=0):
         self.storage, self.jobs, self.today, self.now = storage, jobs, now.date().isoformat(), now
         self.first_load_days = first_load_days
         doc = storage.load_doc("alerts")
-        self.seen = doc.get("seen", {})
+        self.seen, self.first_load_told = doc.get("seen", {}), doc.get("first_load_told")
         if not doc:  # the first run with an outbox: earlier runs have dealt with everything they found
             self.mark([j for j in jobs if j["first_seen"] < iso(now)])
 
@@ -63,7 +63,7 @@ class Outbox:
     def save(self):
         self.mark([j for j in self.jobs if _ids(j) & self.seen.keys()])
         oldest = (self.now - timedelta(days=FORGET_DAYS)).date().isoformat()
-        self.storage.save_doc("alerts", {"seen": {k: day for k, day in self.seen.items() if day >= oldest}})
+        self.storage.save_doc("alerts", {"seen": {k: day for k, day in self.seen.items() if day >= oldest}, **({"first_load_told": self.first_load_told} if self.first_load_told else {})})
 
 
 def local_only(entry):

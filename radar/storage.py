@@ -6,7 +6,7 @@ import gzip
 import json
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 import psycopg
 from psycopg.rows import dict_row
@@ -33,6 +33,26 @@ class JsonStorage:
 
     def save_company(self, cid, value):
         save_json(self.data / "jobs" / f"{cid}.json", value)
+
+    def outlines(self, cids, fields):
+        """{company id: its saved value}, with only these fields of each job."""
+        found = {cid: self.load_company(cid) for cid in cids}
+        return {cid: {**value, "jobs": {k: {f: j[f] for f in fields if j.get(f) is not None} for k, j in value["jobs"].items()}} for cid, value in found.items() if value}
+
+    def description_titles(self, cids):
+        """{company id: {ext id: title}} of the saved texts."""
+        return {cid: {k: d.get("title") for k, d in self.load_descriptions(cid).items()} for cid in cids}
+
+    def employer_links(self):
+        """Open jobs whose board links to the employer, with only what it takes to look that employer up."""
+        return [{k: j.get(k) for k in ("id", "company", "url", "company_url")} for j in self.open_jobs() if j.get("company_url")]
+
+    def read_ahead(self, cids, with_texts=()):
+        """Fetch several companies at once, where that saves time."""
+
+    def together(self):
+        """Save everything written inside the block at once, where the storage can."""
+        return nullcontext()
 
     def company_ids(self):
         return sorted(p.stem for p in (self.data / "jobs").glob("*.json"))
@@ -171,6 +191,8 @@ class PostgresStorage:
         self._lock = threading.Lock()
         self._conn = None
         self._loaded = {}
+        self._ahead = {}  # rows read_ahead has fetched, each used once
+        self._held = None  # writes that together() sends as one transaction
         if create:
             self._run(lambda cur: cur.execute(SCHEMA.format(s=schema)), write=False)  # several statements, one request
 
@@ -186,6 +208,8 @@ class PostgresStorage:
 
     def _run(self, work, write=True):
         """Writes run in one transaction, sent as a batch because each round trip to a distant server is slow."""
+        if write and self._held is not None:
+            return self._held.append(work)
         with self._lock:
             for attempt in (1, 2):
                 if self._conn is None or self._conn.closed:
@@ -216,10 +240,53 @@ class PostgresStorage:
         if gone:
             cur.execute(f"delete from {self._schema}.{table} where company_id = %s and ext_id = any(%s)", (cid, gone))
 
+    @contextmanager
+    def together(self):
+        """One transaction for all writes inside the block, so a source is saved whole or not at all. For one thread only: loads inside see the state before it."""
+        self._held = []
+        try:
+            yield
+            held, self._held = self._held, None
+            if held:
+                self._run(lambda cur: [work(cur) for work in held])
+        except BaseException:
+            self._loaded.clear()  # it already counts these writes as done
+            raise
+        finally:
+            self._held = None
+
+    def read_ahead(self, cids, with_texts=()):
+        """Fetch several companies in a few requests instead of two for each."""
+        self._ahead = {("jobs", cid): [] for cid in cids} | {("descriptions", cid): [] for cid in with_texts}
+        for cid, ext_id, record in self._query("select company_id, ext_id, record from {s}.jobs where company_id = any(%s) "
+                                               "union all select company_id, null, extra from {s}.companies where company_id = any(%s)", (list(cids), list(cids))):
+            self._ahead["jobs", cid].append((ext_id, record))
+        for cid, ext_id, detail in self._query("select company_id, ext_id, detail from {s}.descriptions where company_id = any(%s)", (list(with_texts),)):
+            self._ahead["descriptions", cid].append((ext_id, detail))
+
+    def outlines(self, cids, fields):
+        shape = ", ".join(f"'{f}', record->'{f}'" for f in fields)
+        found = {cid: {"jobs": {}, **extra} for cid, extra in self._query("select company_id, extra from {s}.companies where company_id = any(%s)", (list(cids),))}
+        for cid, ext_id, job in self._query(f"select company_id, ext_id, jsonb_strip_nulls(jsonb_build_object({shape})) from {{s}}.jobs where company_id = any(%s)", (list(cids),)):
+            found.setdefault(cid, {"jobs": {}})["jobs"][ext_id] = job
+        return found
+
+    def description_titles(self, cids):
+        found = {cid: {} for cid in cids}
+        for cid, ext_id, title in self._query("select company_id, ext_id, detail->>'title' from {s}.descriptions where company_id = any(%s)", (list(cids),)):
+            found[cid][ext_id] = title
+        return found
+
+    def employer_links(self):
+        return [dict(zip(("id", "company", "url", "company_url"), row)) for row in self._query(
+            "select company_id || ':' || ext_id, company, url, record->>'company_url' from {s}.jobs where closed_at is null and record->>'company_url' <> '' order by company_id, ext_id")]
+
     def load_company(self, cid):
         # The row without an ext_id carries the company's extra fields.
-        rows = self._query("select ext_id, record from {s}.jobs where company_id = %s "
-                           "union all select null, extra from {s}.companies where company_id = %s", (cid, cid))
+        rows = self._ahead.pop(("jobs", cid), None)
+        if rows is None:
+            rows = self._query("select ext_id, record from {s}.jobs where company_id = %s "
+                               "union all select null, extra from {s}.companies where company_id = %s", (cid, cid))
         jobs = {ext_id: value for ext_id, value in rows if ext_id is not None}
         self._loaded["jobs", cid] = json.loads(json.dumps(jobs))
         return {"jobs": jobs, **next((value for ext_id, value in rows if ext_id is None), {})}
@@ -285,7 +352,8 @@ class PostgresStorage:
         return [r[0] for r in self._query("select value from {s}.snapshots where day = any(%s::date[]) order by day", (list(days),))]
 
     def load_descriptions(self, cid):
-        rows = dict(self._query("select ext_id, detail from {s}.descriptions where company_id = %s", (cid,)))
+        rows = self._ahead.pop(("descriptions", cid), None)
+        rows = dict(self._query("select ext_id, detail from {s}.descriptions where company_id = %s", (cid,)) if rows is None else rows)
         self._loaded["descriptions", cid] = json.loads(json.dumps(rows))
         return rows
 

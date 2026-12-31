@@ -61,6 +61,10 @@ def quiet():
         _quiet = False
 
 
+def parse_time(text):
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
 def text_hash(raw):
     """Changes when anything we classify from changes, so unchanged jobs are not read again."""
     parts = [raw["title"], raw.get("description") or "", raw["url"] or "", *raw["locations"]]
@@ -173,12 +177,14 @@ def _mark_first_load(store, before, waiting, cut_off, now):
     store.first_load = load if load["waiting"] or load["cut_off"] else {}
 
 
-def update_company(storage, company, http, settings, now, deadline, texts=None, was=None, sweeps=None):
+def update_company(storage, company, http, settings, now, deadline, texts=None, was=None, sweeps=None, adapter=None):
     """Fetch one company and update its file. Returns its health entry. `was` is the entry of the check before.
 
     `sweeps` counts down how many full readings each platform may still start in this run, so they do not all come due together.
+    `adapter` stands in for the platform's own, to record its answers or to play them back, see shards.py.
     """
     cid, source = company_id(company), company["source"]
+    adapter = adapter or ADAPTERS[source]
     store = CompanyStore(storage, cid)
     before = set(store.jobs)
     if source in LISTED_IN_STEPS:
@@ -189,20 +195,22 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
             sweeps[source] -= board.full_due
         if store.skipped_version not in (None, c.CLASSIFIER_VERSION):
             board.full_due = True  # the rules changed, so every title is judged again
-        listing = ADAPTERS[source].fetch(company, http, config, board)
+        listing = adapter.fetch(company, http, config, board)
     else:
-        listing = ADAPTERS[source].fetch(company, http, settings.get(source))
+        listing = adapter.fetch(company, http, settings.get(source))
     raws, complete = listing
     recent_only = getattr(listing, "recent_only", False)
     was, partial = was or {}, getattr(listing, "partial", False)
     doubt = "" if recent_only or partial else _doubt(company, len(raws), getattr(listing, "reported", None), was, sum(not j.get("closed_at") for j in store.jobs.values()), settings, now)
     seen = {r["ext_id"]: r for r in raws}
     waiting = []
-    listed_only = {k: r for k, r in seen.items() if not r["description"]} if hasattr(ADAPTERS[source], "describe") else {}
+    listed_only = {k: r for k, r in seen.items() if not r["description"] and not r.get("irrelevant")} if hasattr(adapter, "describe") else {}
     if listed_only:
-        waiting = _update_from_list(storage, company, cid, store, listed_only, http, settings, now, deadline, texts, recent_only)
+        waiting = _update_from_list(storage, company, cid, store, listed_only, http, settings, now, deadline, texts, recent_only, adapter)
     for ext_id, raw in seen.items():
-        if ext_id not in listed_only:
+        if raw.get("irrelevant"):  # judged by its text when it was read, and recorded without it
+            store.jobs.pop(ext_id, None)
+        elif ext_id not in listed_only:
             old = store.jobs.get(ext_id)
             if old and old.get("text_hash") == text_hash(raw) and old["version"] == c.CLASSIFIER_VERSION:
                 mark_seen(old, now)
@@ -215,7 +223,7 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
             elif ext_id in store.jobs:
                 del store.jobs[ext_id]  # still listed, but the rules no longer consider it relevant
     if not recent_only and not doubt:
-        _handle_missing(company, store, seen, complete, http, settings, now)
+        _handle_missing(company, store, seen, complete, http, settings, now, adapter)
     facts = company_facts(company)
     for job in store.jobs.values():
         if not job.get("closed_at") and source not in AGGREGATORS:
@@ -233,12 +241,13 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
     return entry
 
 
-def _update_from_list(storage, company, cid, store, seen, http, settings, now, deadline, texts=None, recent_only=False):
+def _update_from_list(storage, company, cid, store, seen, http, settings, now, deadline, texts=None, recent_only=False, adapter=None):
     """For feeds that list jobs without their text: ask for the text of relevant titles, a limited number per run.
 
     Returns the ids that still wait for their text.
     """
     source = company["source"]
+    adapter = adapter or ADAPTERS[source]
     details = storage.load_descriptions(cid)
     if store.skipped_version != c.CLASSIFIER_VERSION:
         store.skipped = set()
@@ -271,7 +280,7 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
             if budget > 0 and time.monotonic() < deadline and not http.stopped(raw["url"]):
                 budget -= 1
                 try:
-                    detail = ADAPTERS[source].describe(company, http, raw["path"])
+                    detail = adapter.describe(company, http, raw["path"])
                     detail["title"] = raw["title"]
                     details[ext_id] = detail
                     refusals = 0
@@ -317,9 +326,10 @@ def _update_from_list(storage, company, cid, store, seen, http, settings, now, d
     return waiting
 
 
-def _handle_missing(company, store, seen, complete, http, settings, now):
+def _handle_missing(company, store, seen, complete, http, settings, now, adapter=None):
+    adapter = adapter or ADAPTERS[company["source"]]
     missing = [(j["last_seen"], e) for e, j in store.jobs.items() if e not in seen and not j.get("closed_at")]
-    checks = settings.get(company["source"], {}).get("max_missing_checks_per_company", settings["max_missing_checks_per_company"]) if hasattr(ADAPTERS[company["source"]], "describe") else 0
+    checks = settings.get(company["source"], {}).get("max_missing_checks_per_company", settings["max_missing_checks_per_company"]) if hasattr(adapter, "describe") else 0
     refusals = 0
     for _, ext_id in sorted(missing):
         job = store.jobs[ext_id]
@@ -329,7 +339,7 @@ def _handle_missing(company, store, seen, complete, http, settings, now):
                 continue
             checks -= 1
             try:
-                if ADAPTERS[company["source"]].describe(company, http, job["path"])["open"]:
+                if adapter.describe(company, http, job["path"])["open"]:
                     mark_seen(job, now)
                     continue
             except LaneStopped:
@@ -357,12 +367,12 @@ def _known(entry):
     return f"{entry['open_jobs']} open jobs" + ("" if entry["status"] == "ok" else f" known, last complete check {entry.get('last_success') or 'never'}")
 
 
-def _run_company(storage, company, http, settings, now, deadline, health, texts=None, sweeps=None):
+def _run_company(storage, company, http, settings, now, deadline, health, texts=None, sweeps=None, adapter=None):
     cid = company_id(company)
     previous = health.get(cid, {})
     started = time.monotonic()
     try:
-        entry = update_company(storage, company, http, settings, now, deadline, texts, previous, sweeps)
+        entry = update_company(storage, company, http, settings, now, deadline, texts, previous, sweeps, adapter)
         entry["last_success"] = iso(now) if entry["status"] == "ok" else previous.get("last_success")
     except Exception as exc:  # one broken source must not stop the run
         reason = str(exc) if isinstance(exc, FetchError) else f"{type(exc).__name__} while reading the feed"
@@ -426,16 +436,17 @@ def remember(tenants, http, company, entry):
     tenants.keep_robots({host: http.robots_text[host]} if host in http.robots_text else {})
 
 
-def fetch_companies(storage, companies, settings, now, health, side_jobs=(), texts=None, tenants=None, after=lambda: None):
+def fetch_companies(storage, companies, settings, now, health, side_jobs=(), texts=None, tenants=None, after=lambda: None, read=None, grace=None):
     """Read the given companies. Each worker handles one host at a time, so requests to a host never overlap.
 
-    `after` is called when an employer read in steps is done, to save the progress of a slow run.
+    `after` is called when an employer read in steps is done, to save the progress of a slow run. `read` replaces _run_company.
+    With `grace`, no request at all is sent once that many seconds have passed after the time budget, so the end is certain.
     """
-    http = Http(settings["http"], obey_robots=True, on_challenge=tenants.challenged if tenants else None, robots=tenants.robots() if tenants else None,
+    deadline = time.monotonic() + settings["http"]["time_budget_minutes"] * 60
+    http = Http(settings["http"], halted=lambda: grace is not None and time.monotonic() > deadline + grace, obey_robots=True, on_challenge=tenants.challenged if tenants else None, robots=tenants.robots() if tenants else None,
                 platforms=platforms(companies))
     if any(x["source"] == "workday" for x in companies) and curl.problem():
         log(curl.problem())
-    deadline = time.monotonic() + settings["http"]["time_budget_minutes"] * 60
     sweeps = {x: settings[x]["full_sweeps_per_run"] for x in LISTED_IN_STEPS if "full_sweeps_per_run" in settings.get(x, {})}
     lanes = {}
     for company in companies:
@@ -449,7 +460,7 @@ def fetch_companies(storage, companies, settings, now, health, side_jobs=(), tex
                 done.append((cid, {**health.get(cid, {}), "status": "deferred", "note": "time budget used, next run continues",
                                    "name": company["name"], "source": company["source"]}))
             else:
-                done.append(_run_company(storage, company, http, settings, now, deadline, health, texts, sweeps))
+                done.append((read or _run_company)(storage, company, http, settings, now, deadline, health, texts, sweeps))
                 http.rest(api_url(company))
                 if tenants and company["source"] in LISTED_IN_STEPS:
                     remember(tenants, http, company, done[-1][1])
@@ -503,7 +514,7 @@ def close_unseen(storage, settings, last_success):
     """
     if not last_success:
         return 0
-    now = datetime.strptime(last_success, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    now = parse_time(last_success)
     store = CompanyStore(storage, "jsearch")
     limit = (now.date() - timedelta(days=settings["jsearch"]["close_after_unseen_days"])).isoformat()
     unseen = [j for j in store.jobs.values() if not j.get("closed_at") and j["last_seen"] < limit]
@@ -514,7 +525,7 @@ def close_unseen(storage, settings, last_success):
     return len(unseen)
 
 
-def fetch_boards(storage, settings, now, companies, enabled=True, before=()):
+def fetch_boards(storage, settings, now, companies, enabled=True, before=(), read_a16z=a16z.fetch):
     """Read the VC boards that allow it. One failing board changes nothing for the others. Returns their health entries."""
     names = {norm_company(x["name"]) for x in companies} | {re.sub(r"[^a-z0-9]", "", x["name"].lower()) for x in companies}
     known = lambda name: norm_company(name.replace("-", " ")) in names or re.sub(r"[^a-z0-9]", "", name.lower()) in names  # noqa: E731
@@ -532,7 +543,7 @@ def fetch_boards(storage, settings, now, companies, enabled=True, before=()):
             if board["kind"] == "yc":
                 entry["note"] = boards.find_new_startups(board, storage, settings, now, {norm_company(x["name"]) for x in companies})
             elif board["kind"] == "a16z":
-                raws, read, turn, entry["note"] = a16z.fetch(board, Http(settings["http"], obey_robots=True), settings["startups"], known, turns.get("a16z", 0))
+                raws, read, turn, entry["note"] = read_a16z(board, Http(settings["http"], obey_robots=True), settings["startups"], known, turns.get("a16z", 0))
                 entry["open_jobs"] = _save_board(storage, "a16z", board["investor"], raws, read, settings, now, entry["last_success"])
                 storage.save_doc("boards", {**turns, "a16z": turn})
             else:
@@ -758,7 +769,10 @@ def _tell(storage, jobs, stale, settings, first_run, timeout, now):
     outbox.mark(fresh if first_run or entry["status"] == "skipped" else shown)
     outbox.save()
     if entry["status"] != "skipped":
-        loaded = "" if first_run else alerts.tell_first_load(jobs, settings, now)
+        loaded = "" if first_run or outbox.first_load_told == iso(now) else alerts.tell_first_load(jobs, settings, now)
+        if loaded:  # a merge that is repeated has the time of the first attempt, and must not say it twice
+            outbox.first_load_told = iso(now)
+            outbox.save()
         warning = alerts.warn_stale(storage, stale, settings, now) if stale is not None else ""
         entry["note"] = ". ".join(p for p in (entry["note"], loaded, warning) if p)
     return entry, fresh
@@ -775,33 +789,40 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
         storage.close()
 
 
-def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workday, everything, only_workday, use_boards, force_overview, dry_run):
-    now = now_utc()
-    if only_workday:
-        settings["http"] = {**settings["http"], **settings["workday"]["own_run"]}
-        settings["schedule"] = {**settings["schedule"], **settings["workday"]["own_schedule"]}
-        use_jsearch = use_boards = False
-    known = employers(storage)
-    companies = known
+class Books:
+    """What a run knows before it reads anything: every employer and the saved state of its sources."""
+
+    def __init__(self, storage, now):
+        self.known = employers(storage)
+        state = storage.load_doc("state")
+        self.first_run = not state.get("first_run_at")
+        self.state = {**state, "first_run_at": state.get("first_run_at") or iso(now), "last_run_at": iso(now)}
+        self.saved = storage.load_doc("health")
+        configured = {company_id(x) for x in self.known}
+        self.sources = {k: v for k, v in self.saved.get("sources", {}).items() if k in configured}
+        for company in self.known:
+            entry = self.sources.setdefault(company_id(company), {"name": company["name"], "source": company["source"], "status": "deferred", "note": "not checked yet"})
+            entry.setdefault("tracked_since", self.state["first_run_at"] if entry.get("tried_at") or entry.get("checked_at") or entry["note"] != "not checked yet" else iso(now))
+        self.features = self.saved.get("features", {})
+        self.features["database"] = {"status": "ok", "note": "Postgres"} if storage.name == "Postgres" else {
+            "status": "skipped", "note": "DB_SERVICE_URI is not set, using JSON files in the repo"}
+
+    def postpone(self, cooling):
+        """Note which employers are left alone until a later time. cooling: {company id: that time}."""
+        for company in self.known:
+            if until := cooling.get(cid := company_id(company)):
+                self.sources[cid] = {**self.sources.get(cid, {}), "name": company["name"], "source": company["source"], "status": "deferred", "seconds": 0,
+                                     "note": f"asked us to wait with a bot challenge, next try after {until}"}
+                log(f"waiting  {company['name']}: next try after {until}")
+
+    def save_sources(self, storage):
+        storage.save_doc("health", {**self.saved, "sources": self.sources})
+
+
+def choose(companies, settings, now, sources, tenants, only=None, everything=False):
+    """The employers to read now, and {company id: until when} for those that asked us to wait."""
     if only is not None:
         companies = [x for x in companies if company_id(x) in only]
-    if only_workday or not use_workday:
-        companies = [x for x in companies if (x["source"] == "workday") == only_workday]
-    state = storage.load_doc("state")
-    first_run = not state.get("first_run_at")
-    state = {**state, "first_run_at": state.get("first_run_at") or iso(now), "last_run_at": iso(now)}
-    saved = storage.load_doc("health")
-    configured = {company_id(x) for x in known}
-    sources = {k: v for k, v in saved.get("sources", {}).items() if k in configured}
-
-    for company in known:
-        entry = sources.setdefault(company_id(company), {"name": company["name"], "source": company["source"], "status": "deferred", "note": "not checked yet"})
-        entry.setdefault("tracked_since", state["first_run_at"] if entry.get("tried_at") or entry.get("checked_at") or entry["note"] != "not checked yet" else iso(now))
-
-    features = saved.get("features", {})
-    features["database"] = {"status": "ok", "note": "Postgres"} if storage.name == "Postgres" else {
-        "status": "skipped", "note": "DB_SERVICE_URI is not set, using JSON files in the repo"}
-    tenants = Tenants(storage, settings["workday"], log=log)
     slow = [x for x in companies if x["source"] == "workday"]
     companies = [x for x in companies if x["source"] != "workday"]
     due, cooling = workday_due(slow, settings, now, sources, tenants, everything or only is not None)
@@ -810,22 +831,40 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
     for company in companies:
         if company["source"] in LISTED_IN_STEPS and (until := tenants.next_try(urlsplit(api_url(company)).hostname)):
             cooling[company_id(company)] = until
-    companies = [x for x in companies if company_id(x) not in cooling] + due
-    for company in known:
-        if until := cooling.get(cid := company_id(company)):
-            sources[cid] = {**sources.get(cid, {}), "name": company["name"], "source": company["source"], "status": "deferred", "seconds": 0,
-                            "note": f"asked us to wait with a bot challenge, next try after {until}"}
-            log(f"waiting  {company['name']}: next try after {until}")
-    texts = dict(storage.load_doc("unread").get("texts", {}))
-    side = [] if only_workday else [lambda: fetch_jsearch(storage, settings, now, use_jsearch, texts), lambda: fetch_boards(storage, settings, now, known, use_boards, saved.get("boards", []))]
-    results = fetch_companies(storage, companies, settings, now, sources, side, texts, tenants, lambda: storage.save_doc("health", {**saved, "sources": sources}))
-    if not only_workday:
-        before = (features.get("jsearch") or {}).get("last_success")
-        features["jsearch"], board_health = results
-        features["jsearch"]["last_success"] = iso(now) if features["jsearch"]["status"] == "ok" else before
-    else:
-        board_health = saved.get("boards", [])
+    return [x for x in companies if company_id(x) not in cooling] + due, cooling
 
+
+def note_jsearch(features, entry, now):
+    before = (features.get("jsearch") or {}).get("last_success")
+    features["jsearch"] = {**entry, "last_success": iso(now) if entry["status"] == "ok" else before}
+
+
+def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workday, everything, only_workday, use_boards, force_overview, dry_run):
+    now = now_utc()
+    if only_workday:
+        settings["http"] = {**settings["http"], **settings["workday"]["own_run"]}
+        settings["schedule"] = {**settings["schedule"], **settings["workday"]["own_schedule"]}
+        use_jsearch = use_boards = False
+    books = Books(storage, now)
+    companies = books.known
+    if only_workday or not use_workday:
+        companies = [x for x in companies if (x["source"] == "workday") == only_workday]
+    tenants = Tenants(storage, settings["workday"], log=log)
+    companies, cooling = choose(companies, settings, now, books.sources, tenants, only, everything)
+    books.postpone(cooling)
+    texts = dict(storage.load_doc("unread").get("texts", {}))
+    board_health = books.saved.get("boards", [])
+    side = [] if only_workday else [lambda: fetch_jsearch(storage, settings, now, use_jsearch, texts), lambda: fetch_boards(storage, settings, now, books.known, use_boards, board_health)]
+    results = fetch_companies(storage, companies, settings, now, books.sources, side, texts, tenants, lambda: books.save_sources(storage))
+    if not only_workday:
+        jsearch_entry, board_health = results
+        note_jsearch(books.features, jsearch_entry, now)
+    finish(storage, settings, now, books, board_health, texts, use_notify, use_gemini, only_workday, force_overview, dry_run)
+
+
+def finish(storage, settings, now, books, board_health, texts, use_notify=True, use_gemini=True, only_workday=False, force_overview=False, dry_run=False):
+    """Everything after the reading: the model, the trends, the messages and the page."""
+    saved, sources, features, state, first_run = books.saved, books.sources, books.features, books.state, books.first_run
     storage.save_doc("health", {**saved, "sources": sources, "features": features, "boards": board_health})  # what was checked counts even if the rest fails
 
     timeout = (settings["http"]["timeout_connect"], 120)

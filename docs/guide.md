@@ -100,13 +100,37 @@ The three workflows are in `.github/workflows/`:
 
 | Workflow | Starts | What it does |
 |---|---|---|
-| **Job Radar** | Every 6 hours, or by hand | Reads every source except Workday, sends the alerts and publishes the page |
+| **Job Radar** | Every 6 hours, or by hand | Reads every source except Workday on several machines at once, sends the alerts and publishes the page, see [below](#the-stages-of-a-scheduled-run) |
 | **Publish the page** | By hand, or with `bin/workday --publish` | Rebuilds the page from the saved jobs, without reading any source |
 | **Workday employers** | By hand | Reads Workday from GitHub's addresses, to test whether they are challenged |
 
 For Telegram, open your bot and press **Start** first. A bot can't message you until you do. Then run `python -m radar telegram`, which prints your chat id, and put that number in `TELEGRAM_CHAT_ID` in `.env` and in the GitHub secret. "HTTP 400 chat not found" means this number is wrong.
 
 The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** step of a run prints the address. Each run commits to `data/`, which also stops GitHub from disabling the schedule after 60 days without activity.
+
+### The stages of a scheduled run
+
+| Stage | Machines | Secrets | What it does |
+|---|---|---|---|
+| `prepare` | 1 | Database | Chooses the employers that are due and writes what the readers need to know: ids and titles of saved jobs, which texts are missing, how far each list was read, cooldowns |
+| `scrape` | 6 side by side | None | Each reads one shard and records what the sites answered. No database, no Gemini, no messages |
+| `merge` | 1 | All | Plays the recordings back through the code of a normal run, then does the rest: JSearch, Gemini, Telegram, page |
+
+The shards are listed in `SHARDS` in `radar/shards.py`, and the matrix in `radar.yml` has the same names. A platform is never split, because it counts all requests together. All Eightfold employers are in one shard of their own. A new adapter has to be added to a shard, and a test checks that.
+
+- **A shard that fails** costs only its own employers. They keep their jobs, nothing is closed, and they are first in line in the next run. The others are saved as usual.
+- **Time limit:** each shard starts no new employer after 30 minutes (65 for Eightfold). Three minutes later it sends no request at all, and saves what it has.
+- **The summary** of the run on GitHub has a table with the time, the results and the problems of each shard.
+- **Public files:** the stages pass files as artifacts, which anyone signed in to GitHub can download for a day. They hold public postings, with their full text, and the state listed above. Gemini's readings, applications and keys are never in them.
+- **To repeat a failed merge,** choose **Re-run failed jobs** within a day. Merging the same files twice changes nothing.
+
+To try the stages on your computer without the database and without alerts:
+
+```bash
+python -m radar prepare --state /tmp/radar/state --dry-run
+python -m radar scrape greenhouse --state /tmp/radar/state --results /tmp/radar/results --limit 5
+python -m radar merge --state /tmp/radar/state --results /tmp/radar/results --dry-run --no-gemini --no-jsearch
+```
 
 ## Sign-in
 
@@ -197,10 +221,10 @@ To see whether a company is covered already, open **Feeds** at the bottom of the
 
 - **Every run:** companies in the groups under `schedule.every_run_groups` in `config/settings.json`.
 - **Once a day:** all others. Each run takes the quarter that has waited longest, so a late or missed run needs no fixing.
-- **Speed:** at most 6 hosts at a time and one request at a time to each. All of Workday counts as one host, and so does all of Eightfold.
-- **Time limit:** after 55 minutes no new company is started. The ones left over go first next time.
+- **Speed:** at most 6 hosts at a time per machine and one request at a time to each. All of Workday counts as one host, and so does all of Eightfold.
+- **Time limit:** `python -m radar run` starts no new company after 55 minutes. On GitHub each shard has [its own limit](#the-stages-of-a-scheduled-run). The ones left over go first next time.
 - **Workday:** nothing on GitHub reads these employers on a schedule. You run `bin/workday` when you like, and the main run publishes the jobs it saved, see [Workday](#workday). An employer is due 10 hours after its last complete check if it is in one of the groups above, and after 20 hours otherwise.
-- **One run at a time:** a run holds a lease in the database. A second one, also on another computer, waits up to 30 minutes and then stops with an error. `bin/workday` waits up to 90 minutes. If the scheduled run is waiting for `bin/workday`, the local run saves and stops, so that the scheduled one does not fail.
+- **One run at a time:** a run holds a lease in the database. The scheduled run on GitHub needs it only for its last stage, so `bin/workday` can work while the sites are being read. A second one, also on another computer, waits up to 30 minutes and then stops with an error. `bin/workday` waits up to 90 minutes. If the scheduled run is waiting for `bin/workday`, the local run saves and stops, so that the scheduled one does not fail.
 - **A full page:** Cloudflare refuses files above 25 MiB. The page holds about 28,000 jobs. If there are more, those with the lowest scores are left out, and "Feeds" says how many.
 - **Startups:** they count as "all others", so each is checked once a day.
 - **Titles that are left out:** fab, factory, mechanical, optical, field service and business roles are neither kept nor read, unless the title also names a target such as FPGA, verification, firmware, software or site reliability. The word lists are at the top of `radar/classify.py`.
