@@ -189,7 +189,9 @@ Optional settings for an entry:
 | `"default_country": "JP"` | The two-letter country to use when a job's location doesn't name one |
 | `"host": "wd3.myworkdaysite.com"` | For Workday sites that are not on `myworkdayjobs.com` |
 
-`config/companies_failed.json` lists boards that stopped working or couldn't be confirmed, with the reason. Nothing reads it. A board with 0 jobs is not a failure.
+To see whether a company is covered already, open **Feeds** at the bottom of the page and use **Find a company**.
+
+`config/companies_failed.json` lists employers that were looked for and are not read, with the date and the reason. Nothing reads it. Where the reason is "found but not checked yet", it gives the command that checks the Workday site. A board in `companies.json` with 0 jobs is not a failure.
 
 ## When companies are checked
 
@@ -199,6 +201,7 @@ Optional settings for an entry:
 - **Time limit:** after 55 minutes no new company is started. The ones left over go first next time.
 - **Workday:** nothing on GitHub reads these employers on a schedule. You run `bin/workday` when you like, and the main run publishes the jobs it saved, see [Workday](#workday). An employer is due 10 hours after its last complete check if it is in one of the groups above, and after 20 hours otherwise.
 - **One run at a time:** a run holds a lease in the database. A second one, also on another computer, waits up to 30 minutes and then stops with an error. `bin/workday` waits up to 90 minutes. If the scheduled run is waiting for `bin/workday`, the local run saves and stops, so that the scheduled one does not fail.
+- **A full page:** Cloudflare refuses files above 25 MiB. The page holds about 28,000 jobs. If there are more, those with the lowest scores are left out, and "Feeds" says how many.
 - **Startups:** they count as "all others", so each is checked once a day.
 - **Titles that are left out:** fab, factory, mechanical, optical, field service and business roles are neither kept nor read, unless the title also names a target such as FPGA, verification, firmware, software or site reliability. The word lists are at the top of `radar/classify.py`.
 - **Descriptions:** Workday, SuccessFactors and most sites of large employers list jobs without their text. Each run opens a limited number of new jobs per company, only those with a relevant title and the newest first, so a new company takes a few runs to fill in.
