@@ -5,11 +5,11 @@ import signal
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import timedelta
 from urllib.parse import urlsplit
 
-from . import pipeline
+from . import curl, pipeline
 from .http import Http
 from .lease import only_run
 from .llm import Gemini, LlmError
@@ -141,26 +141,27 @@ def read(storage, companies, settings, now, saved, sources, session, screen, ten
     config = {**settings["http"], "delay_seconds": rules["delay_seconds"], "jitter": rules["jitter"],
               "tenants_before_pause": {"default": rules["challenged_in_a_row"]}}
     http = Http(config, sleep=session.nap, obey_robots=True, on_challenge=tenants.challenged, robots=tenants.robots(), halted=session.halted)
-    for number, company in enumerate(companies, 1):
-        if session.halted():
-            break
-        cid, address = company_id(company), api_url(company)
-        previous = sources.get(cid, {})
-        screen.begin(number, company["name"])
-        _, entry = pipeline._run_company(storage, company, http, settings, now, float("inf"), sources, texts)
-        challenged = http.stopped(address)
-        if session.reason and not challenged:  # it keeps its place at the front of the queue
-            entry.update({k: previous.get(k) for k in ("last_success", "tried_at", "checked_at")})
-            entry["status"] = "partial" if entry["status"] == "ok" else entry["status"]
-        pipeline.remember(tenants, http, company, entry)
-        sources[cid] = entry
-        storage.save_doc("health", {**saved, "sources": sources})
-        label = "challenged" if challenged and entry["status"] != "ok" else "stopped" if session.reason else {"deferred": "waiting"}.get(entry["status"], entry["status"])
-        screen.end(label, entry)
-        results.append((label, entry))
-        refused = refused | {urlsplit(address).hostname} if challenged else set()
-        if len(refused) >= rules["challenged_in_a_row"]:
-            session.reason = session.reason or "challenges"
+    with closing(http):
+        for number, company in enumerate(companies, 1):
+            if session.halted():
+                break
+            cid, address = company_id(company), api_url(company)
+            previous = sources.get(cid, {})
+            screen.begin(number, company["name"])
+            _, entry = pipeline._run_company(storage, company, http, settings, now, float("inf"), sources, texts)
+            challenged = http.stopped(address)
+            if session.reason and not challenged:  # it keeps its place at the front of the queue
+                entry.update({k: previous.get(k) for k in ("last_success", "tried_at", "checked_at")})
+                entry["status"] = "partial" if entry["status"] == "ok" else entry["status"]
+            pipeline.remember(tenants, http, company, entry)
+            sources[cid] = entry
+            storage.save_doc("health", {**saved, "sources": sources})
+            label = "challenged" if challenged and entry["status"] != "ok" else "stopped" if session.reason else {"deferred": "waiting"}.get(entry["status"], entry["status"])
+            screen.end(label, entry)
+            results.append((label, entry))
+            refused = refused | {urlsplit(address).hostname} if challenged else set()
+            if len(refused) >= rules["challenged_in_a_row"]:
+                session.reason = session.reason or "challenges"
     return results
 
 
@@ -230,6 +231,8 @@ def _run(storage, settings, chosen, limit, notify, ignore_cooldown, session):
     if not due:
         return screen.say("Nothing is due. Every other Workday company was checked in the last hours. Use --only NAME to read one again.")
     screen.say(f"Reading {len(due)} of {len(companies)} Workday companies. Ctrl+C saves and stops.")
+    if curl.problem():
+        screen.say(curl.problem())
     texts = {}
     results = read(storage, due, settings, now, saved, sources, session, screen, tenants, texts)
     print()

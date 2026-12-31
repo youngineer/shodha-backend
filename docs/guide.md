@@ -342,6 +342,7 @@ Workday's sites are behind Cloudflare, which sometimes answers automated request
 - **What a local run does:** it saves the jobs, reads new postings with Gemini and sends the Telegram messages. The market overview, the daily snapshot and `_site/` are left to the main run.
 - **When the jobs appear:** with the next main run, at 00:17, 06:17, 12:17 or 18:17 UTC, or at once with `bin/workday --publish`.
 - **Pace:** one request at a time, 5 to 7.5 seconds apart, with an ordinary session per employer. The manual run on GitHub waits 12 to 18 seconds. Change them under `workday.local_run` and `workday.own_run` in `config/settings.json`.
+- **Program:** requests go through the system's `curl` over HTTP/2, under curl's own name and without browser headers. Each employer has a temporary cookie file that is deleted when the run ends. Without `curl`, or with one that has no HTTP/2, the run says so and uses Python's client, which Cloudflare often challenges. See `http.curl_lanes`.
 - **A challenge stops one employer only.** It then has a cooldown of 4 hours, then 8, 16, 32 and at most 48, or longer if its `Retry-After` says so. The manual run on GitHub keeps to it. A local run asks again anyway, unless you add `--no-ignore-cooldown`.
 - **Several challenges in a row stop the run.** A local run stops after 3 employers and says that a VPN exit may be the reason. The run on GitHub stops after 4 employers in a row refuse.
 - **Order:** the employer without a successful check for the longest time goes first.

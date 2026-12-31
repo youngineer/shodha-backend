@@ -13,9 +13,11 @@ Do not connect a self-hosted GitHub runner to this repo. It is public, and a pul
 1. Follow the quick start in the [README](../README.md) and put `DB_SERVICE_URI` in `.env`. The database is required, because your
    computer and GitHub have to share it. Add `GEMINI_API_KEY` so that local runs can read new postings with Gemini, and
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `LOGIN_PASSWORD` for their messages.
-2. Turn off any VPN for this job. A VPN exit is shared by many people and may be challenged like a cloud server.
-3. Try it with a few employers: `bin/workday --limit 3 --no-telegram`.
-4. To start it from any folder, add an alias with your own path to your shell's settings:
+2. Check that `curl --version` lists `HTTP2` under Features. Workday is read with it. Without it the run falls back to Python's own
+   client, which Cloudflare often challenges.
+3. Turn off any VPN for this job. A VPN exit is shared by many people and may be challenged like a cloud server.
+4. Try it with a few employers: `bin/workday --limit 3 --no-telegram`.
+5. To start it from any folder, add an alias with your own path to your shell's settings:
 
    ```bash
    alias workday='/path/to/repo/bin/workday'

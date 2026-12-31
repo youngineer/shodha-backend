@@ -7,12 +7,12 @@ import threading
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from . import classify as c
-from . import alerts, boards, enrich, notify, pay, stats, trends, workmode, worth
+from . import alerts, boards, curl, enrich, notify, pay, stats, trends, workmode, worth
 from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, listing_keys, merge, merge_closed, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
@@ -433,6 +433,8 @@ def fetch_companies(storage, companies, settings, now, health, side_jobs=(), tex
     """
     http = Http(settings["http"], obey_robots=True, on_challenge=tenants.challenged if tenants else None, robots=tenants.robots() if tenants else None,
                 platforms=platforms(companies))
+    if any(x["source"] == "workday" for x in companies) and curl.problem():
+        log(curl.problem())
     deadline = time.monotonic() + settings["http"]["time_budget_minutes"] * 60
     sweeps = {x: settings[x]["full_sweeps_per_run"] for x in LISTED_IN_STEPS if "full_sweeps_per_run" in settings.get(x, {})}
     lanes = {}
@@ -455,7 +457,7 @@ def fetch_companies(storage, companies, settings, now, health, side_jobs=(), tex
                     after()
         return done
 
-    with ThreadPoolExecutor(settings["http"]["parallel_hosts"]) as pool:
+    with closing(http), ThreadPoolExecutor(settings["http"]["parallel_hosts"]) as pool:
         side = [pool.submit(job) for job in side_jobs]
         # The longest queues start first, so one slow host does not hold up the end of the run.
         futures = [pool.submit(read_lane, members) for members in sorted(lanes.values(), key=len, reverse=True)]

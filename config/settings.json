@@ -21,6 +21,7 @@
     "challenges_before_stopping": 3,
     "refusals_before_stopping": 3,
     "tenant_lanes": ["myworkdayjobs.com", "eightfold"],
+    "curl_lanes": ["myworkdayjobs.com"],
     "tenants_before_pause": {"default": 4, "eightfold": 2},
     "rest_between_employers": {"eightfold": 30}
   },

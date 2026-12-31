@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 import requests
 
+from . import curl
 from .robots import Rules
 from .util import redact
 
@@ -96,6 +97,7 @@ class Http:
     On a shared host we wait, retry a little, then stop using it for the run. On a platform in `tenant_lanes` every employer
     has a host of its own: one refusal stops that host only, at once, and `on_challenge` is told. Requests to the platform still
     take turns. When several different employers in a row refuse, the whole platform is left alone for this run.
+    Lanes in `curl_lanes` are asked with the system's curl, and their hosts must be in `tenant_lanes` too.
     `platforms` maps hosts to a lane, for platforms whose employers use domains of their own: {"jobs.nvidia.com": "eightfold"}.
     """
 
@@ -108,6 +110,8 @@ class Http:
         self._halted = halted  # asked before every request, so a run can end between two of them
         self.tenant_lanes = set(config.get("tenant_lanes", ()))
         self.tenant_limits = {"default": 4, **config.get("tenants_before_pause", {})}
+        self.curl_lanes = set(config.get("curl_lanes", ()))
+        self._curls = []
         self.platforms = dict(platforms or {})
         self.rests = config.get("rest_between_employers", {})
         self._refused, self._in_a_row = {}, {}  # hosts that refused, and how many different ones in a row per lane
@@ -205,9 +209,18 @@ class Http:
         """One ordinary session per employer on tenant platforms, and one per thread for the rest."""
         sessions = self._local.__dict__.setdefault("sessions", {})
         if host not in sessions:
-            sessions[host] = requests.Session()
-            sessions[host].headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
+            if host and self.lane(f"https://{host}") in self.curl_lanes and not curl.problem():
+                sessions[host] = curl.CurlSession({"Accept": "application/json"})
+                self._curls.append(sessions[host])
+            else:
+                sessions[host] = requests.Session()
+                sessions[host].headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
         return sessions[host]
+
+    def close(self):
+        """Delete the cookies of this run."""
+        for session in self._curls:
+            session.close()
 
     def request_json(self, method, url, **kwargs):
         self.require_allowed(url)
@@ -256,6 +269,8 @@ class Http:
                 problem = f"HTTP {status}"
             except ValueError:
                 raise FetchError(f"{where}: response was not JSON", status) from None
+            except curl.CurlFailed as exc:
+                problem = str(exc)
             except requests.RequestException as exc:
                 problem = type(exc).__name__
             if status is not None and status not in RETRY_STATUS:
