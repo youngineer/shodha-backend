@@ -86,10 +86,18 @@ async function login(request, env, url) {
 
 async function changeMarks(request, env) {
   if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return text("Too large", 413);
-  let changes;
-  try { changes = Object.entries((await request.json()).changes); } catch { return text("Bad request", 400); }
-  if (changes.length > MAX_CHANGES || !changes.every(([id, mark]) => id && id.length <= 300 && (mark === null || MARKS.has(mark)))) return text("Bad request", 400);
-  return Response.json({ marks: await store(env).change(changes) });
+  let changes, add, ages;
+  try {
+    const body = await request.json();
+    [changes, add] = [Object.entries(body.changes), Object.entries(body.add ?? {})];
+    ages = new Map(Object.entries(body.ages ?? {}));
+  } catch { return text("Bad request", 400); }
+  const named = ([id]) => id && id.length <= 300;
+  if (changes.length + add.length > MAX_CHANGES || ![...changes, ...add].every(named)) return text("Bad request", 400);
+  if (!changes.every(([, mark]) => mark === null || MARKS.has(mark)) || !add.every(([, mark]) => MARKS.has(mark))) return text("Bad request", 400);
+  if (![...ages.values()].every((age) => Number.isFinite(age) && age >= 0)) return text("Bad request", 400);
+  // setu sends no ages: its changes are made at that moment.
+  return Response.json(await store(env).change(changes.map(([id, mark]) => [id, mark, ages.get(id) ?? 0]), add));
 }
 
 // The key is built from the checked hash, so no other file in the bucket can be asked for. The bucket is only ever read.
@@ -176,7 +184,7 @@ async function answer(request, env) {
   if (!inside) return reads && request.headers.get("sec-fetch-mode") !== "cors" && (request.headers.get("accept") || "").includes("text/html") ? go("/login") : text("Sign in first", 401);
 
   if (!reads && pathname === "/logout") return new Response(null, { status: 204, headers: { "set-cookie": cookie("", 0) } });
-  if (pathname === "/api/marks") return reads ? Response.json({ marks: await store(env).marks() }) : changeMarks(request, env);
+  if (pathname === "/api/marks") return reads ? Response.json(await store(env).marks()) : changeMarks(request, env);
   if (pathname === "/api/search") return request.method === "GET" ? search(env, url) : text("Not allowed", 405);
   if (pathname.startsWith("/api/pdfs/")) return reads ? pdf(request, env, url) : text("Not allowed", 405);
   return reads ? env.ASSETS.fetch(request) : text("Not found", 404);
@@ -202,18 +210,36 @@ export class Store extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS marks (id TEXT PRIMARY KEY, mark TEXT NOT NULL)");
+    // When each mark was last set or removed. An id that is only here was removed, which other devices have to hear about.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS changed (id TEXT PRIMARY KEY, at INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS tries (who TEXT PRIMARY KEY, since INTEGER NOT NULL, count INTEGER NOT NULL)");
   }
 
   marks() {
-    return Object.fromEntries(this.sql.exec("SELECT id, mark FROM marks").raw());
+    return {
+      marks: Object.fromEntries(this.sql.exec("SELECT id, mark FROM marks").raw()),
+      removed: [...this.sql.exec("SELECT id FROM changed WHERE id NOT IN (SELECT id FROM marks)").raw()].flat(),
+    };
   }
 
-  change(changes) {
+  // changes: [id, mark or null, how many ms ago]. The newest change of a mark counts, whichever device is heard from first.
+  // add: [id, mark], taken only when nothing is known about that job here.
+  change(changes, add) {
+    const now = Date.now();
+    const when = (id) => this.sql.exec("SELECT at FROM changed WHERE id = ?", id).toArray()[0]?.at;
+    const note = (id, at) => this.sql.exec("INSERT INTO changed (id, at) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET at = excluded.at", id, at);
     this.ctx.storage.transactionSync(() => {
-      for (const [id, mark] of changes) {
+      for (const [id, mark, age] of changes) {
+        const at = Math.max(0, Math.floor(now - age));
+        if (at < (when(id) ?? 0)) continue;
+        note(id, at);
         if (mark === null) this.sql.exec("DELETE FROM marks WHERE id = ?", id);
         else this.sql.exec("INSERT INTO marks (id, mark) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET mark = excluded.mark", id, mark);
+      }
+      for (const [id, mark] of add) {
+        if (when(id) !== undefined || this.sql.exec("SELECT 1 FROM marks WHERE id = ?", id).toArray().length) continue;
+        this.sql.exec("INSERT INTO marks (id, mark) VALUES (?, ?)", id, mark);
+        note(id, 0);
       }
     });
     return this.marks();

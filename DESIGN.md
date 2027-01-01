@@ -12,7 +12,7 @@ Marking a job moves on to the next one, so the list works like an inbox. Below 1
 
 **Frame:** the header and the footer never move, only the middle scrolls. They take part in the page grid instead of floating over it, so nothing can hide behind them.
 The header greets the owner by name in its middle, and holds the account: sign-out is an icon next to the theme switch. Under 720px it takes two rows, greeting and account above, views and currency below.
-The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 5 seconds. A notice about marks that are not synced takes its place.
+The footer is a single line: one short motivational line, and the few controls about data. The line has no quotation marks, no author and no first person, and a new one comes every 5 seconds. A notice about marks that are not synced, or that are only in this browser, takes its place together with the button that deals with it.
 
 **Colour:** from a circuit board, because the first-choice jobs are FPGA jobs.
 

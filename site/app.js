@@ -1,4 +1,5 @@
 import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showCard, showTip, store, timeText, vectorId, wide } from "./lib.js";
+import { setupMarks } from "./marks.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
 import { openTrends, setupTrends } from "./trends.js";
@@ -43,9 +44,7 @@ let scoreMax = {};
 let living = {}; // how the living costs were worked out, for the reader
 let maxAge = 180; // older postings are not in "Fits me"
 let dataVersion = "";
-let marks = store.get("jr.marks", {});
-let unsent = store.get("jr.unsent", {}); // marks the server does not have yet, null for a removed one
-let account = null; // true: marks are kept on the server too. false: this copy of the page has no server part. null: not known yet
+const mine = setupMarks({ store, request: (...args) => fetch(...args), onMarks: () => marksChanged(), onSync: () => syncChanged(), signIn: () => signIn() });
 let current = null; // the job in the reader
 let view = null; // the open tab
 let pushed = false; // the phone reader was opened from the list, so Back can use the browser history
@@ -201,7 +200,7 @@ function filteredJobs(change = {}) {
   const useSemantic = semanticActive();
   const words = useSemantic ? [] : $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
   return jobs.filter((j) => {
-    const mark = marks[j.id];
+    const mark = mine.of(j.id);
     if (s.view === "todo" ? mark : mark !== s.view) return false;
     if (s.view === "todo" && !s.all && !j.for_me) return false;
     if (s.onlyNew && !isNew(j)) return false;
@@ -393,7 +392,7 @@ function renderJobs() {
 }
 
 function renderListEnd(list) {
-  const closed = state.view === "todo" ? 0 : Object.entries(marks).filter(([id, m]) => m === state.view && !byId.has(id)).length;
+  const closed = state.view === "todo" ? 0 : Object.entries(mine.all()).filter(([id, m]) => m === state.view && !byId.has(id)).length;
   $("list-end").replaceChildren(
     list.length ? "" : (!allChunksLoaded && (state.all || state.view !== "todo")) ? el("p", { class: "empty" }, "Loading the rest of the jobs…") : emptyMessage(),
     list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => showMore(list), "more") : "",
@@ -560,7 +559,7 @@ function renderReader() {
 }
 
 function renderActions() {
-  const mark = marks[current.id];
+  const mark = mine.of(current.id);
   // The style sheet shows the key only while it works, see onKey.
   const markButton = (name, label, key) => el("button", { type: "button", "aria-pressed": String(mark === name), "aria-keyshortcuts": key, "data-mark": name, onclick: () => setMark(current, name) }, label, el("kbd", { "aria-hidden": "true" }, key));
   $("actions").replaceChildren(button("List", closeReader, "back"), link(current.url, "Apply", "apply") || "", markButton("saved", "Save", "S"), markButton("applied", "Applied", "A"), markButton("hidden", "Hide", "H"));
@@ -605,10 +604,10 @@ function closeReader() {
 }
 
 function setMark(job, mark) {
-  const before = marks[job.id];
+  const before = mine.of(job.id);
   const list = sortedJobs();
   const at = list.indexOf(job);
-  const apply = (value) => saveMarks({ [job.id]: value ?? null });
+  const apply = (value) => mine.save({ [job.id]: value ?? null });
   const kept = apply(before === mark ? null : mark);
   const inReader = $("actions").contains(document.activeElement);
   const after = renderJobs();
@@ -621,8 +620,8 @@ function setMark(job, mark) {
     else itemOf(next?.id)?.focus();
     itemOf(next?.id)?.scrollIntoView({ block: "nearest" });
   }
-  const done = marks[job.id] ? { saved: "Saved", applied: "Marked as applied", hidden: "Hidden" }[mark] : "Moved back to “To decide”";
-  toast(kept || account ? `${done}: ${job.title}` : "Your browser blocks storage, so this mark is lost when you close the page.", () => {
+  const done = mine.of(job.id) ? { saved: "Saved", applied: "Marked as applied", hidden: "Hidden" }[mark] : "Moved back to “To decide”";
+  toast(kept || mine.account() ? `${done}: ${job.title}` : "Your browser blocks storage, so this mark is lost when you close the page.", () => {
     apply(before);
     renderJobs();
     if (wide.matches || document.body.classList.contains("reading")) openJob(job);
@@ -636,16 +635,16 @@ const applications = setupApplications({
   active: () => view === "applications",
   isOpen: (id) => byId.has(id),
   findJob: (id) => byId.get(id) ?? closedById.get(id),
-  markOf: (id) => marks[id],
-  marksKnown: () => account !== null,
-  hasServer: () => account !== false,
-  appliedIds: () => Object.keys(marks).filter((id) => marks[id] === "applied"),
+  markOf: (id) => mine.of(id),
+  marksKnown: () => mine.account() !== null,
+  hasServer: () => mine.account() !== false,
+  appliedIds: () => Object.keys(mine.all()).filter((id) => mine.of(id) === "applied"),
   // Unlike setMark this stays where it is, because there is nothing left to decide.
   setApplied(id, on, title, undone) {
-    const before = marks[id];
-    const apply = (value) => { const kept = saveMarks({ [id]: value ?? null }); marksChanged(); return kept; };
+    const before = mine.of(id);
+    const apply = (value) => { const kept = mine.save({ [id]: value ?? null }); marksChanged(); return kept; };
     const kept = apply(on ? "applied" : null);
-    toast(kept || account ? `${on ? "Marked as applied" : "Mark removed"}: ${title}` : "Your browser blocks storage, so this mark is lost when you close the page.", () => { apply(before); undone(); });
+    toast(kept || mine.account() ? `${on ? "Marked as applied" : "Mark removed"}: ${title}` : "Your browser blocks storage, so this mark is lost when you close the page.", () => { apply(before); undone(); });
   },
 });
 
@@ -654,72 +653,89 @@ function marksChanged() {
   applications.refresh();
 }
 
-// ---------------------------------------------------------------- marks on the server
-
-// The browser keeps a copy, so marking works offline. What the server has not confirmed is sent again later.
-function saveMarks(changes) {
-  for (const [id, mark] of Object.entries(changes)) if (mark) marks[id] = mark; else delete marks[id];
-  Object.assign(unsent, changes);
-  store.set("jr.unsent", unsent);
-  const kept = store.set("jr.marks", marks);
-  if (account !== false) syncMarks();
-  return kept;
-}
+// ---------------------------------------------------------------- marks in the account
 
 const signIn = () => location.assign("login");
 
-let syncing = null;
-let again = false;
-function syncMarks() {
-  if (syncing) { again = true; return syncing; }
-  syncing = exchangeMarks().finally(() => {
-    syncing = null;
-    if (again) { again = false; syncMarks(); }
-  });
-  return syncing;
-}
+// How many marks and of which kind, such as "3 Saved, 1 Hidden".
+const kinds = (some) => Object.keys(MARKS).map((m) => [Object.values(some).filter((x) => x === m).length, MARKS[m]]).filter(([n]) => n).map(([n, name]) => `${n.toLocaleString()} ${name}`).join(", ");
 
-async function exchangeMarks() {
-  const sent = { ...unsent };
-  const send = Object.keys(sent).length > 0;
-  const signal = AbortSignal.timeout(15000);
-  const before = account;
-  let failed = false;
-  try {
-    const response = await fetch("api/marks", send ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ changes: sent }), signal } : { cache: "no-store", signal });
-    if (response.status === 401) { signIn(); return; }
-    if ([404, 405, 501].includes(response.status)) account = false; // a plain web server
-    if (!response.ok) throw new Error(response.status);
-    const saved = (await response.json()).marks;
-    account = true;
-    for (const [id, mark] of Object.entries(sent)) if (unsent[id] === mark) delete unsent[id];
-    for (const [id, mark] of Object.entries(unsent)) if (mark) saved[id] = mark; else delete saved[id]; // marked while this was under way
-    store.set("jr.unsent", unsent);
-    const differs = Object.keys({ ...saved, ...marks }).some((id) => saved[id] !== marks[id]);
-    marks = saved;
-    store.set("jr.marks", marks);
-    if (differs || account !== before) marksChanged();
-  } catch { failed = true; }
+let asked = false; // the question opens by itself once per visit, after that it waits in the footer
+let retry;
+let warned = false; // the message about a failure is shown once until marks can be saved again
+function syncChanged() {
+  const account = mine.account();
   $("sign-out").hidden = account === false;
-  $("marks-where").textContent = account ? "Saved, Applied and Hidden are kept in your account and show up on every device you sign in on. Export them to keep a copy."
-    : "Saved, Applied and Hidden are kept only in this browser. Export them to move to another device or to keep a copy.";
-  const waiting = Object.keys(unsent).length;
-  $("sync").textContent = account && failed && waiting ? `${plural(waiting, "mark")} not synced, will retry online.` : "";
+  $("marks-where").textContent = account === false ? "Saved, Applied and Hidden are kept only in this browser. Export them to move to another device or to keep a copy."
+    : "Saved, Applied and Hidden are kept in your account and show up on every device you sign in on. Export them to keep a copy.";
+  if (account === false) return;
+  const waiting = mine.unsentCount();
+  const missing = Object.keys(mine.missing()).length;
+  const unsaved = mine.failed() && waiting;
+  const notice = unsaved ? [el("span", {}, `${plural(waiting, "mark")} not synced`), button("Try again", () => mine.sync())]
+    : missing ? [el("span", {}, `${plural(missing, "mark")} only in this browser`), button("Decide", askAboutMissing)] : [];
+  $("sync").replaceChildren(...notice);
+  clearTimeout(retry);
+  if (unsaved) retry = setTimeout(() => mine.sync(), 60000);
+  if (unsaved && !warned) toast(`Not saved to your account: ${plural(waiting, "mark")}. ${waiting === 1 ? "It is" : "They are"} kept in this browser and will be sent again.`, $("toast").hidden ? undefined : lastUndo); // the job just marked can still be undone
+  warned = Boolean(unsaved);
+  if (!missing) { if ($("missing-dialog").open) $("missing-dialog").close(); } else if (!asked && !document.querySelector("dialog[open]")) askAboutMissing();
 }
 
+function askAboutMissing() {
+  const missing = mine.missing();
+  const count = Object.keys(missing).length;
+  asked = true;
+  $("missing-text").textContent = `${plural(count, "mark")} in this browser ${count === 1 ? "is" : "are"} not in your account: ${kinds(missing)}. Nothing has been changed.`;
+  $("missing-message").textContent = "";
+  if (!$("missing-dialog").open) $("missing-dialog").showModal();
+}
+
+async function uploadMissing() {
+  $("missing-upload").disabled = $("missing-discard").disabled = true;
+  const count = await mine.upload();
+  $("missing-upload").disabled = $("missing-discard").disabled = false;
+  if (count !== null) { $("missing-dialog").close(); toast(`Uploaded ${plural(count, "mark")} to your account.`); } else $("missing-message").textContent = "Not uploaded. Your marks are still in this browser. Check your connection and try again.";
+}
+
+function discardMissing() {
+  const count = Object.keys(mine.missing()).length;
+  const undo = mine.discard();
+  $("missing-dialog").close();
+  toast(`Discarded ${plural(count, "mark")} from this browser.`, undo);
+}
+
+function exportMarks() {
+  download("job-radar-marks.json", JSON.stringify({ exported_at: new Date().toISOString(), marks: mine.all() }, null, 1), "application/json");
+}
+
+// Signing out empties this browser, so it asks first when that would lose marks.
 async function signOut() {
-  do await syncMarks(); while (syncing);
-  if (Object.keys(unsent).length) { toast("Not signed out, because some marks are not saved to your account yet. Check your connection and try again."); return; }
+  await mine.settle();
+  const unsent = mine.unsentCount();
+  const missing = Object.keys(mine.missing()).length;
+  const unchecked = mine.failed() && !unsent && Object.keys(mine.all()).length; // the account did not answer, so it is not known what it has
+  if (!unsent && !missing && !unchecked) { leave(); return; }
+  const parts = [unsent && `${plural(unsent, "change")} to your marks ${unsent === 1 ? "has" : "have"} not been sent to your account.`, missing && `${plural(missing, "mark")} ${missing === 1 ? "is" : "are"} only in this browser.`, unchecked && "Your account did not answer, so it is not known whether it has all your marks."];
+  $("leave-text").textContent = `${parts.filter(Boolean).join(" ")} Signing out deletes the marks in this browser.`;
+  if (!$("leave-dialog").open) $("leave-dialog").showModal();
+}
+
+async function leave() {
+  $("leave-dialog").close();
   try {
     const response = await fetch("logout", { method: "POST" });
     if (!response.ok && response.status !== 401) throw new Error(response.status);
   } catch { toast("Not signed out. Check your connection and try again."); return; }
-  for (const key of ["jr.marks", "jr.unsent", "jr.lastVisit"]) try { localStorage.removeItem(key); } catch { /* storage blocked */ }
+  mine.forget();
+  store.remove("jr.lastVisit");
   signIn();
 }
 
 let toastTimer;
+let lastUndo;
 function toast(text, undo) {
+  lastUndo = undo;
   const hide = () => { $("toast").hidden = true; };
   $("toast").replaceChildren(el("span", {}, text), undo ? button("Undo", () => { hide(); undo(); }) : "");
   $("toast").hidden = false;
@@ -763,7 +779,7 @@ async function exportCsv() {
   const head = ["Score", "Title", "Company", "City", "Country", "Region", "Track", "Level", "Min years", "Visa", "Work mode", "Remote from", "Salary", "Salary min", "Salary max", "Currency", "Salary period", "Rough USD a year", "USD a year after tax (estimate)", "Living costs USD a year (estimate)", "Points left over", "Rating", "Work visa", "Visa route", "Company type", "Investors", "Skills", "Source", "First seen", "Posted", "My mark", "Link"];
   const lines = sortedJobs().map((j) => [j.score, j.title, j.company, j.city, j.country, REGION_LABEL[j.region], j.track, j.level, j.min_years, j.visa,
     j.work_mode, j.remote_scope, j.salary_raw, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.salary_usd_annual_est, j.take_home_usd, j.living_usd, j.value_points, j.value_tier, visaWords(j), j.visa_route, j.company_type, investorText(j),
-    j.skills.join("; "), j.sources.join("; "), j.first_seen, j.posted_at, marks[j.id], j.url].map(cell).join(","));
+    j.skills.join("; "), j.sources.join("; "), j.first_seen, j.posted_at, mine.of(j.id), j.url].map(cell).join(","));
   download("job-radar.csv", "\ufeff" + [head.map(cell).join(","), ...lines].join("\r\n"), "text/csv");
   $("data-message").textContent = `Exported ${plural(lines.length, "job")}.`;
 }
@@ -771,9 +787,9 @@ async function exportCsv() {
 async function importMarks(file) {
   try {
     const data = JSON.parse(await file.text());
-    const entries = Object.entries(data.marks ?? {}).filter(([, v]) => Object.hasOwn(MARKS, v));
+    const entries = Object.entries(data.marks ?? {}).filter(([id, v]) => id && id.length <= 300 && Object.hasOwn(MARKS, v)); // one the account refuses would hold up all others
     if (!entries.length) throw new Error("empty");
-    saveMarks(Object.fromEntries(entries));
+    mine.save(Object.fromEntries(entries));
     refresh();
     marksChanged();
     $("data-message").textContent = `Imported ${plural(entries.length, "mark")}.`;
@@ -842,8 +858,6 @@ function setupJobs() {
   document.addEventListener("scroll", () => { if (!cardByKeys) hideCard(); }, { capture: true, passive: true }); // the arrow keys scroll the list themselves
   $("reader").addEventListener("keydown", onKey);
   $("csv").addEventListener("click", exportCsv);
-  $("marks-export").addEventListener("click", () => download("job-radar-marks.json", JSON.stringify({ exported_at: new Date().toISOString(), marks }, null, 1), "application/json"));
-  $("sign-out").addEventListener("click", signOut);
   $("marks-import").addEventListener("click", () => $("marks-file").click());
   $("marks-file").addEventListener("change", (e) => { if (e.target.files[0]) importMarks(e.target.files[0]); e.target.value = ""; });
   wide.addEventListener("change", () => { setReading(false); if (wide.matches && !current) showJob(sortedJobs()[0] ?? null); });
@@ -943,6 +957,12 @@ function setupPage() {
   $("foot").addEventListener("keydown", (e) => { if (e.key === "Escape") { openTools(false); $("tools-button").focus(); } });
   document.addEventListener("click", (e) => { if (!$("foot").contains(e.target)) openTools(false); });
 
+  $("sign-out").addEventListener("click", signOut);
+  for (const id of ["marks-export", "marks-export-foot", "missing-export", "leave-export"]) $(id).addEventListener("click", exportMarks);
+  $("missing-upload").addEventListener("click", uploadMissing);
+  $("missing-discard").addEventListener("click", discardMissing);
+  $("leave-retry").addEventListener("click", () => { $("leave-dialog").close(); signOut(); });
+  $("leave-anyway").addEventListener("click", leave);
   for (const what of ["health", "data"]) $(`${what}-button`).addEventListener("click", () => { if (what === "health") buildHealth(); $("data-message").textContent = ""; $(`${what}-dialog`).showModal(); });
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
   for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
@@ -1047,7 +1067,7 @@ const indexJob = (j) => {
 
 async function start() {
   let manifest, firstRows;
-  const synced = syncMarks();
+  const synced = mine.sync();
   const others = Promise.all([getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", [])]);
   const firstChunkFetch = fetchChunk({ file: "jobs-0.json" }, true);
   try {
@@ -1080,8 +1100,8 @@ async function start() {
   window.history.scrollRestoration = "manual"; // otherwise going back jumps to the element called "jobs"
   addEventListener("hashchange", route);
   addEventListener("popstate", route);
-  addEventListener("online", syncMarks);
-  document.addEventListener("visibilitychange", () => { if (account !== false && !document.hidden) syncMarks(); }); // marks made on another device
+  addEventListener("online", () => mine.sync());
+  document.addEventListener("visibilitychange", () => { if (mine.account() !== false && !document.hidden) mine.sync(); }); // marks made on another device
   route();
 
   let aux = null;
