@@ -280,7 +280,7 @@ def short_message(results, jobs, settings):
 # Sending, in the last job
 
 def send(settings, open_db, log=print, get=requests.get, sleep=time.sleep, post=notify.send_text):
-    """Send the summary of this run on GitHub. Returns whether nothing went wrong with that. Logs no number and no name.
+    """Send the summary of this run on GitHub. Returns False when it did not arrive or the database failed. Logs no number and no name.
 
     open_db: a function that returns the storage, or None without a database.
     """
@@ -291,6 +291,7 @@ def send(settings, open_db, log=print, get=requests.get, sleep=time.sleep, post=
         log("No summary: Telegram is not set up.")
         return True
     results = {name: x["result"] for name, x in json.loads(os.environ["NEEDS"]).items()}
+    database = bool(secret("DB_SERVICE_URI"))
     jobs, storage, doc, text = read_jobs(get, sleep), None, {}, ""
     try:
         merge = jobs.get("merge", {})
@@ -311,10 +312,13 @@ def send(settings, open_db, log=print, get=requests.get, sleep=time.sleep, post=
             try:
                 storage.save_doc(PAGE, {"version": VERSION, "run_at": doc["run_at"], "entries": doc["entries"]})
             except Exception as exc:
+                worked = False
                 log(f"This page was not noted for the next comparison ({type(exc).__name__}).")
     finally:
         if storage:
             storage.close()
     # Telegram's own words can quote the message, so only the first part is public.
     log(f"The summary was not sent: {re.split(r'[.:]', problem)[0]}." if problem else "Summary sent.")
-    return not problem
+    if lost := complete and database and not worked:
+        log("The database did not save or return what the summary needs.")
+    return not problem and not lost

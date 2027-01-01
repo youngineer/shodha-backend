@@ -274,6 +274,24 @@ def test_a_short_message_when_there_are_no_numbers_to_send(github, how, says):
     assert "postgres" not in " ".join(github.log)
 
 
+@pytest.mark.parametrize("how", [{"open_db": lost}, {"run": 2}])
+def test_a_database_that_loses_the_numbers_fails_the_run(github, monkeypatch, how):
+    """Run 2 finds only the numbers of run 1, as after a merge that could not save its own."""
+    monkeypatch.setenv("DB_SERVICE_URI", "postgres://set")
+    github.merge()
+    worked, text = github.tell(**how)
+    assert not worked and "could not be read" in text and github.log[-1].startswith("The database did not")
+    assert github.tell()[0] is True
+
+
+def test_a_page_that_cannot_be_noted_fails_the_run(github, monkeypatch):
+    monkeypatch.setenv("DB_SERVICE_URI", "postgres://set")
+    github.merge()
+    monkeypatch.setattr(Database, "save_doc", lambda *a: lost())
+    worked, text = github.tell()
+    assert not worked and "Now: 1" in text  # the message went out
+
+
 def test_failures_beside_a_finished_page_are_warnings(github):
     github.merge()
     _, text = github.tell(bad=["Commit data", summary.STEP_MARK], scrape="failure")
@@ -299,7 +317,12 @@ def test_failed_parts_are_warnings_with_their_reason(half, lab, monkeypatch):  #
     lab.storage = lambda: Database(lab.root / "stages" / "data", lab.root / "stages" / "cache")
     half(vectors={"status": "failed", "note": "HTTP 500"}, gemini={"status": "failed", "note": "", "out_of_quota": True})
     warnings = lab.storage().load_doc(summary.NUMBERS)["numbers"]["warnings"]
-    assert warnings == [f"{shards.PARTS['vectors']} failed: HTTP 500", f"{shards.PARTS['gemini']} is out of quota. What is left waits for a later run"]
+    assert warnings == [f"{shards.PARTS['vectors']} failed (failure 1 in a row, the run fails from 3): HTTP 500", f"{shards.PARTS['gemini']} is out of quota. What is left waits for a later run"]
+
+
+def test_the_third_failure_in_a_row_is_a_plain_failure():
+    features = {"vectors": {"note": "HTTP 500"}}
+    assert shards.part_warnings(["vectors"], [], features, {}) == [f"{shards.PARTS['vectors']} failed: HTTP 500"]
 
 
 def test_names_from_outside_are_escaped_and_long_lists_cut():

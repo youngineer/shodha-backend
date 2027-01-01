@@ -952,6 +952,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
         if gemini.key:
             log(f"Gemini use. {gemini.report()}")
             features["gemini"]["use"] = gemini.report()
+            features["gemini"]["requests"] = sum(gemini.sent.values())
     else:
         features["gemini"] = skipped
     storage.save_run(iso(now), {"at": iso(now), "headline": trends.headline(iso(now), figures), "new_jobs": added, **figures,

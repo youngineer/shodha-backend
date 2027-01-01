@@ -144,8 +144,8 @@ jobs:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           login-password: ${{ secrets.LOGIN_PASSWORD }}
-      # JSearch, Gemini, Telegram or Vectorize may fail here without failing this step: it names them in its output `failed`, and the last
-      # step fails the run after the final page is online. Any other error, such as a lost database, fails this step and skips that page.
+      # JSearch, Gemini, Telegram or Vectorize may fail here without failing this step. Telegram, or one of the others for the third time in
+      # a row, goes into its output `failed`, and the last step fails the run after the final page is online. Any other error, such as a lost database, fails this step and skips that page.
       - name: Search, ask the model, send the messages and build the final page
         id: rest
         if: ${{ !cancelled() && steps.save.outcome == 'success' }} # also when the first page could not be published, the run still ends as failed
