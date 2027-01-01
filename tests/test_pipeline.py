@@ -40,7 +40,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": Adapter})
     monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies.json": {"companies": [GOOD, BAD]}, "startups.json": {"companies": [], "checked_hosts": []},
                                                                   "vc_boards.json": {"boards": BOARDS}}.get(name, SETTINGS))
-    for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI", "LOGIN_PASSWORD", "SITE_URL"):
+    for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI", "LOGIN_PASSWORD", "SITE_URL", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     return feed, tmp_path
 

@@ -123,6 +123,11 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .regions [aria-pressed="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--green); }
 .n { font-size: 13px; font-weight: 400; color: var(--ink-2); }
 .row input[type="search"] { max-width: 380px; margin-left: auto; }
+.search-box { display: flex; align-items: center; gap: 8px; flex: 1 1 320px; max-width: 540px; margin-left: auto; min-width: 0; }
+.search-box input[type="search"] { flex: 1 1 auto; min-width: 0; max-width: none; margin-left: 0; }
+.search-mode { flex: none; }
+.search-mode button { min-height: 40px; padding: 0 10px; font-size: 14px; }
+.search-status { font-size: 13px; line-height: 1.4; }
 .filters { flex-wrap: wrap; gap: 8px; }
 .fields { display: flex; flex-wrap: wrap; gap: 8px; }
 .toolbar .fields select { max-width: 152px; }
@@ -338,6 +343,9 @@ dialog th, dialog td, .data th, .data td { padding: 6px 16px 6px 0; border-botto
   .regions button { font-size: 15px; white-space: nowrap; min-height: 44px; }
   .regions .n { font-size: 12px; }
   .row input[type="search"] { max-width: none; min-height: 44px; }
+  .search-box { max-width: none; margin-left: 0; flex-wrap: wrap; }
+  .search-box input[type="search"] { flex: 1 1 170px; }
+  .search-mode button { min-height: 44px; }
   .on-phone { display: inline; }
   .on-wide { display: none; }
   .toolbar:not(.open) .fields, .toolbar:not(.open) #only-paid { display: none; }

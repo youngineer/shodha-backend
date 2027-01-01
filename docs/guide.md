@@ -69,6 +69,7 @@ npx wrangler dev                                             # http://localhost:
 | `python -m radar telegram --preview` | Prints the alerts for the saved jobs without sending them |
 | `python -m radar copy-to-db` | Copies existing JSON data into an empty database, once |
 | `python -m radar build` | Rebuilds the page from saved data, without the network |
+| `python -m radar sync-vectors` | Delta-syncs up to 10,000 priority open jobs into Cloudflare Vectorize (`shodha-jobs`) for Meaning search, capped at 2,000 estimated Neurons per run |
 | `python -m radar check greenhouse imc` | Tests a company feed before you add it |
 | `npm test` | Runs the sign-in tests in Cloudflare's own runtime, and the tests of the page's helpers |
 | `python -m pytest` | Runs the tests. Set `RADAR_TEST_DB_URI` to also test Postgres, in a temporary schema |
@@ -87,7 +88,7 @@ With the database, runs on your computer and on GitHub share the same data and J
    | Secret | Needed? | Used for |
    |---|---|---|
    | `CLOUDFLARE_ACCOUNT_ID` | Yes | Publishing the page |
-   | `CLOUDFLARE_API_TOKEN` | Yes | Publishing the page |
+   | `CLOUDFLARE_API_TOKEN` | Yes | Publishing the page, plus optional Workers AI + Vectorize semantic search sync |
    | `LOGIN_PASSWORD` | Yes | Signing in to the page, and reading your marks for the alerts. At least 12 characters. Use a long random one from a password manager |
    | `DB_SERVICE_URI` | Optional | Postgres storage |
    | `RAPIDAPI_KEY` | Optional | JSearch |
@@ -227,6 +228,7 @@ To see whether a company is covered already, open **Feeds** at the bottom of the
 - **Workday:** nothing on GitHub reads these employers on a schedule. You run `bin/workday` when you like, and the main run publishes the jobs it saved, see [Workday](#workday). An employer is due 10 hours after its last complete check if it is in one of the groups above, and after 20 hours otherwise.
 - **One run at a time:** a run holds a lease in the database. The scheduled run on GitHub needs it only for its last stage, so `bin/workday` can work while the sites are being read. A second one, also on another computer, waits up to 30 minutes and then stops with an error. `bin/workday` waits up to 90 minutes. If the scheduled run is waiting for `bin/workday`, the local run saves and stops, so that the scheduled one does not fail.
 - **Sharded job chunks:** Cloudflare refuses single static files above 25 MiB, so the publisher splits open jobs into chunks under ~4.5 MiB (`jobs-0.json`, `jobs-1.json`, …) referenced by `jobs-index.json`. `jobs-0.json` holds the "Fits me" jobs first so the default view renders immediately while the rest stream in the background, and no open jobs are dropped.
+- **Semantic search (`Meaning` mode):** Each merge run incrementally embeds up to 10,000 priority open jobs ("Fits me" first, then highest-scored) with Workers AI `@cf/baai/bge-small-en-v1.5` (384 dimensions, <= 3.84M stored dimensions under Vectorize's 5M free limit) into `shodha-jobs`, capped at 2,000 estimated Neurons per run so 4 scheduled runs stay inside the 10,000 Neurons/day free tier. Unchanged jobs spend 0 Neurons; closed or dropped jobs are deleted. Failures warn once and never block publishing. On the page, search defaults to local `Keyword` mode (0 Neurons); switching to `Meaning` queries auth-gated `/api/search`, caches repeated queries for 15 minutes, and falls back to keyword matching if unavailable.
 - **Startups:** they count as "all others", so each is checked once a day.
 - **Titles that are left out:** fab, factory, mechanical, optical, field service and business roles are neither kept nor read, unless the title also names a target such as FPGA, verification, firmware, software or site reliability. The word lists are at the top of `radar/classify.py`.
 - **Descriptions:** Workday, SuccessFactors and most sites of large employers list jobs without their text. Each run opens a limited number of new jobs per company, only those with a relevant title and the newest first, so a new company takes a few runs to fill in.

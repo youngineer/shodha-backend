@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from . import classify as c
-from . import alerts, boards, curl, enrich, notify, pay, stats, trends, workmode, worth
+from . import alerts, boards, curl, enrich, notify, pay, stats, trends, vectors, workmode, worth
 from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, listing_keys, merge, merge_closed, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
@@ -920,6 +920,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
                                 **({"overviews": insights["overviews"]} if insights.get("generated_at") == iso(now) else {})})
     stale = alerts.flag_stale(sources, settings, now)
     features["telegram"], fresh = _tell(storage, jobs, stale, settings, first_run, timeout, now) if use_notify and not dry_run else (skipped, [])
+    features["vectors"] = vectors.sync_vectors(storage, jobs, log=log) if not dry_run else skipped
 
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features, "boards": board_health})
     storage.save_doc("state", state)

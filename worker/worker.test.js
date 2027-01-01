@@ -11,15 +11,17 @@ const root = join(import.meta.dirname, "..");
 const folder = mkdtempSync(join(tmpdir(), "shodha-worker-"));
 const HASH = "0123456789abcdef".repeat(4);
 const PDF = Buffer.from("%PDF-1.4\nmade up for this test\n%%EOF\n");
-let worker, locked, broken, base;
+let worker, locked, broken, semanticWorker, base;
 
-async function start(password, { bindings = {}, persist = false, logLevel = "error" } = {}) {
-  return startWorker({
+async function start(password, { bindings = {}, persist = false, logLevel = "error", main } = {}) {
+  const opts = {
     config: join(root, "wrangler.jsonc"),
     assets: join(folder, "page"),
     bindings: { LOGIN_PASSWORD: { type: "secret_text", value: password }, ...bindings },
-    dev: { server: { port: 0 }, inspector: false, persist, logLevel, watch: false },
-  });
+    dev: { server: { port: 0 }, inspector: false, persist, logLevel, watch: false, remote: false },
+  };
+  if (main) opts.entrypoint = main;
+  return startWorker(opts);
 }
 
 // Fills Cloudflare's local R2 simulation. The Worker itself can't write to the bucket. startWorker adds v3 to its folder, this does not.
@@ -44,11 +46,48 @@ before(async () => {
   await storePdf(state);
   // A binding without get and head, so every read of the bucket fails. The runtime would print each failure, hence no log.
   const noBucket = { PDFS: { type: "fetcher", fetcher: () => new Response("") } };
-  [worker, locked, broken] = await Promise.all([start(PASSWORD, { persist: state }), start("short"), start(PASSWORD, { bindings: noBucket, logLevel: "none" })]);
+  // Wrapper Worker running inside workerd with mock AI + Vectorize bindings so /api/search, caching, and error paths are tested end to end.
+  const workerModule = join(root, "worker", "index.js").replaceAll("\\", "/");
+  const mockEntry = join(folder, "mock-search-worker.js");
+  writeFileSync(mockEntry, `
+import inner, { Store } from "${workerModule}";
+export { Store };
+const stats = { aiCalls: 0, vecCalls: 0, lastTopK: null, failNext: false };
+const mockAI = {
+  async run(model, input) {
+    stats.aiCalls += 1;
+    if (stats.failNext) { stats.failNext = false; throw new Error("quota exceeded"); }
+    if (model !== "@cf/baai/bge-small-en-v1.5" || !Array.isArray(input?.text)) throw new Error("bad model");
+    return { data: [[0.25, 0.5, 0.75]] };
+  },
+};
+const mockVec = {
+  async query(vector, opts) {
+    stats.vecCalls += 1;
+    stats.lastTopK = opts?.topK ?? null;
+    if (opts?.returnMetadata !== "none") throw new Error("unexpected metadata mode");
+    return { matches: [{ id: "greenhouse-imc:1", score: 0.91234 }, { id: "greenhouse-imc:2", score: 0.801 }] };
+  },
+};
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/__test_stats") return Response.json(stats);
+    if (url.pathname === "/__test_fail_next") { stats.failNext = true; return Response.json({ ok: true }); }
+    return inner.fetch(request, { ...env, AI: mockAI, VECTORIZE: mockVec });
+  },
+};
+`);
+  [worker, locked, broken, semanticWorker] = await Promise.all([
+    start(PASSWORD, { persist: state }),
+    start("short"),
+    start(PASSWORD, { bindings: noBucket, logLevel: "none" }),
+    start(PASSWORD, { main: mockEntry }),
+  ]);
   base = (await worker.url).origin;
 });
 after(async () => {
-  await Promise.all([worker?.dispose(), locked?.dispose(), broken?.dispose()]);
+  await Promise.all([worker?.dispose(), locked?.dispose(), broken?.dispose(), semanticWorker?.dispose()]);
   rmSync(folder, { recursive: true, force: true });
 });
 
@@ -200,4 +239,70 @@ test("PDFs can only be read", async () => {
   assert.equal((await post(path, "x")).status, 401);
   assert.equal((await post(path, "x", { cookie, origin: "https://example.com", "sec-fetch-site": "cross-site" })).status, 403);
   for (const method of ["PUT", "DELETE"]) assert.equal((await ask(path, { method, headers: { cookie, origin: base } })).status, 405, method);
+});
+
+test("semantic search is auth-gated, validates input, caches repeats, and falls back with 503", async () => {
+  const semOrigin = (await semanticWorker.url).origin;
+  const semAsk = (path, options = {}) => read(semanticWorker, new URL(path, semOrigin), { redirect: "manual", ...options });
+  // Unauthenticated requests are always rejected with 401.
+  for (const method of ["GET", "HEAD"]) {
+    assert.equal((await ask("/api/search?q=fpga", { method })).status, 401);
+    assert.equal((await semAsk("/api/search?q=fpga", { method })).status, 401);
+  }
+
+  const cookie = await signIn();
+  // Non-GET methods are refused.
+  assert.equal((await post("/api/search?q=fpga", "{}", { cookie })).status, 405);
+  assert.equal((await ask("/api/search?q=fpga", { method: "HEAD", headers: { cookie } })).status, 405);
+
+  // Input validation: empty or >200-char queries return 400.
+  for (const bad of ["/api/search", "/api/search?q=", "/api/search?q=%20%20", `/api/search?q=${"a".repeat(201)}`]) {
+    const res = await semAsk(bad, { headers: { cookie } });
+    assert.equal(res.status, 400, bad);
+  }
+
+  // Mocked AI + Vectorize: formats results, clamps limit, and caches repeated normalized queries.
+  const first = await semAsk("/api/search?q=FPGA%20Verilog&limit=250&v=2027-01-01", { headers: { cookie } });
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get("cache-control"), "private, no-cache");
+  assert.deepEqual(await first.json(), {
+    results: [{ id: "greenhouse-imc:1", score: 0.9123 }, { id: "greenhouse-imc:2", score: 0.801 }],
+    cached: false,
+    total: 2,
+  });
+  let stats = await (await semAsk("/__test_stats")).json();
+  assert.equal(stats.aiCalls, 1);
+  assert.equal(stats.vecCalls, 1);
+  assert.equal(stats.lastTopK, 100); // clamped from 250 to 100
+
+  // Repeat with different casing and extra whitespace hits cache with 0 extra AI/Vectorize calls.
+  const repeat = await semAsk("/api/search?q=%20fpga%20%20verilog%20&limit=100&v=2027-01-01", { headers: { cookie } });
+  assert.equal(repeat.status, 200);
+  assert.deepEqual(await repeat.json(), {
+    results: [{ id: "greenhouse-imc:1", score: 0.9123 }, { id: "greenhouse-imc:2", score: 0.801 }],
+    cached: true,
+    total: 2,
+  });
+  stats = await (await semAsk("/__test_stats")).json();
+  assert.equal(stats.aiCalls, 1);
+  assert.equal(stats.vecCalls, 1);
+
+  // Version bump busts cache and clamps limit=0 -> 1.
+  const bumped = await semAsk("/api/search?q=fpga%20verilog&limit=0&v=2027-01-02", { headers: { cookie } });
+  assert.equal(bumped.status, 200);
+  assert.equal((await bumped.json()).cached, false);
+  stats = await (await semAsk("/__test_stats")).json();
+  assert.equal(stats.aiCalls, 2);
+  assert.equal(stats.lastTopK, 1);
+
+  // When AI throws a quota error, returns clean 503 semantic_unavailable.
+  await semAsk("/__test_fail_next");
+  const failed = await semAsk("/api/search?q=asic%20verification", { headers: { cookie } });
+  assert.equal(failed.status, 503);
+  assert.deepEqual(await failed.json(), { error: "semantic_unavailable" });
+
+  // When AI / Vectorize bindings are absent or local-only stubs, returns clean 503 semantic_unavailable.
+  const unbound = await ask("/api/search?q=fpga", { headers: { cookie } });
+  assert.equal(unbound.status, 503);
+  assert.deepEqual(await unbound.json(), { error: "semantic_unavailable" });
 });

@@ -14,5 +14,7 @@
 	},
 	"durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
-	"r2_buckets": [{ "binding": "PDFS", "bucket_name": "application-pdfs" }] // must be the private bucket with the application PDFs, the Worker only reads it
+	"r2_buckets": [{ "binding": "PDFS", "bucket_name": "application-pdfs" }], // must be the private bucket with the application PDFs, the Worker only reads it
+	"ai": { "binding": "AI" },
+	"vectorize": [{ "binding": "VECTORIZE", "index_name": "shodha-jobs" }]
 }

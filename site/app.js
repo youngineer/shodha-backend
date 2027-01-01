@@ -1,4 +1,4 @@
-import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showCard, showTip, store, timeText, wide } from "./lib.js";
+import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showCard, showTip, store, timeText, vectorId, wide } from "./lib.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
 import { openTrends, setupTrends } from "./trends.js";
@@ -37,10 +37,12 @@ const investorText = (j) => (j.investor_tags || []).map((tag) => (tag === "Y Com
 
 let jobs = [];
 let byId = new Map();
+let byVecId = new Map();
 let closedById = new Map(); // no longer in the list, only to name what was applied to
 let scoreMax = {};
 let living = {}; // how the living costs were worked out, for the reader
 let maxAge = 180; // older postings are not in "Fits me"
+let dataVersion = "";
 let marks = store.get("jr.marks", {});
 let unsent = store.get("jr.unsent", {}); // marks the server does not have yet, null for a removed one
 let account = null; // true: marks are kept on the server too. false: this copy of the page has no server part. null: not known yet
@@ -49,6 +51,10 @@ let view = null; // the open tab
 let pushed = false; // the phone reader was opened from the list, so Back can use the browser history
 const scrolls = {}; // where each tab was left, because they all scroll in the same place
 const state = { view: "todo", all: false, region: "", onlyNew: false, onlyPaid: false, sort: "score", dir: -1, shown: PAGE };
+const SEMANTIC_MIN = 3;
+const SEMANTIC_DEBOUNCE = 400;
+const SEMANTIC_LIMIT = 100;
+const semantic = { mode: "keyword", query: "", results: null, rank: null, loading: false, notice: "", manualSort: false, controller: null };
 const detailCache = new Map();
 let allChunksLoaded = false;
 let remainingChunksPromise = Promise.resolve();
@@ -103,10 +109,97 @@ const MORE_FIELDS = ["company", "type", "investor", "level", "skill", "source"];
 const FIELDS = [...MAIN_FIELDS, ...MORE_FIELDS];
 const field = (name) => $(`f-${name}`).value;
 
+const semanticActive = () => semantic.mode === "meaning" && Boolean(semantic.rank?.size) && $("q").value.trim() === semantic.query;
+
+function rebuildSemanticRank() {
+  if (!semantic.results?.length) { semantic.rank = null; return; }
+  const rank = new Map();
+  let order = 0;
+  for (const hit of semantic.results) {
+    const job = byId.get(hit.id) ?? byVecId.get(hit.id);
+    if (job && !rank.has(job.id)) rank.set(job.id, order++);
+  }
+  semantic.rank = rank.size ? rank : null;
+}
+
+function renderSearchUi() {
+  pressed("search-keyword", semantic.mode === "keyword");
+  pressed("search-meaning", semantic.mode === "meaning");
+  $("q").placeholder = semantic.mode === "meaning" ? "Describe the role, skills or domain" : "Search title, company, city or skill";
+  const status = $("search-status");
+  status.textContent = semantic.notice;
+  status.hidden = !semantic.notice;
+}
+
+function resetSemanticState() {
+  semantic.controller?.abort();
+  semantic.controller = null;
+  semantic.query = "";
+  semantic.results = null;
+  semantic.rank = null;
+  semantic.loading = false;
+  semantic.notice = "";
+  semantic.manualSort = false;
+  renderSearchUi();
+}
+
+async function runSemanticSearch(raw) {
+  semantic.controller?.abort();
+  semantic.controller = null;
+  const query = raw.trim();
+  if (!query) { resetSemanticState(); refresh(); return; }
+  if (query.length < SEMANTIC_MIN) {
+    semantic.query = "";
+    semantic.results = null;
+    semantic.rank = null;
+    semantic.loading = false;
+    semantic.notice = "Type at least 3 characters to search by meaning.";
+    renderSearchUi();
+    refresh();
+    return;
+  }
+  const controller = new AbortController();
+  semantic.controller = controller;
+  semantic.loading = true;
+  semantic.notice = "Searching by meaning…";
+  renderSearchUi();
+  const params = new URLSearchParams({ q: query, limit: String(SEMANTIC_LIMIT) });
+  if (dataVersion) params.set("v", dataVersion);
+  try {
+    const response = await fetch(`api/search?${params.toString()}`, { signal: controller.signal });
+    if (controller.signal.aborted) return;
+    if (response.status === 401) { signIn(); return; }
+    if (!response.ok) throw new Error(String(response.status));
+    const payload = await response.json();
+    if (controller.signal.aborted) return;
+    semantic.loading = false;
+    semantic.query = query;
+    semantic.results = Array.isArray(payload.results) ? payload.results : [];
+    semantic.manualSort = false;
+    rebuildSemanticRank();
+    if (!semantic.results.length || (!semantic.rank && allChunksLoaded)) {
+      semantic.rank = null;
+      semantic.notice = "No meaning matches found yet. Showing keyword matches instead.";
+    } else {
+      semantic.notice = "";
+    }
+  } catch (error) {
+    if (controller.signal.aborted || error?.name === "AbortError") return;
+    semantic.loading = false;
+    semantic.query = "";
+    semantic.results = null;
+    semantic.rank = null;
+    semantic.notice = "Meaning search is unavailable right now. Showing keyword matches instead.";
+  }
+  renderSearchUi();
+  refresh();
+}
+
 function filteredJobs(change = {}) {
   const s = { ...state, ...change };
   const f = Object.fromEntries(FIELDS.map((name) => [name, field(name)]));
-  const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const useSemantic = semanticActive();
+  const words = useSemantic ? [] : $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
   return jobs.filter((j) => {
     const mark = marks[j.id];
     if (s.view === "todo" ? mark : mark !== s.view) return false;
@@ -125,11 +218,14 @@ function filteredJobs(change = {}) {
     if (f.visa && j.visa !== f.visa) return false;
     if (f.skill && !j.skills.includes(f.skill)) return false;
     if (f.source && !j.sources.includes(f.source)) return false;
-    return words.every((w) => j.text.includes(w));
+    return useSemantic ? semantic.rank.has(j.id) : words.every((w) => j.text.includes(w));
   });
 }
 
 function sortedJobs() {
+  if (semanticActive() && !semantic.manualSort) {
+    return filteredJobs().sort((a, b) => semantic.rank.get(a.id) - semantic.rank.get(b.id));
+  }
   const value = SORTS[state.sort][1];
   return filteredJobs().sort((a, b) => {
     const x = value(a), y = value(b);
@@ -146,6 +242,7 @@ function clearFilters() {
   state.region = "";
   state.onlyNew = false;
   state.onlyPaid = false;
+  resetSemanticState();
   refresh();
 }
 
@@ -226,6 +323,7 @@ function listItem(job) {
 }
 
 function sortBy(key) {
+  semantic.manualSort = true;
   state.dir = state.sort === key ? -state.dir : SORTS[key][2];
   state.sort = key;
   refresh();
@@ -715,10 +813,31 @@ function setupJobs() {
     $("filters-button").setAttribute("aria-expanded", String(open));
   });
   $("clear").addEventListener("click", () => { clearFilters(); $("q").focus(); });
-  $("sort-key").addEventListener("change", (e) => { state.sort = e.target.value; state.dir = SORTS[state.sort][2]; refresh(); });
-  $("sort-dir").addEventListener("click", () => { state.dir = -state.dir; refresh(); });
+  $("sort-key").addEventListener("change", (e) => { semantic.manualSort = true; state.sort = e.target.value; state.dir = SORTS[state.sort][2]; refresh(); });
+  $("sort-dir").addEventListener("click", () => { semantic.manualSort = true; state.dir = -state.dir; refresh(); });
   let timer;
-  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
+  const setSearchMode = (mode) => {
+    if (semantic.mode === mode) return;
+    clearTimeout(timer);
+    semantic.mode = mode;
+    resetSemanticState();
+    if (mode === "meaning" && $("q").value.trim()) runSemanticSearch($("q").value);
+    else refresh();
+  };
+  $("search-keyword").addEventListener("click", () => setSearchMode("keyword"));
+  $("search-meaning").addEventListener("click", () => setSearchMode("meaning"));
+  renderSearchUi();
+  $("q").addEventListener("input", () => {
+    clearTimeout(timer);
+    if (semantic.mode === "meaning") {
+      semantic.controller?.abort();
+      semantic.controller = null;
+      const value = $("q").value;
+      timer = setTimeout(() => runSemanticSearch(value), SEMANTIC_DEBOUNCE);
+    } else {
+      timer = setTimeout(refresh, 120);
+    }
+  });
   $("list").addEventListener("keydown", onKey);
   document.addEventListener("scroll", () => { if (!cardByKeys) hideCard(); }, { capture: true, passive: true }); // the arrow keys scroll the list themselves
   $("reader").addEventListener("keydown", onKey);
@@ -763,7 +882,7 @@ function renderHealth(health, generated, leftOut) {
 
 function renderFeeds(health, sources, features) {
   const symbol = { ok: "✓ ok", failed: "✕ failed", partial: "◐ incomplete", deferred: "… waiting", skipped: "– skipped" };
-  const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium" };
+  const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium", vectors: "Semantic search index, Vectorize" };
   const table = (head, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
     el("tbody", {}, ...rows.map((r) => el("tr", { class: `is-${r[1]}` }, ...r.map((c, i) => el("td", { class: i === 1 ? "status" : "" }, i === 1 ? symbol[c] || c : c instanceof Node ? c : String(c ?? ""))))))));
   const note = (key, f) => (key === "jsearch" && f.used_today !== undefined
@@ -948,8 +1067,10 @@ async function start() {
   scoreMax = manifest.score_max || {};
   maxAge = manifest.max_age_days ?? maxAge;
   living = manifest.living || {};
+  dataVersion = manifest.generated_at || "";
   jobs = [...firstRows, ...priorityExtraRows].map(indexJob);
   byId = new Map(jobs.map((j) => [j.id, j]));
+  byVecId = new Map(jobs.map((j) => [vectorId(j.id), j]));
   allChunksLoaded = restChunks.length === 0;
 
   setupJobs();
@@ -977,9 +1098,15 @@ async function start() {
         if (!byId.has(j.id)) {
           jobs.push(j);
           byId.set(j.id, j);
+          byVecId.set(vectorId(j.id), j);
         }
       }
       allChunksLoaded = true;
+      if (semantic.mode === "meaning" && semantic.results?.length) {
+        rebuildSemanticRank();
+        if (!semantic.rank) semantic.notice = "No meaning matches found yet. Showing keyword matches instead.";
+        renderSearchUi();
+      }
       populateDynamicFilters();
       renderJobs();
       if (wide.matches && !current) showJob(sortedJobs()[0] ?? null);

@@ -67,6 +67,21 @@ export const dateText = (iso) => (iso ? format(days, iso) : "");
 export const timeText = (iso) => format(times, iso);
 export const wide = matchMedia("(min-width: 1200px)"); // the list and the reader fit side by side
 
+const utf8 = new TextEncoder();
+function fnv64(bytes, offset) {
+  let h = offset;
+  for (const byte of bytes) h = BigInt.asUintN(64, (h ^ BigInt(byte)) * 0x100000001b3n);
+  return h.toString(16).padStart(16, "0");
+}
+// Matches radar/vectors.py vector_id() so >64-byte job ids map cleanly back from Vectorize.
+export function vectorId(id) {
+  const raw = utf8.encode(id);
+  if (raw.length <= 64) return id;
+  const salted = new Uint8Array(raw.length + 1);
+  salted.set(raw);
+  return `~${fnv64(raw, 0xcbf29ce484222325n)}${fnv64(salted, 0x84222325cbf29ce4n)}`;
+}
+
 // ---------------------------------------------------------------- currency
 
 export const CURRENCIES = { USD: "US dollars", INR: "Indian rupees", SGD: "Singapore dollars" };

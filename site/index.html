@@ -54,8 +54,14 @@
     <div class="toolbar" id="toolbar">
       <div class="row">
         <div class="regions" id="regions" role="group" aria-label="Region"></div>
-        <input type="search" id="q" placeholder="Search title, company, city or skill" aria-label="Search jobs" autocomplete="off">
+        <div class="search-box">
+          <input type="search" id="q" placeholder="Search title, company, city or skill" aria-label="Search jobs" autocomplete="off">
+          <div class="switch search-mode" role="group" aria-label="Search mode">
+            <button type="button" id="search-keyword" aria-pressed="true">Keyword</button><button type="button" id="search-meaning" aria-pressed="false">Meaning</button>
+          </div>
+        </div>
       </div>
+      <p id="search-status" class="search-status muted" role="status" hidden></p>
       <div class="row filters">
         <div class="switch" role="group" aria-label="Which jobs">
           <button type="button" id="scope-fit" aria-pressed="true">Fits me</button><button type="button" id="scope-all" aria-pressed="false">All jobs</button>
