@@ -81,7 +81,8 @@ def main():
     scrape_cmd.add_argument("--limit", type=_count, metavar="N", help="only the first N companies, without the VC boards")
     merge_cmd = commands.add_parser("merge", help="stage 3: save the recordings, send the alerts and build the site")
     merge_cmd.add_argument("--state", required=True, metavar="DIR")
-    merge_cmd.add_argument("--results", required=True, metavar="DIR")
+    merge_cmd.add_argument("--results", metavar="DIR", help="folder with the recordings. Not needed for --part rest")
+    merge_cmd.add_argument("--part", choices=("page", "rest"), help="only the first half, which saves and builds the page, or only the second. Default: both")
     for name in ("jsearch", "notify", "gemini"):
         merge_cmd.add_argument(f"--no-{name}", action="store_true")
     merge_cmd.add_argument("--force-overview", action="store_true", help="write the market overview even when no job is new")
@@ -105,6 +106,8 @@ def main():
     check_cmd.add_argument("parts", nargs="+")
     commands.add_parser("sara", help="build an interview dossier for one job, on this computer only")
     args = parser.parse_args()
+    if args.command == "merge" and args.part != "rest" and not args.results:
+        parser.error("merge needs --results")
     if args.command == "check":
         return check(args.source, args.parts)
     if args.command == "telegram" and not args.preview:
@@ -123,6 +126,10 @@ def main():
             return shards.prepare(args.state, args.only, args.all, args.dry_run)
         if args.command == "scrape":
             return shards.scrape(args.shard, args.state, args.results, args.minutes, args.limit)
+        if args.command == "merge" and args.part == "page":
+            return shards.merge_page(args.state, args.results, args.dry_run)
+        if args.command == "merge" and args.part == "rest":
+            return shards.merge_rest(args.state, not args.no_jsearch, not args.no_notify, not args.no_gemini, args.force_overview, args.dry_run)
         if args.command == "merge":
             return shards.merge(args.state, args.results, not args.no_jsearch, not args.no_notify, not args.no_gemini, args.force_overview, args.dry_run)
         storage = open_storage(pipeline.DATA, pipeline.CACHE)
@@ -149,7 +156,7 @@ def main():
             sys.exit("The database already has data, so nothing was copied.")
         companies, jobs, days = copy_all(JsonStorage(pipeline.DATA, pipeline.CACHE), storage)
         print(f"Copied {jobs} jobs from {companies} sources and {days} daily snapshots.")
-    except (StorageError, Busy, shards.BadFile) as exc:
+    except (StorageError, Busy, shards.BadFile, shards.Incomplete) as exc:
         sys.exit(f"Stopped: {exc}")
     except KeyboardInterrupt:
         print("\nStopped at once. Every company that was finished is saved.", file=sys.stderr)

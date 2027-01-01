@@ -193,6 +193,7 @@ class PostgresStorage:
         self._loaded = {}
         self._ahead = {}  # rows read_ahead has fetched, each used once
         self._held = None  # writes that together() sends as one transaction
+        self.db_seconds, self.db_requests = 0.0, 0  # for radar/timing.py. A transaction counts as one request
         if create:
             self._run(lambda cur: cur.execute(SCHEMA.format(s=schema)), write=False)  # several statements, one request
 
@@ -211,21 +212,29 @@ class PostgresStorage:
         if write and self._held is not None:
             return self._held.append(work)
         with self._lock:
-            for attempt in (1, 2):
-                if self._conn is None or self._conn.closed:
-                    self._conn = self._connect()
-                try:
-                    if not write:
-                        with self._conn.cursor() as cur:
-                            return work(cur)
-                    with self._conn.pipeline(), self._conn.transaction(), self._conn.cursor() as cur:
+            start = time.monotonic()
+            try:
+                return self._send(work, write)
+            finally:
+                self.db_seconds += time.monotonic() - start
+                self.db_requests += 1
+
+    def _send(self, work, write):
+        for attempt in (1, 2):
+            if self._conn is None or self._conn.closed:
+                self._conn = self._connect()
+            try:
+                if not write:
+                    with self._conn.cursor() as cur:
                         return work(cur)
-                except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
-                    self._conn.close()
-                    if attempt == 2:
-                        raise StorageError(f"Lost the database connection ({type(exc).__name__}).") from None
-                except psycopg.Error as exc:
-                    raise StorageError(f"The database refused a request ({type(exc).__name__}).") from None
+                with self._conn.pipeline(), self._conn.transaction(), self._conn.cursor() as cur:
+                    return work(cur)
+            except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+                self._conn.close()
+                if attempt == 2:
+                    raise StorageError(f"Lost the database connection ({type(exc).__name__}).") from None
+            except psycopg.Error as exc:
+                raise StorageError(f"The database refused a request ({type(exc).__name__}).") from None
 
     def _query(self, sql, args=()):
         return self._run(lambda cur: cur.execute(sql.format(s=self._schema), args).fetchall(), write=False)

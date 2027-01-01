@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prepare:
+  # Nothing waits for it, so the page does not either.
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -30,6 +31,21 @@ jobs:
       - name: Test
         run: python -m pytest -q
         continue-on-error: true # some tests check config/, and a changed setting should not stop the updates
+
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
       - name: Choose the employers and write the snapshots
         env:
           DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
@@ -97,7 +113,7 @@ jobs:
     needs: [prepare, scrape]
     if: ${{ !cancelled() && needs.prepare.result == 'success' }} # a failed shard does not cost the others their results
     runs-on: ubuntu-latest
-    timeout-minutes: 90 # up to 30 waiting for a run on another computer, the rest for saving, the model and the page
+    timeout-minutes: 120 # each half may wait up to 30 for a run on another computer, the rest is for saving, the model and the pages
     permissions:
       contents: write # commit data/
     steps:
@@ -117,7 +133,21 @@ jobs:
           pattern: radar-result-*
           path: ${{ runner.temp }}/results
           merge-multiple: true
-      - name: Save, classify and build
+      - name: Save, classify and build the first page
+        id: save
+        env:
+          DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
+        run: python -m radar merge --part page --state "$RUNNER_TEMP/state" --results "$RUNNER_TEMP/results"
+      - name: Publish the first page
+        uses: ./.github/actions/publish
+        with:
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          login-password: ${{ secrets.LOGIN_PASSWORD }}
+      # If a part fails from here on, the run is marked as failed and the page above stays online.
+      - name: Search, ask the model, send the messages and build the final page
+        id: rest
+        if: ${{ !cancelled() && steps.save.outcome == 'success' }} # also when the first page could not be published, the run still ends as failed
         env:
           DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
@@ -129,7 +159,7 @@ jobs:
           CF_AI_GATEWAY_ID: ${{ secrets.CF_AI_GATEWAY_ID }}
           CF_AI_GATEWAY_TOKEN: ${{ secrets.CF_AI_GATEWAY_TOKEN }}
           LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
-        run: python -m radar merge --state "$RUNNER_TEMP/state" --results "$RUNNER_TEMP/results"
+        run: python -m radar merge --part rest --state "$RUNNER_TEMP/state" --results "$RUNNER_TEMP/results"
       - name: Commit data
         if: always() # with JSON storage, keeps the JSearch counter even when the run failed
         run: |
@@ -140,7 +170,9 @@ jobs:
           git commit -q -m "Update job data"
           git pull --rebase -q
           git push -q
-      - uses: ./.github/actions/publish
+      - name: Publish the final page
+        if: ${{ !cancelled() && steps.rest.outcome == 'success' }}
+        uses: ./.github/actions/publish
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -4,7 +4,8 @@ prepare  opens the database once and writes what the readers need to know: which
 scrape   reads one shard of employers. No database, no model, no messages. It runs the same code as a normal run on that
          snapshot and records what the sites answered.
 merge    opens the database once and plays the recordings back through the same code. So every rule about closing jobs,
-         cooldowns and first readings holds here too. Then it does the rest of a normal run: model, messages, page.
+         cooldowns and first readings holds here too, and builds the page. The second half then does the rest of a normal run:
+         model, messages, final page.
 
 The files between the stages are artifacts of a public repo, which anyone can download. The snapshot copies named fields only, and
 publicly() refuses a file that holds a secret.
@@ -16,11 +17,12 @@ import re
 import threading
 import time
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import classify as c
-from . import pipeline
+from . import pipeline, timing
 from .http import FetchError, Http, LaneStopped
 from .lease import only_run
 from .sources import LISTED_IN_STEPS, a16z, api_url, company_id
@@ -43,6 +45,7 @@ SHARDS = {
 }
 BOARDS_SHARD = "small-boards"  # also reads the VC boards and looks up employers met on job boards
 BOARD_DOC = "workday_board_"  # tenants.Board saves how far a list was read under this name and the company id
+TEXTS = "texts.json.gz"  # what the first half of a merge leaves for the model. Stays on the machine, never an artifact
 GRACE_SECONDS = 180  # after the time budget a company that was started may go on for this long
 
 # The only fields that leave the database. "ai", "fit" and everything about applications stay there.
@@ -536,23 +539,49 @@ def _publish_summary(text):
         pipeline.log(line)
 
 
-def merge(state_dir, results_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):
+class Incomplete(Exception):
+    """A part of the second half of a merge failed. What the other parts did is saved."""
+
+
+@contextmanager
+def _merging(title, state_dir, dry_run):
+    """The storage, settings, plan and run time for one half of a merge, while no other run writes."""
     settings, plan = load_config("settings.json"), read_state(Path(state_dir) / "plan.json.gz")
     now = pipeline.parse_time(plan["run_at"])  # one time for all stages, so "new in this run" means the same everywhere
-    storage = _storage(dry_run)
     try:
-        with only_run(storage, settings["schedule"]["wait_for_other_run_minutes"], pipeline.log):
-            books = pipeline.Books(storage, now)
-            books.postpone({cid: until for cid, until in plan["cooling"].items() if (books.sources.get(cid, {}).get("tried_at") or "") <= iso(now)})
-            texts = dict(storage.load_doc("unread").get("texts", {}))
-            board_health, rows = books.saved.get("boards", []), []
-            for name, roster in plan["shards"].items():
-                missing = ""
-                try:
-                    lines = read_recording(Path(results_dir) / f"{name}.jsonl.gz", name, plan["run_at"])
-                except BadFile as exc:
-                    lines, missing = [], str(exc)
+        with timing.phase("open the database"):
+            storage = _storage(dry_run)
+        try:
+            start = time.monotonic()
+            with only_run(storage, settings["schedule"]["wait_for_other_run_minutes"], pipeline.log):
+                timing.add("wait for other runs", time.monotonic() - start)
+                yield storage, settings, plan, now
+        finally:
+            storage.close()
+    finally:
+        timing.report(title, pipeline.log)
+
+
+def merge_page(state_dir, results_dir, dry_run=False):
+    """First half: save what the shards read and build the page, so that it can go online before the slow parts.
+
+    Jobs close here only for the reason they always do: the employer's own complete list has not had them for days. Nothing else is
+    closed, no model is asked and no message is sent. Building the page only reads.
+    """
+    with _merging("the first half of the merge", state_dir, dry_run) as (storage, settings, plan, now):
+        books = pipeline.Books(storage, now)
+        books.postpone({cid: until for cid, until in plan["cooling"].items() if (books.sources.get(cid, {}).get("tried_at") or "") <= iso(now)})
+        texts = dict(storage.load_doc("unread").get("texts", {}))
+        board_health, rows = books.saved.get("boards", []), []
+        for name, roster in plan["shards"].items():
+            missing = ""
+            try:
+                lines = read_recording(Path(results_dir) / f"{name}.jsonl.gz", name, plan["run_at"])
+            except BadFile as exc:
+                lines, missing = [], str(exc)
+            with timing.phase(f"save {name}", storage) as notes:
                 row = merge_shard(storage, settings, now, books, name, roster, lines, texts)
+                notes += [f"{row['employers']} employers", f"{row['jobs']} jobs"]
                 if missing:
                     row["status"] = f"missing: {missing}"
                 rows.append(row)
@@ -563,8 +592,31 @@ def merge(state_dir, results_dir, use_jsearch=True, use_notify=True, use_gemini=
                         except (KeyError, TypeError, ValueError, AttributeError) as exc:
                             pipeline.log(f"The results of the VC boards were not usable ({type(exc).__name__}).")
                 books.save_sources(storage)
-            _publish_summary(summary(rows))
+        _publish_summary(summary(rows))
+        storage.save_doc("health", {**books.saved, "sources": books.sources, "features": books.features, "boards": board_health})
+        (Path(state_dir) / TEXTS).write_bytes(gzip.compress(json.dumps({"version": VERSION, "run_at": plan["run_at"], "texts": texts}).encode(), 1))
+        with timing.phase("build the page", storage):
+            jobs = pipeline.publish(storage, settings, now)
+        pipeline.log(f"First page: {len(jobs)} open jobs. The model, the searches and the messages come next.")
+
+
+def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):
+    """Second half: JSearch, the model, the trends, the messages and the final page. Raises Incomplete when one of them failed."""
+    with _merging("the second half of the merge", state_dir, dry_run) as (storage, settings, plan, now):
+        handed = read_state(Path(state_dir) / TEXTS)
+        if handed.get("run_at") != plan["run_at"]:
+            raise BadFile("the saved texts belong to another run")
+        books = pipeline.Books(storage, now)  # again from the storage, because a local run may have saved something in between
+        texts = {**storage.load_doc("unread").get("texts", {}), **handed["texts"]}
+        with timing.phase("JSearch", storage):
             pipeline.note_jsearch(books.features, pipeline.fetch_jsearch(storage, settings, now, use_jsearch and not dry_run, texts), now)
-            pipeline.finish(storage, settings, now, books, board_health, texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
-    finally:
-        storage.close()
+        failed = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
+    if failed:
+        if os.environ.get("GITHUB_ACTIONS"):
+            pipeline.log(f"::error title=Parts of the run failed::{', '.join(failed)}")
+        raise Incomplete(f"these parts failed: {', '.join(failed)}. The log says why. Everything else is saved, and the first page stays online.")
+
+
+def merge(state_dir, results_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):
+    merge_page(state_dir, results_dir, dry_run)
+    merge_rest(state_dir, use_jsearch, use_notify, use_gemini, force_overview, dry_run)
