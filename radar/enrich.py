@@ -132,15 +132,21 @@ def order(record, settings):
             {"APAC": 0, "Other": 1}.get(record["region"], 2))
 
 
-def run(queue, gemini, settings, now, log=print):
-    """Read the queued postings. queue: [(record, full text)]. Returns ({job id: reading}, note)."""
+def run(queue, gemini, settings, now, log=print, outcome=None):
+    """Read the queued postings. queue: [(record, full text)]. Returns ({job id: reading}, note).
+
+    The dict `outcome` gets "failed", when errors stopped the reading or left nothing read, and "out_of_quota", when the allowance of
+    the day ended it. Reaching only the limit of one run is normal and neither of them.
+    """
     config = settings["gemini"]["jobs"]
     queue = sorted(queue, key=lambda item: order(item[0], settings))
     size, done, problem = config["jobs_per_request"], {}, ""
-    failures = 0
+    failures = errors = 0
+    out_of_quota = False
     for start in range(0, len(queue), size):
         if gemini.left("jobs") <= 1:  # the last one is kept as a stand-in for the overview model
             problem = problem or "allowance for this run used"
+            out_of_quota = gemini.left_today("jobs") <= 1
             break
         batch = queue[start: start + size]
         blocks = [f"<<<{n}>>>\nTitle: {r['title']}\nCompany: {r['company']}\nLocation: {'; '.join(r['locations'])[:200]}\n{text[:config['characters_per_job']]}"
@@ -151,7 +157,11 @@ def run(queue, gemini, settings, now, log=print):
             problem = str(exc) if isinstance(exc, LlmError) else "unexpected answer"
             failures += 1
             log(f"  Gemini: batch of {len(batch)} not read, {problem}")
-            if getattr(exc, "limited", False) or failures >= 3:
+            if getattr(exc, "limited", False):
+                out_of_quota = True
+                break
+            errors += 1
+            if failures >= 3:
                 break
             continue
         failures = 0  # only failures in a row stop the reading
@@ -165,5 +175,7 @@ def run(queue, gemini, settings, now, log=print):
                                       "model": gemini.name("jobs"), "at": iso(now)}
             except (KeyError, TypeError, ValueError):
                 continue
+    if outcome is not None:
+        outcome.update(failed=failures >= 3 or errors > 0 and not done, out_of_quota=out_of_quota)
     note = f"read {len(done)} of {len(queue)} new postings" if queue else "no new postings to read"
     return done, note + (f". {problem}" if problem else "")

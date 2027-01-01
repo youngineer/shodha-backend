@@ -4,6 +4,7 @@ import time
 from contextlib import contextmanager
 
 _rows = []
+NOTICE_LENGTH = 200  # the log cuts a line at 300 characters, and the title is part of it
 
 
 def add(name, seconds, db_seconds=0.0, db_requests=0, note=""):
@@ -34,7 +35,13 @@ def report(title, log):
     for line in lines:
         log(f"  time: {line}")
     if os.environ.get("GITHUB_ACTIONS"):
-        log(f"::notice title=Time of {title}::{'; '.join(lines)}")
+        parts = [""]
+        for line in lines:
+            if parts[-1] and len(parts[-1]) + len(line) + 2 > NOTICE_LENGTH:
+                parts.append("")
+            parts[-1] += f"; {line}" if parts[-1] else line
+        for n, text in enumerate(parts, 1):
+            log(f"::notice title=Time of {title} ({n} of {len(parts)})::{text}")
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         table = [f"### Time of {title}", "", "| Phase | Seconds | Database seconds | Database requests | Note |", "|---|---:|---:|---:|---|"]
         table += [f"| {r['name']} | {r['seconds']:.1f} | {r['db_seconds']:.1f} | {r['db_requests']} | {r['note']} |" for r in rows]

@@ -543,14 +543,22 @@ PARTS = {"jsearch": "JSearch", "enrichment": "Gemini (reading postings)", "gemin
          "vectors": "Vectorize (semantic search)", "applications": "applications"}
 
 
-def warn_failed(failed):
-    """Say on the page of the run which outside services failed. That page is public, so it holds their names only."""
-    if not failed:
-        return
-    text = f"{', '.join(PARTS[name] for name in failed)}. The log says why. Everything else is saved and published."
-    _publish_summary(f"**Warning, these parts failed:** {text}")
-    if os.environ.get("GITHUB_ACTIONS"):
-        pipeline.log(f"::warning title=Parts of the run failed::{text}")
+def report_parts(failed, out_of_quota):
+    """Say on the page of the run which parts failed. That page is public, so it holds their names only.
+
+    The step itself succeeds, so that the final page is published. The last step of the job reads `failed` and fails the run.
+    """
+    names = lambda parts: ", ".join(PARTS[name] for name in parts)  # noqa: E731
+    if failed:
+        _publish_summary(f"**These parts failed:** {names(failed)}. The log says why. Everything else is saved.")
+        if path := os.environ.get("GITHUB_OUTPUT"):
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(f"failed={names(failed)}\n")
+    if out_of_quota:
+        text = f"{names(out_of_quota)}. What is left waits for a later run."
+        _publish_summary(f"**Out of quota:** {text}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            pipeline.log(f"::warning title=Out of quota::{text}")
 
 
 @contextmanager
@@ -613,7 +621,7 @@ def merge_page(state_dir, results_dir, dry_run=False):
 def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):
     """Second half: JSearch, the model, the trends, the messages and the final page.
 
-    An outside service that fails costs a warning, not the run. Anything else that goes wrong, such as a lost database, is raised.
+    An outside service that fails is reported and does not stop the rest. Anything else that goes wrong, such as a lost database, is raised.
     """
     with _merging("the second half of the merge", state_dir, dry_run) as (storage, settings, plan, now):
         handed = read_state(Path(state_dir) / TEXTS)
@@ -623,8 +631,8 @@ def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, fo
         texts = {**storage.load_doc("unread").get("texts", {}), **handed["texts"]}
         with timing.phase("JSearch", storage):
             pipeline.note_jsearch(books.features, pipeline.fetch_jsearch(storage, settings, now, use_jsearch and not dry_run, texts), now)
-        failed = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
-    warn_failed(failed)
+        failed, out_of_quota = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
+    report_parts(failed, out_of_quota)
 
 
 def merge(state_dir, results_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):

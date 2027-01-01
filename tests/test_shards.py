@@ -4,6 +4,7 @@ import gzip
 import json
 import os
 import re
+import subprocess
 import uuid
 from contextlib import contextmanager
 from datetime import timedelta
@@ -623,47 +624,138 @@ def test_the_first_half_closes_nothing_by_itself_asks_no_service_and_sends_nothi
     assert still("jsearch") == []
 
 
-@pytest.mark.parametrize("part", ["jsearch", "enrichment", "gemini", "telegram", "vectors", "applications"])
-def test_an_outside_service_that_fails_only_warns_and_the_rest_is_saved(lab, monkeypatch, tmp_path, capsys, part):
+PARTS = ["jsearch", "enrichment", "gemini", "telegram", "vectors"]
+
+
+@pytest.fixture
+def half(lab, monkeypatch, tmp_path, capsys):
+    """A run on GitHub after its first page. Call it with results of parts, or errors they raise, to run the second half."""
     lab.companies = [GOOD]
     lab.stages()
     lab.day, lab.feed["good"] = 1, [raw(), raw("2")]
     lab.prepare()
     lab.scrape()
     shards.merge_page(lab.state, lab.results)
-    bad = {"status": "failed", "note": "HTTP 500"}
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
-    monkeypatch.setattr(pipeline, "read_with_model", lambda *a: (bad if part == "enrichment" else {"status": "ok", "note": ""}, False))
-    monkeypatch.setattr(pipeline.trends, "write_overview", lambda *a: ({}, bad if part == "gemini" else {"status": "ok", "note": ""}))
-    if part == "jsearch":
-        monkeypatch.setattr(pipeline, "fetch_jsearch", lambda *a: dict(bad))
-    if part == "telegram":
-        monkeypatch.setattr(pipeline, "_tell", lambda *a: (bad, []))
-    if part == "vectors":
-        monkeypatch.setattr(pipeline.vectors, "sync_vectors", lambda *a, **kw: bad)
-    if part == "applications":
-        monkeypatch.setattr(JsonStorage, "applications", lambda self: 1 / 0)
-    monkeypatch.setenv("GITHUB_ACTIONS", "true")
-    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
     page = lab.root / "stages" / "_site" / "data" / "jobs-index.json"
     page.unlink()
-    shards.merge_rest(lab.state)
-    assert page.exists()  # the final page was built
-    warnings = [line for line in capsys.readouterr().out.splitlines() if line.startswith("::warning ")]
-    assert len(warnings) == 1 and f"::{shards.PARTS[part]}. The log says why" in warnings[0]
-    assert f"**Warning, these parts failed:** {shards.PARTS[part]}." in (tmp_path / "summary.md").read_text()
-    assert lab.storage().load_doc("state")["last_run_at"] == iso(NOW + timedelta(days=1)) and len(lab.storage().load_company("greenhouse-good")["jobs"]) == 2
-
-
-def test_no_warning_when_nothing_failed(lab, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
-    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    for name in ("GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT"):
+        (tmp_path / name).write_text("")
+        monkeypatch.setenv(name, str(tmp_path / name))
+    capsys.readouterr()
+
+    def run(**results):
+        def part(name, shape):
+            def call(*a, **kw):
+                result = results.get(name, {"status": "ok", "note": ""})
+                if isinstance(result, Exception):
+                    raise result
+                return shape(dict(result))
+            return call
+        monkeypatch.setattr(pipeline, "fetch_jsearch", part("jsearch", lambda x: x))
+        monkeypatch.setattr(pipeline, "read_with_model", part("enrichment", lambda x: (x, False)))
+        monkeypatch.setattr(pipeline.trends, "write_overview", part("gemini", lambda x: ({}, x)))
+        monkeypatch.setattr(pipeline, "_tell", part("telegram", lambda x: (x, [])))
+        monkeypatch.setattr(pipeline.vectors, "sync_vectors", part("vectors", lambda x: x))
+        shards.merge_rest(lab.state)
+        return (tmp_path / "GITHUB_OUTPUT").read_text(), [x for x in capsys.readouterr().out.splitlines() if x.startswith("::warning ")]
+    run.page, run.summary = page, tmp_path / "GITHUB_STEP_SUMMARY"
+    return run
+
+
+def finished(lab):
+    storage = lab.storage()
+    return storage.load_doc("state")["last_run_at"] == iso(NOW + timedelta(days=1)) and len(storage.load_company("greenhouse-good")["jobs"]) == 2
+
+
+@pytest.mark.parametrize("part", [*PARTS, "applications"])
+def test_a_part_that_fails_is_named_and_the_final_page_is_still_built(lab, half, monkeypatch, part):
+    if part == "applications":
+        monkeypatch.setattr(JsonStorage, "applications", lambda self: 1 / 0)
+    output, warnings = half(**{part: {"status": "failed", "note": "HTTP 500"}})
+    assert output == f"failed={shards.PARTS[part]}\n" and not warnings
+    assert f"**These parts failed:** {shards.PARTS[part]}." in half.summary.read_text()
+    assert half.page.exists() and finished(lab)
+
+
+@pytest.mark.parametrize("part", PARTS[1:])
+def test_an_error_nobody_expected_in_a_part_costs_that_part_only(lab, half, part):
+    output, _ = half(**{part: TypeError("odd answer")})
+    assert output == f"failed={shards.PARTS[part]}\n" and half.page.exists() and finished(lab)
+    health = lab.storage().load_doc("health")["features"]
+    assert health[part] == {**health[part], "status": "failed", "note": "TypeError"}
+
+
+def test_all_parts_that_fail_are_named_on_one_line(half):
+    output, _ = half(**dict.fromkeys(PARTS, {"status": "failed", "note": "HTTP 500"}))
+    assert output == f"failed={', '.join(shards.PARTS[x] for x in PARTS)}\n" and half.page.exists()
+
+
+@pytest.mark.parametrize("part", PARTS)
+def test_a_database_that_fails_inside_a_part_stops_the_second_half(half, part):
+    with pytest.raises(StorageError):
+        half(**{part: StorageError("Lost the database connection.")})
+    assert not half.page.exists()
+
+
+def test_a_database_that_fails_during_jsearch_is_not_called_a_jsearch_failure(lab, monkeypatch):
+    monkeypatch.setenv("RAPIDAPI_KEY", "test-key-123")
+
+    def lost(*a, **kw):
+        raise StorageError("Lost the database connection.")
+    monkeypatch.setattr(pipeline.jsearch, "fetch", lost)
+    with pytest.raises(StorageError):
+        pipeline.fetch_jsearch(lab.storage(), lab.settings, NOW)
+
+
+def test_gemini_out_of_quota_only_warns(lab, half):
+    output, warnings = half(enrichment={"status": "ok", "note": "", "out_of_quota": True}, gemini={"status": "failed", "note": "", "out_of_quota": True})
+    assert output == "" and half.page.exists() and finished(lab)
+    assert warnings == [f"::warning title=Out of quota::{shards.PARTS['enrichment']}, {shards.PARTS['gemini']}. What is left waits for a later run."]
+
+
+def test_gemini_errors_count_more_than_its_quota(half):
+    output, warnings = half(enrichment={"status": "failed", "note": "", "out_of_quota": True})
+    assert output == f"failed={shards.PARTS['enrichment']}\n" and not warnings
+
+
+@pytest.mark.parametrize("status,body,failed", [(429, '{"error": {"message": "quota", "details": [{"quotaId": "GenerateRequestsPerDayPerProject"}]}}', False), (500, "", True)])
+def test_what_gemini_answers_decides_between_a_warning_and_a_failure(lab, monkeypatch, tmp_path, capsys, status, body, failed):
+    """Through the real client, with only the network replaced."""
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "output"))
+    (tmp_path / "output").write_text("")
+
+    class Model(pipeline.Gemini):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, post=lambda *a, **kw: type("R", (), {"status_code": status, "text": body})(), sleep=lambda s: None, clock=iter(range(0, 10**6, 100)).__next__)
+    monkeypatch.setattr(pipeline, "Gemini", Model)
+    lab.companies = [GOOD]
     lab.stages()
-    assert "::warning" not in capsys.readouterr().out and "these parts failed" not in (tmp_path / "summary.md").read_text()
+    both = f"{shards.PARTS['enrichment']}, {shards.PARTS['gemini']}"
+    assert (tmp_path / "output").read_text() == (f"failed={both}\n" if failed else "")
+    assert (f"::warning title=Out of quota::{both}." in capsys.readouterr().out) is not failed
+
+
+def test_nothing_is_reported_when_nothing_failed(half):
+    assert half() == ("", []) and "failed:" not in half.summary.read_text() and "quota" not in half.summary.read_text()
+
+
+def test_a_warning_about_quiet_sources_that_does_not_arrive_is_a_telegram_failure(lab, monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abc")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
+    monkeypatch.setattr(notify, "telegram", lambda *a, **kw: {"status": "ok", "note": "no new matching jobs"})
+    stale = {"x": {"name": "X", "source": "greenhouse"}}
+    for problem, status in (("HTTP 500", "failed"), ("", "ok")):
+        monkeypatch.setattr(notify, "send_text", lambda text, settings, _problem=problem: _problem)
+        entry, _ = pipeline._tell(lab.storage(), [], stale, lab.settings, False, (1, 1), NOW)
+        assert entry["status"] == status
 
 
 @pytest.mark.parametrize("error", [StorageError("Lost the database connection."), RuntimeError("a bug")])
-@pytest.mark.parametrize("step", ["save_snapshot", "save_run"])
+@pytest.mark.parametrize("step", ["save_snapshot", "save_run", "publish"])
 def test_any_other_error_in_the_second_half_fails_the_run(lab, monkeypatch, step, error):
     lab.stages()
     lab.day = 1
@@ -673,7 +765,7 @@ def test_any_other_error_in_the_second_half_fails_the_run(lab, monkeypatch, step
 
     def broken(*a, **kw):
         raise error
-    monkeypatch.setattr(JsonStorage, step, broken)
+    monkeypatch.setattr(pipeline if step == "publish" else JsonStorage, step, broken)
     monkeypatch.setattr(main_module, "load_dotenv", lambda *a: None)
     monkeypatch.setattr("sys.argv", ["radar", "merge", "--part", "rest", "--state", str(lab.state)])
     with pytest.raises((SystemExit, RuntimeError)) as stopped:
@@ -708,7 +800,9 @@ def test_the_times_are_reported_without_secrets(lab, monkeypatch, tmp_path, caps
     monkeypatch.setattr(pipeline, "save_json", lambda path, *a, **kw: None if path.name == "last_run.json" else save_json(path, *a, **kw))
     lab.stages()
     notices = [x for x in capsys.readouterr().out.splitlines() if x.startswith("::notice title=")]
-    assert len(notices) == 2 and "save eightfold" in notices[0] and "Gemini" in notices[1] and "vectors" in notices[1]
+    first, second = ("".join(x for x in notices if f"the {half} half" in x) for half in ("first", "second"))
+    assert all(f"save {name} " in first for name in shards.SHARDS) and "Gemini" in second and "vectors" in second and "build the page" in second
+    assert all(len(x) < 300 for x in notices) and len(notices) <= 10  # longer lines are cut, and GitHub shows ten for a step
     assert all("," not in x.split("::")[1] for x in notices) and "a-long-password" not in "".join(notices)
     assert "### Time of the second half of the merge" in (tmp_path / "summary.md").read_text()
 
@@ -780,7 +874,75 @@ def test_the_first_page_is_online_before_the_slow_half_and_survives_it():
     save, first, rest, _, final = (steps("merge")[i] for i in found)
     assert set(re.findall(r"secrets\.(\w+)", save)) == {"DB_SERVICE_URI"}  # cannot reach the model, the searches or Telegram
     assert "steps.save.outcome == 'success'" in rest and "steps.rest.outcome == 'success'" in final
-    assert "continue-on-error" not in save + first + rest + final  # an error that is not only a warning marks the run
+    assert "continue-on-error" not in save + first + rest + final + steps("merge")[-1]
+
+
+def merge_steps(**results):
+    """Which steps of the merge job run, by the conditions in the workflow. results: outcome by step id, `failed` is the output."""
+    values = {"steps.save.outcome": "success", "steps.rest.outcome": "success", "steps.rest.outputs.failed": "", **{f"steps.{k.replace('__', '.')}": v for k, v in results.items()}}
+    ran, healthy = [], True
+    for step in steps("merge"):
+        name = re.search(r"name: (.+)", step)
+        condition = re.search(r"^        if: (?:\$\{\{ )?(.+?)(?: \}\})?(?: #.*)?$", step, re.M)
+        text = condition[1] if condition else "success()"
+        for key, value in values.items():
+            text = text.replace(key, repr(value))
+        text = text.replace("&&", "and").replace("!cancelled()", "True").replace("always()", "True").replace("success()", str(healthy))
+        if eval(text, {"__builtins__": {}}) and name:
+            ran.append(name[1])
+        if "id: save" in step and values["steps.save.outcome"] != "success" or "id: rest" in step and values["steps.rest.outcome"] != "success":
+            healthy = False
+    return ran
+
+
+FINAL, COMMIT, MARK = "Publish the final page", "Commit data", "Fail the run if a part failed"
+
+
+def test_which_steps_run_after_a_failure():
+    assert merge_steps()[-2:] == [COMMIT, FINAL]  # all went well
+    for part in shards.PARTS.values():
+        assert merge_steps(rest__outputs__failed=part)[-3:] == [COMMIT, FINAL, MARK]
+    broken = merge_steps(rest__outcome="failure")
+    assert COMMIT in broken and FINAL not in broken
+    unsaved = merge_steps(save__outcome="failure", rest__outcome="skipped")
+    assert COMMIT in unsaved and FINAL not in unsaved and "Publish the first page" not in unsaved
+
+
+def script(text, name):
+    """The shell commands of the step with this name."""
+    block = text.split(f"name: {name}\n")[1].split("run: |\n")[1]
+    lines = []
+    for line in block.splitlines():
+        if line.strip() and not line.startswith("  " * (4 if "using: composite" in text else 5)):
+            break
+        lines.append(line.strip())
+    return "\n".join(lines)
+
+
+def shell(text, **env):
+    return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", text], env={"PATH": os.environ["PATH"], **env}, capture_output=True, text=True)
+
+
+def test_the_last_step_fails_the_run_and_names_the_part():
+    done = shell(script(RUN_FILE.read_text(), MARK), FAILED="Gemini (overview), Telegram")
+    assert done.returncode == 1 and done.stdout.startswith("::error title=Parts of the run failed::Gemini (overview), Telegram.")
+
+
+@pytest.mark.parametrize("answers,private", [({}, True), ({"data/jobs-0.json": "200"}, False), ({"data/applications.json": "500"}, False), ({"app.js": "503"}, True)])
+def test_no_second_page_after_a_failed_privacy_check(tmp_path, answers, private):
+    action = (RUN_FILE.parent.parent / "actions" / "publish" / "action.yml").read_text()
+    (tmp_path / "deploy.ndjson").write_text('{"type": "deploy", "targets": ["https://page.example"]}\n')
+    (tmp_path / "bin").mkdir()
+    curl = tmp_path / "bin" / "curl"
+    cases = "".join(f'*/{path}) printf {status} ;; ' for path, status in answers.items())
+    curl.write_text(f'#!/bin/bash\ncase "${{@: -1}}" in {cases}*) printf 401 ;; esac\n')
+    curl.chmod(0o755)
+    env = {"RUNNER_TEMP": str(tmp_path), "PATH": f"{curl.parent}:{os.environ['PATH']}"}
+    settings = {"TOKEN": "t", "ACCOUNT": "a", "PASSWORD": "a-long-password"}
+    before = script(action, "Check the settings")
+    assert shell(before, **env, **settings).returncode == 0
+    assert (shell(script(action, "Check that it is private"), **env).returncode == 0) is private
+    assert (shell(before, **env, **settings).returncode == 0) is private
 
 
 def test_the_command_line_accepts_what_the_workflow_runs(monkeypatch):

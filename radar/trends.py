@@ -120,7 +120,7 @@ def write_overview(gemini, stats, saved, now, fresh, force=False, log=print):
     """One request for all six windows. Returns (document to save, health entry).
 
     The overview model gets a single try. If that fails, the small model steps in, and if that fails too the last overview
-    stays, with its date.
+    stays, with its date. The entry has "out_of_quota" when used up allowances are the only reason.
     """
     if not gemini.key:
         return saved, {"status": "skipped", "note": "GEMINI_API_KEY is not set"}
@@ -129,7 +129,7 @@ def write_overview(gemini, stats, saved, now, fresh, force=False, log=print):
     if not stats["windows"]["yearly"]["added"]:
         return saved, {"status": "ok", "note": "no jobs to describe yet"}
     prompt = PROMPT.format(collected=f"{stats['collected_days']} days of data" if stats["collected_days"] else "less than one day of data", stats=_lines(stats))
-    problems = []
+    problems, limited = [], []
     for role in ("overview", "jobs"):
         try:
             answer = gemini.ask(role, prompt, SCHEMA)
@@ -138,12 +138,13 @@ def write_overview(gemini, stats, saved, now, fresh, force=False, log=print):
                 raise LlmError(f"{gemini.name(role)}: a window is missing from the answer")
         except (LlmError, AttributeError, TypeError) as exc:
             problems.append(str(exc) if isinstance(exc, LlmError) else f"{gemini.name(role)}: unexpected answer")
+            limited.append(getattr(exc, "limited", False))
             log(f"  Gemini: {problems[-1]}")
             continue
         note = f"written by {gemini.name(role)}" + (f" because {problems[0]}" if problems else "")
         return {"overviews": texts, "model": gemini.name(role), "generated_at": iso(now), "collected_days": stats["collected_days"]}, {"status": "ok", "note": note}
     kept = f", the overview of {saved['generated_at'][:10]} stays" if saved.get("overviews") else ""
-    return saved, {"status": "failed", "note": "; ".join(problems)[:200] + kept}
+    return saved, {"status": "failed", "note": "; ".join(problems)[:200] + kept, **({"out_of_quota": True} if all(limited) else {})}
 
 
 def headline(taken_at, stats):

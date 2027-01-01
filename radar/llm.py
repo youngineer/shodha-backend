@@ -88,12 +88,15 @@ class Gemini:
     def used_today(self, role):
         return self.usage.get(self._today(), {}).get(self.name(role), 0)
 
-    def left(self, role):
-        """Requests this run may still send with a model."""
-        limits = self.config[role]
+    def left_today(self, role):
+        """Requests all runs together may still send today with a model."""
         if self.usage.get("blocked", {}).get(self.name(role)) == self._today():
             return 0
-        return max(0, min(limits["requests_per_day"] - self.used_today(role), limits["requests_per_run"] - self.sent.get(self.name(role), 0)))
+        return max(0, self.config[role]["requests_per_day"] - self.used_today(role))
+
+    def left(self, role):
+        """Requests this run may still send with a model."""
+        return max(0, min(self.left_today(role), self.config[role]["requests_per_run"] - self.sent.get(self.name(role), 0)))
 
     def _count(self, role):
         day, model = self._today(), self.name(role)
