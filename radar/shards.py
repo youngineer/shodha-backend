@@ -539,8 +539,18 @@ def _publish_summary(text):
         pipeline.log(line)
 
 
-class Incomplete(Exception):
-    """A part of the second half of a merge failed. What the other parts did is saved."""
+PARTS = {"jsearch": "JSearch", "enrichment": "Gemini (reading postings)", "gemini": "Gemini (overview)", "telegram": "Telegram",
+         "vectors": "Vectorize (semantic search)", "applications": "applications"}
+
+
+def warn_failed(failed):
+    """Say on the page of the run which outside services failed. That page is public, so it holds their names only."""
+    if not failed:
+        return
+    text = f"{', '.join(PARTS[name] for name in failed)}. The log says why. Everything else is saved and published."
+    _publish_summary(f"**Warning, these parts failed:** {text}")
+    if os.environ.get("GITHUB_ACTIONS"):
+        pipeline.log(f"::warning title=Parts of the run failed::{text}")
 
 
 @contextmanager
@@ -601,7 +611,10 @@ def merge_page(state_dir, results_dir, dry_run=False):
 
 
 def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):
-    """Second half: JSearch, the model, the trends, the messages and the final page. Raises Incomplete when one of them failed."""
+    """Second half: JSearch, the model, the trends, the messages and the final page.
+
+    An outside service that fails costs a warning, not the run. Anything else that goes wrong, such as a lost database, is raised.
+    """
     with _merging("the second half of the merge", state_dir, dry_run) as (storage, settings, plan, now):
         handed = read_state(Path(state_dir) / TEXTS)
         if handed.get("run_at") != plan["run_at"]:
@@ -611,10 +624,7 @@ def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, fo
         with timing.phase("JSearch", storage):
             pipeline.note_jsearch(books.features, pipeline.fetch_jsearch(storage, settings, now, use_jsearch and not dry_run, texts), now)
         failed = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
-    if failed:
-        if os.environ.get("GITHUB_ACTIONS"):
-            pipeline.log(f"::error title=Parts of the run failed::{', '.join(failed)}")
-        raise Incomplete(f"these parts failed: {', '.join(failed)}. The log says why. Everything else is saved, and the first page stays online.")
+    warn_failed(failed)
 
 
 def merge(state_dir, results_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):

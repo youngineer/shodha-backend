@@ -156,7 +156,7 @@ def main():
             sys.exit("The database already has data, so nothing was copied.")
         companies, jobs, days = copy_all(JsonStorage(pipeline.DATA, pipeline.CACHE), storage)
         print(f"Copied {jobs} jobs from {companies} sources and {days} daily snapshots.")
-    except (StorageError, Busy, shards.BadFile, shards.Incomplete) as exc:
+    except (StorageError, Busy, shards.BadFile) as exc:
         sys.exit(f"Stopped: {exc}")
     except KeyboardInterrupt:
         print("\nStopped at once. Every company that was finished is saved.", file=sys.stderr)

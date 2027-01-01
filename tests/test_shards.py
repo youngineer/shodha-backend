@@ -624,7 +624,7 @@ def test_the_first_half_closes_nothing_by_itself_asks_no_service_and_sends_nothi
 
 
 @pytest.mark.parametrize("part", ["jsearch", "enrichment", "gemini", "telegram", "vectors", "applications"])
-def test_a_part_that_fails_after_the_first_page_marks_the_run_and_the_rest_is_saved(lab, monkeypatch, part):
+def test_an_outside_service_that_fails_only_warns_and_the_rest_is_saved(lab, monkeypatch, tmp_path, capsys, part):
     lab.companies = [GOOD]
     lab.stages()
     lab.day, lab.feed["good"] = 1, [raw(), raw("2")]
@@ -643,9 +643,42 @@ def test_a_part_that_fails_after_the_first_page_marks_the_run_and_the_rest_is_sa
         monkeypatch.setattr(pipeline.vectors, "sync_vectors", lambda *a, **kw: bad)
     if part == "applications":
         monkeypatch.setattr(JsonStorage, "applications", lambda self: 1 / 0)
-    with pytest.raises(shards.Incomplete, match=part):
-        shards.merge_rest(lab.state)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    page = lab.root / "stages" / "_site" / "data" / "jobs-index.json"
+    page.unlink()
+    shards.merge_rest(lab.state)
+    assert page.exists()  # the final page was built
+    warnings = [line for line in capsys.readouterr().out.splitlines() if line.startswith("::warning ")]
+    assert len(warnings) == 1 and f"::{shards.PARTS[part]}. The log says why" in warnings[0]
+    assert f"**Warning, these parts failed:** {shards.PARTS[part]}." in (tmp_path / "summary.md").read_text()
     assert lab.storage().load_doc("state")["last_run_at"] == iso(NOW + timedelta(days=1)) and len(lab.storage().load_company("greenhouse-good")["jobs"]) == 2
+
+
+def test_no_warning_when_nothing_failed(lab, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    lab.stages()
+    assert "::warning" not in capsys.readouterr().out and "these parts failed" not in (tmp_path / "summary.md").read_text()
+
+
+@pytest.mark.parametrize("error", [StorageError("Lost the database connection."), RuntimeError("a bug")])
+@pytest.mark.parametrize("step", ["save_snapshot", "save_run"])
+def test_any_other_error_in_the_second_half_fails_the_run(lab, monkeypatch, step, error):
+    lab.stages()
+    lab.day = 1
+    lab.prepare()
+    lab.scrape()
+    shards.merge_page(lab.state, lab.results)
+
+    def broken(*a, **kw):
+        raise error
+    monkeypatch.setattr(JsonStorage, step, broken)
+    monkeypatch.setattr(main_module, "load_dotenv", lambda *a: None)
+    monkeypatch.setattr("sys.argv", ["radar", "merge", "--part", "rest", "--state", str(lab.state)])
+    with pytest.raises((SystemExit, RuntimeError)) as stopped:
+        main_module.main()
+    assert str(error) in str(stopped.value)  # SystemExit with a text, or the error itself: both end with exit code 1
 
 
 def test_a_local_run_between_the_halves_is_kept(lab):
@@ -691,8 +724,8 @@ def test_merge_counts_gemini_requests_once_and_stops_at_the_limit(lab, monkeypat
     lab.settings["gemini"]["jobs"].update(requests_per_day=4)
     lab.companies = [GOOD]
     lab.storage().save_doc("llm_usage", {"2026-12-24": {REAL["gemini"]["jobs"]["model"]: 2}})
-    with pytest.raises(shards.Incomplete, match="gemini"):  # the overview got no answer either
-        lab.stages()
+    lab.stages()
+    assert lab.storage().load_doc("health")["features"]["gemini"]["status"] == "failed"  # the overview got no answer either
     usage = lab.storage().load_doc("llm_usage")["2026-12-24"]
     assert usage[REAL["gemini"]["jobs"]["model"]] == 4 and "FPGA Engineer" in json.dumps(calls[0])
 
@@ -747,7 +780,7 @@ def test_the_first_page_is_online_before_the_slow_half_and_survives_it():
     save, first, rest, _, final = (steps("merge")[i] for i in found)
     assert set(re.findall(r"secrets\.(\w+)", save)) == {"DB_SERVICE_URI"}  # cannot reach the model, the searches or Telegram
     assert "steps.save.outcome == 'success'" in rest and "steps.rest.outcome == 'success'" in final
-    assert "continue-on-error" not in save + first + rest + final  # a failure marks the run
+    assert "continue-on-error" not in save + first + rest + final  # an error that is not only a warning marks the run
 
 
 def test_the_command_line_accepts_what_the_workflow_runs(monkeypatch):

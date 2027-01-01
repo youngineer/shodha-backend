@@ -144,7 +144,7 @@ jobs:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           login-password: ${{ secrets.LOGIN_PASSWORD }}
-      # If a part fails from here on, the run is marked as failed and the page above stays online.
+      # An outside service that fails here costs a warning. Any other error fails the run, and the page above stays online.
       - name: Search, ask the model, send the messages and build the final page
         id: rest
         if: ${{ !cancelled() && steps.save.outcome == 'success' }} # also when the first page could not be published, the run still ends as failed
