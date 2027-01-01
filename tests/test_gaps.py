@@ -34,9 +34,9 @@ def telegram(monkeypatch):
             raise notify.requests.ConnectionError
         sent.append(json["text"])
         return Reply()
-    monkeypatch.setattr(notify, "_send", lambda texts, token, chat, timeout, pause, _post, _sleep: real(texts, token, chat, timeout, 0, post, lambda s: None))
+    monkeypatch.setattr(notify, "_send", lambda texts, token, chat, timeout, pause, _post, _sleep, *silent: real(texts, token, chat, timeout, 0, post, lambda s: None, *silent))
     monkeypatch.setattr(notify.telegram, "__defaults__", (None, None, lambda settings: {}, None))
-    monkeypatch.setattr(notify.send_text, "__defaults__", (5, None, None))
+    monkeypatch.setattr(notify.send_text, "__defaults__", (5, None, None, False))
     return sent, down
 
 

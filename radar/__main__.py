@@ -96,6 +96,7 @@ def main():
     local_cmd.add_argument("--ignore-cooldown", action=argparse.BooleanOptionalAction, default=True, help="also ask employers that challenged an earlier run (default: yes)")
     telegram_cmd = commands.add_parser("telegram", help="check the Telegram settings without sending a message")
     telegram_cmd.add_argument("--preview", action="store_true", help="print the messages for the saved jobs, without sending them")
+    commands.add_parser("summary", help="the last job of the scheduled run on GitHub: send its summary to Telegram")
     commands.add_parser("copy-to-db", help="copy the JSON files in data/ into the database, once")
     commands.add_parser("build", help="rebuild _site from saved data, no network")
     sync_vec_cmd = commands.add_parser("sync-vectors", help="delta-sync open jobs into Cloudflare Vectorize")
@@ -113,6 +114,11 @@ def main():
     if args.command == "telegram" and not args.preview:
         from .notify import telegram_check
         return print("\n".join(telegram_check(20)))
+    if args.command == "summary":
+        from . import summary
+        from .storage import open_storage
+        from .util import secret
+        sys.exit(0 if summary.send(load_config("settings.json"), lambda: open_storage(None, None, create=False) if secret("DB_SERVICE_URI") else None) else 1)
     from . import local, pipeline, shards
     from .lease import Busy
     from .storage import JsonStorage, StorageError, copy_all, open_storage

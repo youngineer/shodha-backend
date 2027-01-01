@@ -22,7 +22,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import classify as c
-from . import pipeline, timing
+from . import pipeline, summary as run_summary, timing
 from .http import FetchError, Http, LaneStopped
 from .lease import only_run
 from .sources import LISTED_IN_STEPS, a16z, api_url, company_id
@@ -543,22 +543,70 @@ PARTS = {"jsearch": "JSearch", "enrichment": "Gemini (reading postings)", "gemin
          "vectors": "Vectorize (semantic search)", "applications": "applications"}
 
 
-def report_parts(failed, out_of_quota):
-    """Say on the page of the run which parts failed. That page is public, so it holds their names only.
+# One bad answer from these costs little: the next run does their work. So only a failure in several runs in a row fails the run.
+PATIENT = {"jsearch": "jsearch", "enrichment": "gemini", "gemini": "gemini", "vectors": "vectors"}  # both uses of Gemini count as one service
+RUNS_IN_A_ROW = 3
+
+
+def _asked(service, features):
+    """Whether this run got answers from a service. A run that had nothing to ask says nothing about it."""
+    entry = features.get(service) or {}
+    if service == "gemini":
+        return entry.get("requests", 0) > 0
+    if service == "vectors":
+        return entry.get("upserted", 0) + entry.get("deleted", 0) > 0
+    return entry.get("status") == "ok" and entry.get("ran", False)
+
+
+def weigh_failures(storage, now, failed, out_of_quota, features):
+    """Count failures in a row by service. Returns (parts that fail the run, {part that only warrants a warning: failures in a row}).
+
+    A run without an answer of either kind, or without quota, leaves the count as it is. Repeating a merge counts once.
+    """
+    doc = storage.load_doc("failures_in_a_row")
+    before = doc.get("before", {}) if doc.get("run_at") == iso(now) else doc.get("counts", {})
+    counts = dict(before)
+    for service in dict.fromkeys(PATIENT.values()):
+        parts = [part for part, owner in PATIENT.items() if owner == service]
+        if any(part in failed for part in parts):
+            counts[service] = before.get(service, 0) + 1
+        elif _asked(service, features) and not any(part in out_of_quota for part in parts):
+            counts.pop(service, None)
+    storage.save_doc("failures_in_a_row", {"run_at": iso(now), "before": before, "counts": counts})
+    once = {part: counts[PATIENT[part]] for part in failed if part in PATIENT and counts[PATIENT[part]] < RUNS_IN_A_ROW}
+    return [part for part in failed if part not in once], once
+
+
+def report_parts(failed, out_of_quota, once=None):
+    """Say on the page of the run which parts failed. That page is public, so it holds their names and counts only.
 
     The step itself succeeds, so that the final page is published. The last step of the job reads `failed` and fails the run.
+    `once` has the parts that failed but do not fail the run yet.
     """
     names = lambda parts: ", ".join(PARTS[name] for name in parts)  # noqa: E731
+
+    def warn(title, text):
+        _publish_summary(f"**{title}:** {text}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            pipeline.log(f"::warning title={title}::{text}")
     if failed:
         _publish_summary(f"**These parts failed:** {names(failed)}. The log says why. Everything else is saved.")
         if path := os.environ.get("GITHUB_OUTPUT"):
             with open(path, "a", encoding="utf-8") as f:
                 f.write(f"failed={names(failed)}\n")
+    if once:
+        text = ", ".join(f"{PARTS[name]} (failure {count} in a row)" for name, count in once.items())
+        warn("Failed, tried again next time", f"{text}. Failure {RUNS_IN_A_ROW} in a row marks the run as failed.")
     if out_of_quota:
-        text = f"{names(out_of_quota)}. What is left waits for a later run."
-        _publish_summary(f"**Out of quota:** {text}")
-        if os.environ.get("GITHUB_ACTIONS"):
-            pipeline.log(f"::warning title=Out of quota::{text}")
+        warn("Out of quota", f"{names(out_of_quota)}. What is left waits for a later run.")
+
+
+def part_warnings(failed, out_of_quota, features, once=None):
+    """The same for the message about the run, with the reasons. It is private."""
+    reason = lambda name: (features.get(name) or {}).get("note") or "the log says why"  # noqa: E731
+    return ([f"{PARTS[name]} failed: {reason(name)}" for name in failed]
+            + [f"{PARTS[name]} failed (failure {count} in a row, the run fails from {RUNS_IN_A_ROW}): {reason(name)}" for name, count in (once or {}).items()]
+            + [f"{PARTS[name]} is out of quota. What is left waits for a later run" for name in out_of_quota])
 
 
 @contextmanager
@@ -631,8 +679,13 @@ def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, fo
         texts = {**storage.load_doc("unread").get("texts", {}), **handed["texts"]}
         with timing.phase("JSearch", storage):
             pipeline.note_jsearch(books.features, pipeline.fetch_jsearch(storage, settings, now, use_jsearch and not dry_run, texts), now)
-        failed, out_of_quota = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
-    report_parts(failed, out_of_quota)
+        facts = {}
+        failed, out_of_quota = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run, facts=facts)
+        failed, once = weigh_failures(storage, now, failed, out_of_quota, books.features)
+        if not dry_run:
+            planned = {cid for roster in plan["shards"].values() for cid in roster}
+            run_summary.keep(storage, settings, now, planned, facts, part_warnings(failed, out_of_quota, facts["features"], once), pipeline.log)
+    report_parts(failed, out_of_quota, once)
 
 
 def merge(state_dir, results_dir, use_jsearch=True, use_notify=True, use_gemini=True, force_overview=False, dry_run=False):

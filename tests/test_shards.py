@@ -14,7 +14,7 @@ import psycopg
 import pytest
 
 from radar import __main__ as main_module
-from radar import notify, pipeline, shards
+from radar import notify, pipeline, shards, summary as run_summary
 from radar.http import Http
 from radar.sources import ADAPTERS, api_url, company_id, eightfold
 from radar.sources.listing import Listing
@@ -669,27 +669,107 @@ def finished(lab):
     return storage.load_doc("state")["last_run_at"] == iso(NOW + timedelta(days=1)) and len(storage.load_company("greenhouse-good")["jobs"]) == 2
 
 
+ALWAYS = ["telegram", "applications"]  # a failure here fails the run at once
+
+
 @pytest.mark.parametrize("part", [*PARTS, "applications"])
 def test_a_part_that_fails_is_named_and_the_final_page_is_still_built(lab, half, monkeypatch, part):
     if part == "applications":
         monkeypatch.setattr(JsonStorage, "applications", lambda self: 1 / 0)
     output, warnings = half(**{part: {"status": "failed", "note": "HTTP 500"}})
-    assert output == f"failed={shards.PARTS[part]}\n" and not warnings
-    assert f"**These parts failed:** {shards.PARTS[part]}." in half.summary.read_text()
     assert half.page.exists() and finished(lab)
+    if part in ALWAYS:
+        assert output == f"failed={shards.PARTS[part]}\n" and not warnings
+        assert f"**These parts failed:** {shards.PARTS[part]}." in half.summary.read_text()
+    else:
+        assert output == "" and "These parts failed" not in half.summary.read_text()
+        assert warnings == [f"::warning title=Failed, tried again next time::{shards.PARTS[part]} (failure 1 in a row). Failure 3 in a row marks the run as failed."]
+        assert warnings[0].split("::")[-1] in half.summary.read_text()
 
 
 @pytest.mark.parametrize("part", PARTS[1:])
 def test_an_error_nobody_expected_in_a_part_costs_that_part_only(lab, half, part):
-    output, _ = half(**{part: TypeError("odd answer")})
-    assert output == f"failed={shards.PARTS[part]}\n" and half.page.exists() and finished(lab)
+    output, warnings = half(**{part: TypeError("odd answer")})
+    assert (output == f"failed={shards.PARTS[part]}\n") is (part in ALWAYS) and bool(warnings) is (part not in ALWAYS)
+    assert half.page.exists() and finished(lab)
     health = lab.storage().load_doc("health")["features"]
     assert health[part] == {**health[part], "status": "failed", "note": "TypeError"}
 
 
-def test_all_parts_that_fail_are_named_on_one_line(half):
+def failures(lab, **counts):
+    lab.storage().save_doc("failures_in_a_row", {"run_at": iso(NOW - timedelta(hours=6)), "before": {}, "counts": counts})
+
+
+@pytest.mark.parametrize("part", [x for x in PARTS if x not in ALWAYS])
+def test_the_third_failure_in_a_row_fails_the_run(lab, half, part):
+    failures(lab, **{shards.PATIENT[part]: 2})
+    output, warnings = half(**{part: {"status": "failed", "note": "HTTP 500"}})
+    assert output == f"failed={shards.PARTS[part]}\n" and not warnings and half.page.exists() and finished(lab)
+
+
+def test_all_parts_that_fail_are_named_on_one_line(lab, half):
+    failures(lab, jsearch=2, gemini=2, vectors=2)
     output, _ = half(**dict.fromkeys(PARTS, {"status": "failed", "note": "HTTP 500"}))
     assert output == f"failed={', '.join(shards.PARTS[x] for x in PARTS)}\n" and half.page.exists()
+
+
+FINE = {"jsearch": {"status": "ok", "ran": True}, "gemini": {"status": "ok", "requests": 2}, "vectors": {"status": "ok", "upserted": 1}}
+
+
+@pytest.fixture
+def weigh(tmp_path):
+    """Call it once a run, in order. Returns the parts that fail the run and those that only warn."""
+    storage, runs = JsonStorage(tmp_path / "data", tmp_path / "texts"), iter(range(1000))
+
+    def call(failed=(), quota=(), features=FINE, at=None):
+        return shards.weigh_failures(storage, NOW + timedelta(hours=6 * (next(runs) if at is None else at)), list(failed), list(quota), features)
+    return call
+
+
+@pytest.mark.parametrize("part", [x for x in PARTS if x not in ALWAYS])
+def test_failures_are_counted_until_an_answer_comes(weigh, part):
+    assert [weigh([part]) for _ in range(4)] == [([], {part: 1}), ([], {part: 2}), ([part], {}), ([part], {})]
+    assert weigh() == ([], {})
+    assert weigh([part]) == ([], {part: 1})
+
+
+def test_both_uses_of_gemini_count_as_one_service(weigh):
+    assert weigh(["enrichment"]) == ([], {"enrichment": 1})
+    assert weigh(["enrichment", "gemini"]) == ([], {"enrichment": 2, "gemini": 2})
+    assert weigh(["gemini"]) == (["gemini"], {})
+
+
+def test_different_services_do_not_add_up(weigh):
+    assert [weigh([x]) for x in ("jsearch", "gemini", "vectors")] == [([], {"jsearch": 1}), ([], {"gemini": 1}), ([], {"vectors": 1})]
+
+
+@pytest.mark.parametrize("idle", [{}, {"jsearch": {"status": "ok", "ran": False}, "gemini": {"status": "ok"}, "vectors": {"status": "ok", "upserted": 0, "deleted": 0}},
+                                  dict.fromkeys(FINE, {"status": "skipped"})])
+def test_a_run_that_asked_nothing_neither_adds_nor_clears(weigh, idle):
+    """JSearch is asked once a day, so without this three bad days would never count as three in a row."""
+    parts = ["jsearch", "gemini", "vectors"]
+    for _ in range(2):
+        assert weigh(parts)[0] == []
+        assert weigh(features=idle) == ([], {})
+    assert weigh(parts) == (parts, {})
+
+
+def test_running_out_of_quota_neither_adds_nor_clears(weigh):
+    weigh(["gemini"]), weigh(["gemini"])
+    assert weigh(quota=["enrichment", "gemini"]) == ([], {})
+    assert weigh(["gemini"]) == (["gemini"], {})
+
+
+def test_a_repeated_merge_counts_once(weigh):
+    assert [weigh(["vectors"], at=1) for _ in range(4)] == [([], {"vectors": 1})] * 4
+    assert weigh(["vectors"], at=2) == ([], {"vectors": 2})
+    assert weigh(at=2) == ([], {})  # the second attempt went well
+    assert weigh(["vectors"], at=3) == ([], {"vectors": 1})
+
+
+@pytest.mark.parametrize("part", ALWAYS)
+def test_telegram_and_applications_always_fail_the_run(weigh, part):
+    assert weigh([part, "vectors"]) == ([part], {"vectors": 1})
 
 
 @pytest.mark.parametrize("part", PARTS)
@@ -717,11 +797,11 @@ def test_gemini_out_of_quota_only_warns(lab, half):
 
 def test_gemini_errors_count_more_than_its_quota(half):
     output, warnings = half(enrichment={"status": "failed", "note": "", "out_of_quota": True})
-    assert output == f"failed={shards.PARTS['enrichment']}\n" and not warnings
+    assert output == "" and len(warnings) == 1 and f"{shards.PARTS['enrichment']} (failure 1 in a row)" in warnings[0]
 
 
 @pytest.mark.parametrize("status,body,failed", [(429, '{"error": {"message": "quota", "details": [{"quotaId": "GenerateRequestsPerDayPerProject"}]}}', False), (500, "", True)])
-def test_what_gemini_answers_decides_between_a_warning_and_a_failure(lab, monkeypatch, tmp_path, capsys, status, body, failed):
+def test_what_gemini_answers_decides_between_quota_and_a_failure(lab, monkeypatch, tmp_path, capsys, status, body, failed):
     """Through the real client, with only the network replaced."""
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
@@ -733,6 +813,7 @@ def test_what_gemini_answers_decides_between_a_warning_and_a_failure(lab, monkey
             super().__init__(*a, post=lambda *a, **kw: type("R", (), {"status_code": status, "text": body})(), sleep=lambda s: None, clock=iter(range(0, 10**6, 100)).__next__)
     monkeypatch.setattr(pipeline, "Gemini", Model)
     lab.companies = [GOOD]
+    failures(lab, gemini=2)
     lab.stages()
     both = f"{shards.PARTS['enrichment']}, {shards.PARTS['gemini']}"
     assert (tmp_path / "output").read_text() == (f"failed={both}\n" if failed else "")
@@ -855,12 +936,13 @@ def job(name):
     return re.search(rf"^  {name}:\n(.*?)(?=^  \w+:\n|\Z)", text, re.S | re.M)[1]
 
 
-def test_only_prepare_and_merge_see_secrets():
+def test_only_prepare_merge_and_tell_see_secrets():
     text = RUN_FILE.read_text()
     assert not re.search(r"secrets|github\.token|GITHUB_TOKEN", job("scrape")) and "inherit" not in text
     assert set(re.findall(r"secrets\.(\w+)", job("prepare"))) == {"DB_SERVICE_URI"}
     assert set(re.findall(r"secrets\.(\w+)", text.split("jobs:")[0])) == set()
-    assert "contents: write" in job("merge") and ": write" not in re.sub("#.*", "", job("scrape") + job("prepare"))
+    assert set(re.findall(r"secrets\.(\w+)", job("tell"))) == {"DB_SERVICE_URI", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"}
+    assert "contents: write" in job("merge") and ": write" not in job("tell") and ": write" not in re.sub("#.*", "", job("scrape") + job("prepare"))
 
 
 def steps(name):
@@ -906,6 +988,15 @@ def test_which_steps_run_after_a_failure():
     assert COMMIT in broken and FINAL not in broken
     unsaved = merge_steps(save__outcome="failure", rest__outcome="skipped")
     assert COMMIT in unsaved and FINAL not in unsaved and "Publish the first page" not in unsaved
+
+
+def test_the_summary_comes_last_and_knows_every_step_by_name():
+    tell = job("tell")
+    assert "needs: [prepare, scrape, merge]" in tell and "if: ${{ !cancelled() }}" in tell and "actions: read" in tell
+    assert RUN_FILE.read_text().rstrip().endswith("run: python -m radar summary") and not re.search(r"needs:.*tell", RUN_FILE.read_text())
+    assert "GITHUB_OUTPUT" not in tell and "upload-artifact" not in tell
+    names = [re.search(r"name: (.+)", step)[1] for step in steps("merge") if "name: " in step]
+    assert all(names.count(x) == 1 for x in (run_summary.STEP_FIRST, run_summary.STEP_REST, run_summary.STEP_FINAL, run_summary.STEP_MARK))
 
 
 def script(text, name):
