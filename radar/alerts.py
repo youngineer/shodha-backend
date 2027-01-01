@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from . import message, notify
+from .dedupe import once_hidden
 from .util import iso
 
 LOCAL_KEY = "workday-local"  # one entry in the stored warnings for all local-only sources
@@ -51,6 +52,11 @@ class Outbox:
         self.seen, self.first_load_told = doc.get("seen", {}), doc.get("first_load_told")
         if not doc:  # the first run with an outbox: earlier runs have dealt with everything they found
             self.mark([j for j in jobs if j["first_seen"] < iso(now)])
+        last_run = storage.load_doc("state").get("last_run_at")
+        if last_run and not storage.load_doc("separated"):
+            # Once: jobs that a wrong merge hid are on the page now, but they are no news. What came after the last complete run is.
+            hidden = once_hidden(jobs)
+            self.mark([j for j in jobs if j["id"] in hidden and j["first_seen"] <= last_run])
 
     def mark(self, jobs):
         for job in jobs:
@@ -64,6 +70,8 @@ class Outbox:
         self.mark([j for j in self.jobs if _ids(j) & self.seen.keys()])
         oldest = (self.now - timedelta(days=FORGET_DAYS)).date().isoformat()
         self.storage.save_doc("alerts", {"seen": {k: day for k, day in self.seen.items() if day >= oldest}, **({"first_load_told": self.first_load_told} if self.first_load_told else {})})
+        if not self.storage.load_doc("separated"):  # a document of its own, and last: an older version or a stopped run cannot undo the marks
+            self.storage.save_doc("separated", {"at": iso(self.now)})
 
 
 def local_only(entry):

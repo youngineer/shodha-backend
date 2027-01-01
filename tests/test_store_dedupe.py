@@ -179,3 +179,70 @@ def test_workday_tenants_share_one_queue():
     for tenant in "abc":
         http.get(f"https://{tenant}.wd1.myworkdayjobs.com/x")
     assert calls == [0, 3, 6]
+
+
+# Addresses that are not about one job
+
+def board(n, company, title, url, source="a16z", **kw):
+    return job(**{"id": f"{source}:{n}", "source": source, "company": company, "title": title, "url": url, "country": None, "countries": [], "city": None, "locations": [], **kw})
+
+
+def post(n, company, title, url=None, **kw):
+    return board(n, company, title, url or f"https://news.ycombinator.com/item?id={n}", "hackernews", **kw)
+
+
+NEON = post(50338775, "Open Education Applications / Neon", "Senior Frontend Engineer")
+VIVA = post(50340983, "VIVA Finance", "Front-End + Mobile Developer", salary_raw="$150k")
+YC = ("https://account.ycombinator.com/authenticate?continue=https%3A%2F%2Fwww.workatastartup.com%2Fapplication%3Fsignup_job_id%3D{}"
+      "&defaults%5BsignUpActive%5D=true&defaults%5Bwaas_company%5D={}")
+
+
+def test_posts_on_hacker_news_are_told_apart_by_their_id():
+    out = merge([NEON, VIVA])
+    assert [(j["company"], j.get("also"), j.get("salary_raw")) for j in out] == [(NEON["company"], None, None), ("VIVA Finance", None, "$150k")]
+
+
+@pytest.mark.parametrize("first, second", [
+    (board(1, "Comma.ai", "Electronics Engineer", "mailto:work@comma.example"), board(2, "Comma.ai", "Full Stack Developer", "mailto:work@comma.example")),
+    (board(1, "Comma.ai", "Electronics Engineer", "mailto:work1234567@comma.example"), board(2, "Other", "Electronics Engineer", "mailto:work1234567@comma.example")),
+    (board(1, "Biodock", "Fullstack Engineer", YC.format(54450, 1)), board(2, "LootRush", "Senior Software Engineer", YC.format(61022, 2))),
+    (board(1, "Biodock", "Engineer", "https://account.ycombinator.com/authenticate"), board(2, "LootRush", "Engineer", "https://account.ycombinator.com/authenticate")),
+    (board(1, "Salt AI", "Platform Engineer", "https://careers.jobscore.com/apply_flow/applications/go?job_id=bJyeHy7vjerlQ3TKZDmJyz"),
+     board(2, "Salt AI", "DevOps Engineer", "https://careers.jobscore.com/apply_flow/applications/go?job_id=c4W79noKLm-yBqpvMFhTYN")),
+    (board(1, "Kairos", "Full-Stack Engineer", "https://kairos.trade/careers#:~:text=Full%2DStack%20Engineer"),
+     board(2, "Kairos", "Backend Engineer", "https://kairos.trade/careers#:~:text=Backend%20Engineer")),
+    (board(1, "Shizuku AI", "ML Engineer", "https://docs.google.com/forms/d/e/1FAIp/viewform?usp=lp"), board(2, "Shizuku AI", "Software Engineer", "https://docs.google.com/forms/d/e/1FAIp/viewform?usp=lp")),
+    (board(1, "Kairos", "Backend Engineer", "https://kairos.trade/careers"), post(2, "Kairos", "Two senior roles", "https://kairos.trade/careers#jobs")),
+], ids=["email", "email with a number", "YC sign-in", "YC sign-in without a job", "jobscore", "text fragment", "shared form", "careers page on two boards"])
+def test_a_shared_address_does_not_make_two_jobs_one(first, second):
+    assert len(merge([first, second])) == len(merge([second, first])) == 2
+
+
+def test_a_page_for_several_jobs_of_an_employer_needs_the_title():
+    page = "https://imc.example/careers"
+    feed = [job(url=page), job(id="greenhouse-imc:2", title="Software Engineer", url=page)]
+    out = merge([*feed, board(1, "IMC (Sydney)", "Software Engineer", page), board(2, "IMC (Sydney)", "Data Engineer", page)])
+    assert [(j["id"], j.get("also")) for j in out] == [("greenhouse-imc:1", None), ("greenhouse-imc:2", ["a16z:1"]), ("a16z:2", None)]
+
+
+@pytest.mark.parametrize("own, copy", [
+    ("https://imc.example/jobs/12", "https://www.imc.example/jobs/12/application?utm_source=a16z&gh_src=x1"),
+    ("https://imc.example/jobs/12", "https://imc.example/jobs/12/?apply=true&src=hackernews#apply"),
+    ("https://imc.example/job?b=2&id=7", "https://imc.example/job?id=7&b=2&lever-source=x"),
+    ("https://boards.greenhouse.io/imc/jobs/8949325002?gh_jid=8949325002", "https://imc.example/jobs?gh_jid=8949325002&utm_source=x"),
+    ("https://jobs.ashbyhq.com/imc/cf6ba0e9-a750-4ee7-9b0a-8cb519cb7c39", "https://jobs.ashbyhq.com/imc/cf6ba0e9-a750-4ee7-9b0a-8cb519cb7c39/application?utm_source=1kod3"),
+])
+def test_copies_of_one_address_still_merge(own, copy):
+    out = merge([job(url=own), board(1, "IMC Group of Chicago", "Another title", copy)])
+    assert [j.get("also") for j in out] == [["a16z:1"]]
+
+
+def test_the_monthly_post_of_an_employer_still_merges():
+    url = "https://jobs.ashbyhq.com/oscilar?utm_source=HackerNews"
+    assert len(merge([post(1, "Oscilar", "Staff Engineers, PM", url), post(2, "Oscilar", "VP Engineering, Staff Engineers", url)])) == 1
+    assert len(merge([post(1, "Oscilar", "Staff Engineer"), post(2, "Oscilar", "Staff Engineer")])) == 1  # without a link, by title
+
+
+def test_numbers_in_tracking_do_not_identify_a_job():
+    a, b = (board(n, name, "Engineer", f"https://{name}.example/hiring?utm_content=50828100") for n, name in enumerate(("one", "two")))
+    assert len(merge([a, b])) == 2

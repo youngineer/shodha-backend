@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from . import classify as c
 from . import alerts, boards, curl, enrich, notify, pay, stats, timing, trends, vectors, workmode, worth
-from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, listing_keys, merge, merge_closed, norm_company
+from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, Listings, merge, merge_closed, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
@@ -653,8 +653,8 @@ def open_jobs(storage, settings, now):
     trends_ids = {company_id(x) for x in companies if x.get("trends_only")}
     trends_names = {norm_company(x["name"]) for x in companies if x.get("trends_only")}
     jobs = [j for j in storage.open_jobs() if j["id"].split(":", 1)[0] in configured and not c.is_excluded(j["title"])]
-    gone = set().union(*(listing_keys(j) for j in storage.closed_jobs(iso(now - timedelta(days=60))) if j["source"] not in AGGREGATORS))
-    merged = [j for j in merge(jobs) if j["source"] not in AGGREGATORS or not listing_keys(j) & gone]
+    gone = Listings(j for j in storage.closed_jobs(iso(now - timedelta(days=60))) if j["source"] not in AGGREGATORS)
+    merged = [j for j in merge(jobs) if j["source"] not in AGGREGATORS or not gone.linked(j)]
     oldest = iso(now - timedelta(days=settings["for_me"]["max_age_days"]))
     quiet = alerts.flag_stale(storage.load_doc("health").get("sources", {}), settings, now)
     for job in merged:
