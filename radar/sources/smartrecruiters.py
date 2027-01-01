@@ -3,7 +3,9 @@
 On 24 December 2026 the API host's robots.txt allowed only LinkedIn, so Http refuses these requests.
 This adapter starts working by itself if that changes.
 """
+from ..http import FetchError
 from ..util import html_to_text
+from .listing import Listing
 
 PAGE = 100
 SECTIONS = ("companyDescription", "jobDescription", "qualifications", "additionalInformation")
@@ -22,7 +24,9 @@ def fetch(company, http, config):
     jobs, offset = {}, 0
     for _ in range(config["max_pages"]):
         data = http.get(f"{_base(company)}?limit={PAGE}&offset={offset}")
-        items = data.get("content") or []
+        if not isinstance(data, dict) or not isinstance(data.get("content"), list):
+            raise FetchError(f"{company['name']}: SmartRecruiters' list has an unexpected shape")
+        items = data["content"]
         for item in items:
             place, country = _place(item.get("location") or {})
             jobs[str(item["id"])] = {
@@ -38,7 +42,7 @@ def fetch(company, http, config):
             }
         offset += len(items)
         if not items or offset >= int(data.get("totalFound") or 0):
-            return list(jobs.values()), True
+            return Listing(list(jobs.values()), True, None if jobs else int(data.get("totalFound") or 0))
     return list(jobs.values()), False
 
 

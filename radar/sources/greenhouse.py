@@ -1,5 +1,6 @@
 import re
 
+from ..http import FetchError
 from ..pay import NONE, make, period_of
 from ..util import html_to_text
 from ..workmode import normalise
@@ -30,6 +31,8 @@ def _pay(ranges):
 
 def fetch(company, http, config=None):
     data = http.get(f"https://boards-api.greenhouse.io/v1/boards/{company['slug']}/jobs?content=true&pay_transparency=true")
+    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+        raise FetchError(f"{company['name']}: Greenhouse's feed has an unexpected shape")
     jobs = []
     for item in data["jobs"]:
         location = (item.get("location") or {}).get("name") or ""

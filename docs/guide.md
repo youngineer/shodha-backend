@@ -423,11 +423,13 @@ To read one employer from your own computer, run `python -m radar run --only eig
 - **A job board's copy** (a16z, TokyoDev, Hacker News, JSearch) is merged on the same posting number or address, or when company, title and place are the same and both were up at the same time.
 - **Addresses** are compared with everything that may tell jobs apart, such as `?id=` or `#:~:text=`. Only known tracking, such as `utm_source`, is left out. An email address never counts. Two job boards with one address must also name the same company and title, because forms and careers pages serve several jobs. Two Hacker News posts of one company with one address are its monthly post.
 - The page shows one entry, and the employer's own listing wins. Every copy stays in the database.
+- **Feeds that are no longer read:** `config/retired_listings.json` names their listings, each with the one that replaced it. They are closed but kept, and count neither as closed jobs nor in Market trends. To undo it, take a listing out of the file.
 
 ## When a source cannot be read
 
 - A failed, waiting or incomplete check never closes a job and never counts as zero jobs. The last known jobs stay, and the page shows the last complete check.
-- A list that is shorter than the total the site reports, or suddenly empty, is marked incomplete. A sudden drop is believed after 7 days.
+- A list that is shorter than the total the site reports, or suddenly empty, is marked incomplete. A sudden drop is believed after 7 days. A board with fewer than 10 jobs is believed to be empty after 2 days, if every check in that time returned a valid empty list. An error or an unreadable answer starts the 2 days again. Boards whose feed is also empty when the employer has left the platform, such as Workable or Breezy, and SAP SuccessFactors sitemaps still wait 7 days.
+- **Careers@Gov** is asked once a day while it refuses us, and on every run again once it answers. Runs in between count it as waiting, neither checked nor failed. Its jobs close when their closing date has passed in Singapore, also while the site cannot be read. See `careersgov` in `config/settings.json`.
 - After 48 hours without a complete check, one Telegram message names every such source. It repeats after 7 days. Workday sources count after 5 days and get one line together, saying that a local run is due, at most once a week. See `staleness` in `config/settings.json`.
 - A new job counts as sent only when Telegram has taken the message. The rest wait for the next run, so a backlog arrives in parts, each job once.
 

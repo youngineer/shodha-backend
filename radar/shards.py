@@ -51,7 +51,7 @@ GRACE_SECONDS = 180  # after the time budget a company that was started may go o
 # The only fields that leave the database. "ai", "fit" and everything about applications stay there.
 JOB_FIELDS = ("title", "list_title", "url", "path", "posted_at", "first_seen", "last_seen", "closed_at", "desc_complete", "version", "text_hash")
 COMPANY_FIELDS = ("jobs", "skipped", "skipped_version")
-HEALTH_FIELDS = ("name", "source", "status", "listed", "reported", "open_jobs", "drop_since", "last_success", "checked_at", "tried_at", "tracked_since")
+HEALTH_FIELDS = ("name", "source", "status", "listed", "reported", "open_jobs", "drop_since", "empty_since", "refused_since", "last_success", "checked_at", "tried_at", "tracked_since")
 HOST_FIELDS = ("challenges", "next_try", "last_challenge", "robots", "robots_at")
 FEED_FIELDS = ("checked", "name", "source", "slug", "instance", "investors", "batch", "about", "company_type")
 
@@ -456,6 +456,8 @@ def merge_shard(storage, settings, now, books, name, roster, lines, texts):
             if not line:
                 count("waiting" if ended else "lost", company)
         if not line:
+            if cid in tapes or not ended:  # it may have been asked, and nobody knows what it said
+                previous = {k: v for k, v in previous.items() if k != "empty_since"}
             note = "time budget used, next run continues" if ended else "its part of the run did not finish, the next run continues"
             books.sources[cid] = {**previous, "status": "deferred", "note": note, "name": company["name"], "source": company["source"]}
             cool(company)  # it may have been refused just before the machine stopped
@@ -469,6 +471,7 @@ def merge_shard(storage, settings, now, books, name, roster, lines, texts):
                 cool(company)
         except StorageError as exc:  # one posting the database refuses must not cost the other employers their results
             entry = {**previous, "name": company["name"], "source": company["source"], "status": "failed", "note": redact(exc), "tried_at": iso(now)}
+            entry.pop("empty_since", None)
             try:
                 cool(company)  # a refusal by the site counts even when its jobs could not be saved
             except StorageError as again:
@@ -662,6 +665,7 @@ def merge_page(state_dir, results_dir, dry_run=False):
         storage.save_doc("health", {**books.saved, "sources": books.sources, "features": books.features, "boards": board_health})
         (Path(state_dir) / TEXTS).write_bytes(gzip.compress(json.dumps({"version": VERSION, "run_at": plan["run_at"], "texts": texts}).encode(), 1))
         with timing.phase("build the page", storage):
+            pipeline.close_by_date(storage, settings, now)
             jobs = pipeline.publish(storage, settings, now)
         pipeline.log(f"First page: {len(jobs)} open jobs. The model, the searches and the messages come next.")
 

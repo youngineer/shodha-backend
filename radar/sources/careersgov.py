@@ -5,12 +5,14 @@ Job pages answered 403 to this client that day, so they are not requested. The t
 """
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from ..http import FetchError
 from .listing import Listing
 
 HOME = "https://jobs.careers.gov.sg/"
+SINGAPORE = timezone(timedelta(hours=8))
+_CLOSES = re.compile(r"^Closes: (\d{4}-\d\d-\d\d)$", re.M)
 _CHUNK = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', re.S)
 
 
@@ -22,11 +24,22 @@ def home(company):
     return HOME
 
 
-def _day(ms):
+def _day(ms, zone=timezone.utc):
     try:
-        return datetime.fromtimestamp(ms / 1000, timezone.utc).strftime("%Y-%m-%d")
+        return datetime.fromtimestamp(ms / 1000, zone).strftime("%Y-%m-%d")
     except (TypeError, ValueError, OverflowError, OSError):
         return None
+
+
+def _last_day(ms):
+    """The last day in Singapore on which one can apply. A job that closes at midnight is open until the end of the day before."""
+    return _day(ms - 1, SINGAPORE) if isinstance(ms, (int, float)) else None
+
+
+def closed_by_date(job, now):
+    """Whether the closing date that the list gave for a saved job has passed in Singapore."""
+    last = _CLOSES.search(job.get("excerpt") or "")
+    return bool(last) and last[1] < now.astimezone(SINGAPORE).strftime("%Y-%m-%d")
 
 
 def _said(value):
@@ -41,7 +54,7 @@ def _years(levels):
 
 
 def _job(item):
-    closes = _day(item.get("closingTimestamp"))
+    closes = _last_day(item.get("closingTimestamp"))
     lines = [f"Agency: {item['agency']}", _said(item.get("department")) and f"Department: {item['department']}",
              _said(item.get("employmentType")) and f"Employment: {item['employmentType']}",
              _years(item.get("experienceLevels")),

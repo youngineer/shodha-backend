@@ -18,7 +18,7 @@ from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, Listings, merge, merge_closed
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
-from .sources import ADAPTERS, LISTED_IN_STEPS, a16z, api_url, company_id, jsearch, platforms
+from .sources import ADAPTERS, LISTED_IN_STEPS, a16z, api_url, careersgov, company_id, jsearch, platforms
 from .startups import belongs, feeds_in, find_feeds
 from .storage import JsonStorage, StorageError, open_storage
 from .lease import only_run
@@ -36,6 +36,7 @@ SITE_OUT = ROOT / "_site"
 MIN_FULL_DESCRIPTION = 200
 RUNS_SHOWN = 120
 FIRST_LOAD_DAYS = 30  # how long a list that was cut off on its first reading may still bring in old postings
+NO_PROOF_OF_EMPTY = ("successfactors",)  # a sitemap that names other pages but no job may have changed its format
 REFUSED = (403, 405, 429)  # what a site answers when it is us it does not want
 NEW_DAYS = 14  # texts of postings younger than this come before any backlog
 SEARCHED = ("google", "jsearch", "tokyodev")  # a job can drop out of these lists while it is still open
@@ -145,14 +146,21 @@ def queue_text(texts, record, title, description):
         texts[record["id"]] = description
 
 
-def _doubt(company, listed, reported, was, open_now, settings, now):
-    """Why a list that arrived without an error should still not be taken at its word, or an empty text."""
+def _doubt(company, listed, reported, was, open_now, settings, now, empty_since=None):
+    """Why a list that arrived without an error should still not be taken at its word, or an empty text.
+
+    empty_since: since when every check has returned a valid empty list, see update_company.
+    """
     if too_few(listed, reported):
         return f"the site says {reported} jobs but listed {listed}"
-    before = was.get("listed") or 0
-    waited = was.get("drop_since") and was["drop_since"] < iso(now - timedelta(days=settings["staleness"]["believe_drop_after_days"]))
+    before, rules = was.get("listed") or 0, settings["staleness"]
+    days = rules["believe_drop_after_days"]
+    waited = was.get("drop_since") and was["drop_since"] < iso(now - timedelta(days=days))
+    if not waited and empty_since and max(before, open_now) < rules["small_board_below"]:
+        days = rules["believe_empty_small_board_after_days"]
+        waited = empty_since <= iso(now - timedelta(days=days))
     if (listed == 0 and open_now or before >= 10 and listed < before * 0.3) and not waited:
-        return f"only {listed} jobs listed after {max(before, open_now)} before. The old ones are kept until this has lasted {settings['staleness']['believe_drop_after_days']} days"
+        return f"only {listed} jobs listed after {max(before, open_now)} before. The old ones are kept until this has lasted {days} days"
     if listed == 0 and not before and not was.get("drop_since") and not company.get("investors"):
         return "the board is empty and never had a job, so its address may be out of date"
     return ""
@@ -202,7 +210,9 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
     raws, complete = listing
     recent_only = getattr(listing, "recent_only", False)
     was, partial = was or {}, getattr(listing, "partial", False)
-    doubt = "" if recent_only or partial else _doubt(company, len(raws), getattr(listing, "reported", None), was, sum(not j.get("closed_at") for j in store.jobs.values()), settings, now)
+    # Any other outcome, also an error, leaves this out of the entry, so the wait starts again.
+    empty_since = (was.get("empty_since") or iso(now)) if not raws and complete and source not in NO_PROOF_OF_EMPTY and not recent_only and not partial and not getattr(listing, "reported", None) else None
+    doubt = "" if recent_only or partial else _doubt(company, len(raws), getattr(listing, "reported", None), was, sum(not j.get("closed_at") for j in store.jobs.values()), settings, now, empty_since)
     seen = {r["ext_id"]: r for r in raws}
     waiting = []
     listed_only = {k: r for k, r in seen.items() if not r["description"] and not r.get("irrelevant")} if hasattr(adapter, "describe") else {}
@@ -239,6 +249,8 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
              "open_jobs": sum(not j.get("closed_at") for j in store.jobs.values()), "new_jobs": len(store.jobs.keys() - before), "note": note}
     if doubt or not raws and was.get("drop_since"):  # a drop that is believed stays believed while the list is empty
         entry["drop_since"] = was.get("drop_since") or iso(now)
+    if empty_since:
+        entry["empty_since"] = empty_since
     return entry
 
 
@@ -381,12 +393,23 @@ def _run_company(storage, company, http, settings, now, deadline, health, texts=
                  "last_success": previous.get("last_success"), "listed": previous.get("listed"), "reported": previous.get("reported"),
                  "open_jobs": previous.get("open_jobs") if previous.get("last_success") or previous.get("open_jobs") else None,
                  **({"drop_since": previous["drop_since"]} if previous.get("drop_since") else {})}
+        if refused := previous.get("refused_since") or (iso(now) if getattr(exc, "status", None) in REFUSED else None):
+            entry["refused_since"] = refused  # until the site answers again, whatever goes wrong in between
     entry["tried_at"], entry["tracked_since"] = iso(now), previous.get("tracked_since") or iso(now)
     # A postponed company keeps its old date, so it stays at the front of the queue.
     checked = previous.get("checked_at") if entry["status"] == "deferred" else iso(now)
     entry.update(name=company["name"], source=company["source"], checked_at=checked, seconds=round(time.monotonic() - started, 1))
     log(f"{entry['status']:9}{company['name']} ({company['source']}): {_known(entry)}, {entry['seconds']}s {entry['note']}")
     return cid, entry
+
+
+def resting(company, settings, now, health):
+    """When a site that refuses us is asked again, or None when it may be asked now. Only for sources with `daily_while_refused`."""
+    entry = health.get(company_id(company), {})
+    if not entry.get("refused_since") or not settings.get(company["source"], {}).get("daily_while_refused"):
+        return None
+    until = iso(parse_time(entry["tried_at"]) + timedelta(hours=settings["schedule"]["min_hours_daily"]))
+    return until if until > iso(now) else None
 
 
 def due_companies(companies, settings, now, health):
@@ -562,6 +585,44 @@ def fetch_boards(storage, settings, now, companies, enabled=True, before=(), rea
         except Exception as exc:  # it is an extra, the next run tries again
             log(f"Employers met on job boards were not looked up ({type(exc).__name__}).")
     return entries
+
+
+def retire(storage, now, configured):
+    """Close the listings named in config/retired_listings.json, whose feed is no longer read. They are kept, and marked, so nothing counts them as closed jobs.
+
+    A listing that is taken out of the file, or whose feed is read again, is opened again. Returns how many changed.
+    """
+    changed = 0
+    for cid, feed in load_config("retired_listings.json").get("feeds", {}).items():
+        names = {} if cid in configured else feed["listings"]
+        saved, before = storage.load_company(cid), changed
+        for ext_id, job in saved.get("jobs", {}).items():
+            if ext_id in names and not job.get("closed_at"):
+                job["closed_at"], job["retired"] = iso(now), True
+            elif ext_id not in names and job.pop("retired", None):
+                job["closed_at"] = None
+            else:
+                continue
+            changed += 1
+        if changed > before:
+            storage.save_company(cid, saved)
+    if changed:
+        log(f"{changed} listings of feeds that are no longer read were closed or opened again")
+    return changed
+
+
+def close_by_date(storage, settings, now):
+    """Close the jobs whose closing date has passed, for sources with `close_after_closing_date`. The date alone decides, so it works while the site is down."""
+    if not settings.get("careersgov", {}).get("close_after_closing_date"):
+        return 0
+    store = CompanyStore(storage, "careersgov-careersgov")
+    over = [j for j in store.jobs.values() if not j.get("closed_at") and careersgov.closed_by_date(j, now)]
+    for job in over:  # a job the site still lists keeps the time at which it was first closed
+        job["closed_at"] = job["date_passed_at"] = job.get("date_passed_at") or iso(now)
+    if over:
+        store.save(store.skipped_version)
+        log(f"Careers@Gov: {len(over)} jobs are past their closing date")
+    return len(over)
 
 
 def discover_employers(storage, settings, now, known):
@@ -851,8 +912,10 @@ class Books:
         """Note which employers are left alone until a later time. cooling: {company id: that time}."""
         for company in self.known:
             if until := cooling.get(cid := company_id(company)):
+                since = self.sources.get(cid, {}).get("refused_since")
+                why = f"has refused us since {since}, asked once a day" if since else "asked us to wait with a bot challenge"
                 self.sources[cid] = {**self.sources.get(cid, {}), "name": company["name"], "source": company["source"], "status": "deferred", "seconds": 0,
-                                     "note": f"asked us to wait with a bot challenge, next try after {until}"}
+                                     "note": f"{why}, next try after {until}"}
                 log(f"waiting  {company['name']}: next try after {until}")
 
     def save_sources(self, storage):
@@ -867,6 +930,7 @@ def choose(companies, settings, now, sources, tenants, only=None, everything=Fal
     companies = [x for x in companies if x["source"] != "workday"]
     due, cooling = workday_due(slow, settings, now, sources, tenants, everything or only is not None)
     if only is None and not everything:
+        cooling.update({company_id(x): until for x in companies if (until := resting(x, settings, now, sources))})
         companies = due_companies(companies, settings, now, sources)
     for company in companies:
         if company["source"] in LISTED_IN_STEPS and (until := tenants.next_try(urlsplit(api_url(company)).hostname)):
@@ -926,6 +990,8 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     gemini = Gemini(settings["gemini"], storage, timeout)
     with timing.phase("list the jobs", storage):
         close_unseen(storage, settings, (features.get("jsearch") or {}).get("last_success"))
+        close_by_date(storage, settings, now)
+        retire(storage, now, sources)
         jobs = open_jobs(storage, settings, now)
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:
