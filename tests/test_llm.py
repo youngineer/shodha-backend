@@ -177,6 +177,41 @@ def test_scattered_failures_do_not_stop_the_reading_but_three_in_a_row_do(make):
     assert not done and len(calls) == 9 and "503" in note
 
 
+def outcome_of(g, count=2 * 12, usage=None):
+    g.usage, outcome = usage or {}, {}  # the clients of one test share their saved counters
+    done, _ = enrich.run([(job(n), "Design FPGA logic.") for n in range(count)], g, SETTINGS, NOW, log=lambda m: None, outcome=outcome)
+    return len(done), outcome
+
+
+def test_an_error_is_told_apart_from_a_used_up_allowance(make):
+    good = lambda url, body: Reply({"jobs": [{"n": 1, "track": "FPGA/RTL"}]})  # noqa: E731
+    assert outcome_of(make(good)[0]) == (2, {"failed": False, "out_of_quota": False})
+    for broken in (Reply("busy", 503), Reply("bad key", 403), Reply("not json")):
+        assert outcome_of(make(broken)[0]) == (0, {"failed": True, "out_of_quota": False})
+    assert outcome_of(make(Reply('{"error": {"message": "quota, per day"}}', 429))[0]) == (0, {"failed": False, "out_of_quota": True})
+    turn = iter([Reply("bad", 400)] + [Reply({"jobs": [{"n": 1, "track": "FPGA/RTL"}]})] * 9)
+    assert outcome_of(make(lambda url, body: next(turn))[0], 3 * 12) == (2, {"failed": False, "out_of_quota": False})  # one bad batch
+
+
+def test_only_the_allowance_of_the_day_counts_as_out_of_quota(make):
+    good = lambda url, body: Reply({"jobs": [{"n": 1, "track": "FPGA/RTL"}]})  # noqa: E731
+    limits = SETTINGS["gemini"]["jobs"]
+    g, _ = make(good)
+    g.sent[limits["model"]] = limits["requests_per_run"] - 1
+    assert outcome_of(g) == (0, {"failed": False, "out_of_quota": False})  # the rest waits for the next run, as on any busy day
+    g, _ = make(good)
+    assert outcome_of(g, usage={g._today(): {limits["model"]: limits["requests_per_day"] - 1}}) == (0, {"failed": False, "out_of_quota": True})
+
+
+def test_an_overview_is_out_of_quota_only_if_both_models_are(make):
+    limited, bad = Reply('{"error": {"message": "quota, per day"}}', 429), Reply("bad", 400)
+    for first, second, expected in ((limited, limited, True), (limited, bad, False), (bad, limited, False)):
+        g, _ = make(lambda url, body, a=first, b=second: a if "helium" in url else b)
+        g.usage = {}
+        _, health = trends.write_overview(g, stats(), {}, NOW, fresh=1, log=lambda m: None)
+        assert health["status"] == "failed" and health.get("out_of_quota", False) is expected
+
+
 def test_ai_gateway_routes_and_sends_headers(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct-42")

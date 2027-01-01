@@ -20,7 +20,7 @@ from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
 from .sources import ADAPTERS, LISTED_IN_STEPS, a16z, api_url, company_id, jsearch, platforms
 from .startups import belongs, feeds_in, find_feeds
-from .storage import JsonStorage, open_storage
+from .storage import JsonStorage, StorageError, open_storage
 from .lease import only_run
 from .sources.listing import too_few
 from .sources.workday import site_url
@@ -498,6 +498,8 @@ def fetch_jsearch(storage, settings, now, enabled=True, texts=None):
                 store.jobs[raw["ext_id"]] = record
         store.save(c.CLASSIFIER_VERSION)
         entry["open_jobs"] = sum(not j.get("closed_at") for j in store.jobs.values())
+    except StorageError:  # not JSearch's fault, and nothing else could be saved either
+        raise
     except Exception as exc:
         entry = {"status": "failed", "note": type(exc).__name__}
     quota = jsearch.Quota(state, settings["jsearch"]["daily_cap"], settings["jsearch"]["monthly_cap"], 0, lambda: None, now.date())
@@ -617,7 +619,8 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
     """Let the small model read new postings and save what it found with the jobs. Returns (health entry, whether any job was saved)."""
     if not gemini.key:
         return {"status": "skipped", "note": "GEMINI_API_KEY is not set"}, False
-    readings, note = enrich.run([(j, texts[j["id"]]) for j in jobs if j["id"] in texts], gemini, settings, now, log)
+    outcome = {}
+    readings, note = enrich.run([(j, texts[j["id"]]) for j in jobs if j["id"] in texts], gemini, settings, now, log, outcome)
     by_company = {}
     for job_id, reading in readings.items():
         by_company.setdefault(job_id.split(":", 1)[0], {})[job_id] = reading
@@ -628,7 +631,7 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
                 job["ai"] = items[job["id"]]
                 enrich.apply(job)
         store.save(c.CLASSIFIER_VERSION)
-    return {"status": "failed" if texts and not readings and "HTTP" in note else "ok", "note": note}, bool(readings)
+    return {"status": "failed" if outcome.get("failed") else "ok", "note": note, **({"out_of_quota": True} if outcome.get("out_of_quota") else {})}, bool(readings)
 
 
 def keep_unread(storage, jobs, texts):
@@ -793,18 +796,24 @@ def publish(storage, settings, now, jobs=None, failed=None, closed=None):
 
 def _tell(storage, jobs, stale, settings, first_run, timeout, now):
     """Send what no message has carried yet, and warn about sources that went quiet, unless `stale` is None. Returns (health entry, jobs waiting to be sent)."""
-    outbox, shown = alerts.Outbox(storage, jobs, now, settings["telegram"]["first_load_days"]), []
+    outbox, shown, problems = alerts.Outbox(storage, jobs, now, settings["telegram"]["first_load_days"]), [], []
+
+    def send(text, settings):
+        problems.append(notify.send_text(text, settings))
+        return problems[-1]
     fresh = outbox.pending()
     entry = notify.telegram(fresh, jobs, settings, first_run, timeout, storage, now, shown=shown)
     outbox.mark(fresh if first_run or entry["status"] == "skipped" else shown)
     outbox.save()
     if entry["status"] != "skipped":
-        loaded = "" if first_run or outbox.first_load_told == iso(now) else alerts.tell_first_load(jobs, settings, now)
+        loaded = "" if first_run or outbox.first_load_told == iso(now) else alerts.tell_first_load(jobs, settings, now, send)
         if loaded:  # a merge that is repeated has the time of the first attempt, and must not say it twice
             outbox.first_load_told = iso(now)
             outbox.save()
-        warning = alerts.warn_stale(storage, stale, settings, now) if stale is not None else ""
+        warning = alerts.warn_stale(storage, stale, settings, now, send) if stale is not None else ""
         entry["note"] = ". ".join(p for p in (entry["note"], loaded, warning) if p)
+        if any(problems):
+            entry["status"] = "failed"
     return entry, fresh
 
 
@@ -893,8 +902,23 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
     finish(storage, settings, now, books, board_health, texts, use_notify, use_gemini, only_workday, force_overview, dry_run)
 
 
+def _attempt(name, work, otherwise):
+    """Run a part that talks to an outside service. An error nobody expected there fails that part only, unless it is the database."""
+    try:
+        return work()
+    except StorageError:
+        raise
+    except Exception as exc:
+        log(f"{name} stopped with an error ({type(exc).__name__}).")
+        return otherwise({"status": "failed", "note": type(exc).__name__})
+
+
 def finish(storage, settings, now, books, board_health, texts, use_notify=True, use_gemini=True, only_workday=False, force_overview=False, dry_run=False):
-    """Everything after the reading: the model, the trends, the messages and the page. Returns the names of the parts that failed."""
+    """Everything after the reading: the model, the trends, the messages and the page.
+
+    Returns the names of the parts that failed, and of those that only ran out of quota. Neither stops the others. A database that
+    fails is raised.
+    """
     saved, sources, features, state, first_run = books.saved, books.sources, books.features, books.state, books.first_run
     storage.save_doc("health", {**saved, "sources": sources, "features": features, "boards": board_health})  # what was checked counts even if the rest fails
 
@@ -906,7 +930,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:
         with timing.phase("Gemini", storage) as notes:
-            features["enrichment"], saved_readings = read_with_model(storage, gemini, jobs, texts, settings, now)
+            features["enrichment"], saved_readings = _attempt("Gemini", lambda: read_with_model(storage, gemini, jobs, texts, settings, now), lambda bad: (bad, True))
             notes += [f"{sum(gemini.sent.values())} requests", f"{sum(j['id'] in texts for j in jobs)} postings queued"]
         if saved_readings:
             with timing.phase("list the jobs again", storage):
@@ -923,7 +947,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     insights = storage.load_doc("insights")
     if use_gemini:
         with timing.phase("overview", storage):
-            insights, features["gemini"] = trends.write_overview(gemini, figures, insights, now, added, force_overview, log)
+            insights, features["gemini"] = _attempt("The overview", lambda: trends.write_overview(gemini, figures, insights, now, added, force_overview, log), lambda bad: (insights, bad))
             storage.save_doc("insights", insights)
         if gemini.key:
             log(f"Gemini use. {gemini.report()}")
@@ -935,14 +959,17 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
                                 **({"overviews": insights["overviews"]} if insights.get("generated_at") == iso(now) else {})})
     stale = alerts.flag_stale(sources, settings, now)
     with timing.phase("Telegram", storage):
-        features["telegram"], fresh = _tell(storage, jobs, stale, settings, first_run, timeout, now) if use_notify and not dry_run else (skipped, [])
+        features["telegram"], fresh = (skipped, []) if not use_notify or dry_run else _attempt(
+            "Telegram", lambda: _tell(storage, jobs, stale, settings, first_run, timeout, now), lambda bad: (bad, []))
     with timing.phase("vectors", storage) as notes:
-        features["vectors"] = vectors.sync_vectors(storage, jobs, log=log) if not dry_run else skipped
+        features["vectors"] = skipped if dry_run else _attempt("Vectors", lambda: vectors.sync_vectors(storage, jobs, log=log), lambda bad: bad)
         notes.append(f"{features['vectors'].get('upserted', 0)} jobs sent")
 
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features, "boards": board_health})
     storage.save_doc("state", state)
     failed = [name for name in ("jsearch", "enrichment", "gemini", "telegram", "vectors") if (features.get(name) or {}).get("status") == "failed"]
+    out_of_quota = [name for name in ("enrichment", "gemini") if features[name].get("out_of_quota")]
+    failed = [name for name in failed if name not in out_of_quota or name == "enrichment"]  # its status is "failed" only after real errors
     with timing.phase("build the page", storage):
         publish(storage, settings, now, jobs, failed, closed)
     if storage.name == "Postgres" and os.environ.get("GITHUB_ACTIONS"):
@@ -955,4 +982,4 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
         log("Workday sources are due for a local run.")
     log(f"Done: {len(jobs)} open jobs, {added} new, {sum(j['for_me'] for j in jobs)} for you, {len(fresh)} not sent before. Telegram: {features['telegram']['note']}. "
         f"Postings read: {features['enrichment']['note']}. Overview: {features['gemini']['note']}. Not ok: {', '.join(bad) or 'none'}")
-    return failed
+    return failed, [name for name in out_of_quota if name not in failed]

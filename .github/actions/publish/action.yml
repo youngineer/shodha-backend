@@ -15,6 +15,10 @@ runs:
         ACCOUNT: ${{ inputs.account-id }}
         PASSWORD: ${{ inputs.login-password }}
       run: |
+        if [ -e "$RUNNER_TEMP/not-private" ]; then
+          echo "::error::Not published again, because the page published earlier in this job did not pass the privacy check."
+          exit 1
+        fi
         [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ] && [ "${#PASSWORD}" -ge 12 ] && exit 0
         echo "::error::The page was not published. Add the secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and LOGIN_PASSWORD (12 characters or more), see docs/guide.md. The collected jobs are saved."
         exit 1
@@ -39,6 +43,7 @@ runs:
     - name: Check that it is private
       shell: bash
       run: |
+        touch "$RUNNER_TEMP/not-private" # removed when everything passed, so a second page of the same job is not published after a failure
         url="$(jq -r 'select(.type == "deploy") | .targets[]?' "$RUNNER_TEMP/deploy.ndjson" | head -1)"
         case "$url" in https://*) ;; *) url="https://$url" ;; esac
         # The last two are application data, so there anything but 401 stops the run. 000 means no answer at all, which leaks nothing.
@@ -52,3 +57,4 @@ runs:
           esac
           if [ "$status" != 401 ]; then echo "::warning::Could not check $path, got $status instead of 401"; fi
         done
+        rm "$RUNNER_TEMP/not-private"
