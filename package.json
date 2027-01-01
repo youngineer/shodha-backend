@@ -4,7 +4,7 @@
   "type": "module",
   "engines": { "node": ">=22.19" },
   "scripts": {
-    "test": "node --test worker/ tests/",
+    "test": "node --test worker/ tests/ clock/",
     "dev": "wrangler dev"
   },
   "devDependencies": { "wrangler": "4.177.0" }

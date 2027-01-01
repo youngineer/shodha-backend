@@ -1,0 +1,13 @@
+// Starts Job Radar on time. See "Set up the clock" in docs/guide.md. Deployed by hand, not by a run.
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "shodha-clock",
+	"main": "index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": false, // no public address: only the cron below can start it
+	"preview_urls": false,
+	"send_metrics": false,
+	"observability": { "enabled": true },
+	"triggers": { "crons": ["17 */6 * * *"] }, // UTC. The same times are in clock/start.js and radar/local.py
+	"vars": { "REPO": "youngineer/shodha-backend" }
+}

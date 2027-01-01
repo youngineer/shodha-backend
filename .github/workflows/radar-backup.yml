@@ -1,0 +1,31 @@
+# Cloudflare starts Job Radar, see clock/. This looks 45 minutes later whether that worked, and starts it if not. GitHub can be hours late with it.
+name: Job Radar backup
+
+on:
+  schedule:
+    - cron: "2 1,7,13,19 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: job-radar-backup # not job-radar: waiting there could cancel a run that is queued
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write # start radar.yml
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Start Job Radar if this slot has no run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node clock/backup.js

@@ -182,8 +182,8 @@ def test_a_terminal_line_is_rewritten_in_place():
     assert out.getvalue().endswith("\r\033[K[ 3/12] SiFive    13 jobs    2 new  partial    41s  why\n")
 
 
-def test_the_time_of_the_next_main_run_matches_the_workflow():
-    cron = re.search(r'cron: "(\d+) \*/(\d+) \* \* \*"', (ROOT / ".github/workflows/radar.yml").read_text())
+def test_the_time_of_the_next_main_run_matches_the_clock():
+    cron = re.search(r'"crons": \["(\d+) \*/(\d+) \* \* \*"\]', (ROOT / "clock/wrangler.jsonc").read_text())
     assert (int(cron[1]), int(cron[2])) == (local.MAIN_RUN_MINUTE, local.MAIN_RUN_HOURS)
     at = lambda h, m: datetime(2026, 12, 31, h, m, tzinfo=timezone.utc)  # noqa: E731
     assert local.next_main_run(at(6, 16)) == at(6, 17) and local.next_main_run(at(6, 17)) == at(12, 17)

@@ -1042,8 +1042,8 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     if facts is not None:
         facts.update(jobs=jobs, features=features, sources=sources, boards=board_health, stale=stale, gemini=gemini)
     if storage.name == "Postgres" and os.environ.get("GITHUB_ACTIONS"):
-        # The data is in the database. This small file gives each scheduled run something to commit, which keeps the schedule
-        # alive. Local runs leave it alone, so they never get in the way of git pull.
+        # The data is in the database. This small file gives each run something to commit, which keeps the schedule
+        # of radar-backup.yml alive. Local runs leave it alone, so they never get in the way of git pull.
         save_json(DATA / "last_run.json", {"finished": iso(now), "open_jobs": len(jobs), "for_me": sum(j["for_me"] for j in jobs)})
     # Workday employers are read by hand, so the main run does not list them as failures of its own.
     bad = [f"{s['name']} ({s['status']})" for s in sources.values() if s["status"] != "ok" and (only_workday or not alerts.local_only(s))]

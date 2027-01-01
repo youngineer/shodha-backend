@@ -19,7 +19,7 @@ from .tenants import Tenants
 from .util import ROOT, load_config, now_utc, redact
 
 VPN_HINT = "Hint: an active VPN exit node may be triggering Cloudflare. Retry without the VPN or on another exit. If no VPN is on, wait a few hours."
-MAIN_RUN_HOURS, MAIN_RUN_MINUTE = 6, 17  # the schedule in .github/workflows/radar.yml, in UTC
+MAIN_RUN_HOURS, MAIN_RUN_MINUTE = 6, 17  # the cron in clock/wrangler.jsonc, in UTC
 LEASE_CHECK_SECONDS = 60
 
 
@@ -214,7 +214,7 @@ def run(limit=None, only=None, notify=True, publish=False, ignore_cooldown=True,
         print(publish_page())
     else:
         start = next_main_run(now_utc()).astimezone()
-        print(f"The page shows new jobs after the next main run on GitHub. It is due at {start:%H:%M on %A}, and GitHub often starts it late.")
+        print(f"The page shows new jobs after the next main run on GitHub. It is due at {start:%H:%M on %A}.")
 
 
 def _run(storage, settings, chosen, limit, notify, ignore_cooldown, session):

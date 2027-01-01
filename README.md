@@ -1,6 +1,6 @@
 # 🌿 śōdha
 
-A personal job radar for hardware and software roles. It reads the public job feeds of employers, sorts and scores the postings, publishes a private page and sends new matches to Telegram. GitHub Actions runs it on a schedule, except for Workday employers, which you read with a local command. A Cloudflare Worker serves the page behind a password.
+A personal job radar for hardware and software roles. It reads the public job feeds of employers, sorts and scores the postings, publishes a private page and sends new matches to Telegram. GitHub Actions runs it every 6 hours, started by a small Cloudflare Worker, except for Workday employers, which you read with a local command. A Cloudflare Worker serves the page behind a password.
 
 ## Quick start
 

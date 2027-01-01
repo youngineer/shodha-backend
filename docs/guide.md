@@ -99,17 +99,43 @@ With the database, runs on your computer and on GitHub share the same data and J
 
 4. Go to **Actions > Job Radar > Run workflow** to start it straight away. Telegram alerts begin with the second run overall.
 
-The three workflows are in `.github/workflows/`:
+The four workflows are in `.github/workflows/`:
 
 | Workflow | Starts | What it does |
 |---|---|---|
-| **Job Radar** | Every 6 hours, or by hand | Reads every source except Workday on several machines at once, sends the alerts and publishes the page, see [below](#the-stages-of-a-scheduled-run) |
+| **Job Radar** | Every 6 hours by [the clock](#set-up-the-clock), or by hand | Reads every source except Workday on several machines at once, sends the alerts and publishes the page, see [below](#the-stages-of-a-scheduled-run) |
+| **Job Radar backup** | 45 minutes after each of those times | Starts Job Radar if that time has no run yet, and tells you on Telegram that the clock missed it. GitHub can be hours late with this |
 | **Publish the page** | By hand, or with `bin/workday --publish` | Rebuilds the page from the saved jobs, without reading any source |
 | **Workday employers** | By hand | Reads Workday from GitHub's addresses, to test whether they are challenged |
 
 For Telegram, open your bot and press **Start** first. A bot can't message you until you do. Then run `python -m radar telegram`, which prints your chat id, and put that number in `TELEGRAM_CHAT_ID` in `.env` and in the GitHub secret. "HTTP 400 chat not found" means this number is wrong.
 
-The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** step of a run prints the address. Each run commits to `data/`, which also stops GitHub from disabling the schedule after 60 days without activity.
+The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** step of a run prints the address. Each run commits to `data/`, which also stops GitHub from disabling the backup's schedule after 60 days without activity.
+
+### Set up the clock
+
+GitHub often starts its own schedules hours late. So a second Worker, `shodha-clock` in `clock/`, starts Job Radar at 00:17, 06:17, 12:17 and 18:17 UTC. It has no public address, and it is separate from the page because its GitHub token can also cancel runs, delete their logs and disable workflows.
+
+1. Create a token under [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new). Choose **Only select repositories** and this repo. Under **Permissions > Repository permissions**, set **Actions** to **Read and write**. GitHub adds **Metadata: Read-only** by itself. Add nothing else, and note the expiry date.
+2. If your repo has another name, change `REPO` in `clock/wrangler.jsonc`.
+3. Deploy it from this folder, then store its four secrets. Each command asks for the value, so nothing ends up in a file or in the shell's history:
+
+   ```sh
+   npx wrangler deploy --config clock/wrangler.jsonc
+   npx wrangler secret put GITHUB_TOKEN --config clock/wrangler.jsonc
+   npx wrangler secret put GITHUB_TOKEN_EXPIRES --config clock/wrangler.jsonc
+   npx wrangler secret put TELEGRAM_BOT_TOKEN --config clock/wrangler.jsonc
+   npx wrangler secret put TELEGRAM_CHAT_ID --config clock/wrangler.jsonc
+   ```
+
+   `GITHUB_TOKEN_EXPIRES` is the date from step 1, like `2027-03-31`.
+
+Cloudflare can take 15 minutes until the times count. To see each start, open `shodha-clock` in the Cloudflare dashboard.
+
+- **If a start fails,** you get a Telegram message with the reason. Errors that can pass are tried three times within a few minutes, and each time it first looks whether a run has begun, so there are no double runs.
+- **Before the token expires,** you get a message once a day from 14 days before. Create a new token, then store it and its date again with the two `GITHUB_TOKEN` commands. GitHub also removes tokens that were not used for a year.
+- **After a change in `clock/`,** deploy it again. Runs on GitHub don't do that. The secrets stay.
+- **To stop the schedule,** disable **Job Radar backup** on GitHub first, then delete the Worker. Otherwise the backup keeps starting runs.
 
 ### The stages of a scheduled run
 
