@@ -68,14 +68,13 @@ def test_a_failed_check_is_never_reported_as_zero_jobs(world, monkeypatch, capsy
 
 
 @pytest.mark.parametrize("listing", [
-    [],  # suddenly nothing
     Listing([raw("2")], True, reported=40),  # the site itself says there are more
     Listing([raw("2")], False, recent_only=True, partial=True),
 ])
 def test_a_doubtful_list_closes_nothing(world, monkeypatch, listing):  # noqa: F811
     feed, root = world
     pipeline.run()
-    monkeypatch.setattr(pipeline.ADAPTERS["greenhouse"], "fetch", staticmethod(lambda *a: listing if isinstance(listing, Listing) else (listing, True)))
+    monkeypatch.setattr(pipeline.ADAPTERS["greenhouse"], "fetch", staticmethod(lambda *a: listing))
     for day in (1, 2, 3, 4):
         days_later(monkeypatch, day)
         pipeline.run()

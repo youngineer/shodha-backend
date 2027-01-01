@@ -1,5 +1,6 @@
 from urllib.parse import quote
 
+from ..http import FetchError
 from ..pay import NONE, make, period_of
 from ..util import html_to_text
 
@@ -21,6 +22,8 @@ def _pay(compensation):
 
 def fetch(company, http, config=None):
     data = http.get(f"https://api.ashbyhq.com/posting-api/job-board/{quote(company['slug'])}?includeCompensation=true")
+    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+        raise FetchError(f"{company['name']}: Ashby's feed has an unexpected shape")
     jobs = []
     for item in data["jobs"]:
         if item.get("isListed") is False:

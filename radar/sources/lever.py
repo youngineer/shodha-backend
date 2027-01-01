@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from ..http import FetchError
 from ..pay import make, period_of
 from ..util import html_to_text
 
@@ -9,6 +10,8 @@ HOSTS = {"global": "api.lever.co", "eu": "api.eu.lever.co"}
 def fetch(company, http, config=None):
     host = HOSTS[company.get("instance", "global")]
     data = http.get(f"https://{host}/v0/postings/{company['slug']}?mode=json")
+    if not isinstance(data, list):
+        raise FetchError(f"{company['name']}: Lever's feed has an unexpected shape")
     jobs = []
     for item in data:
         categories = item.get("categories") or {}

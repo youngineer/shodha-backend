@@ -36,6 +36,7 @@ SITE_OUT = ROOT / "_site"
 MIN_FULL_DESCRIPTION = 200
 RUNS_SHOWN = 120
 FIRST_LOAD_DAYS = 30  # how long a list that was cut off on its first reading may still bring in old postings
+NO_PROOF_OF_EMPTY = ("successfactors",)  # a sitemap that names other pages but no job may have changed its format
 REFUSED = (403, 405, 429)  # what a site answers when it is us it does not want
 NEW_DAYS = 14  # texts of postings younger than this come before any backlog
 SEARCHED = ("google", "jsearch", "tokyodev")  # a job can drop out of these lists while it is still open
@@ -145,14 +146,21 @@ def queue_text(texts, record, title, description):
         texts[record["id"]] = description
 
 
-def _doubt(company, listed, reported, was, open_now, settings, now):
-    """Why a list that arrived without an error should still not be taken at its word, or an empty text."""
+def _doubt(company, listed, reported, was, open_now, settings, now, empty_since=None):
+    """Why a list that arrived without an error should still not be taken at its word, or an empty text.
+
+    empty_since: since when every check has returned a valid empty list, see update_company.
+    """
     if too_few(listed, reported):
         return f"the site says {reported} jobs but listed {listed}"
-    before = was.get("listed") or 0
-    waited = was.get("drop_since") and was["drop_since"] < iso(now - timedelta(days=settings["staleness"]["believe_drop_after_days"]))
+    before, rules = was.get("listed") or 0, settings["staleness"]
+    days = rules["believe_drop_after_days"]
+    waited = was.get("drop_since") and was["drop_since"] < iso(now - timedelta(days=days))
+    if not waited and empty_since and max(before, open_now) < rules["small_board_below"]:
+        days = rules["believe_empty_small_board_after_days"]
+        waited = empty_since <= iso(now - timedelta(days=days))
     if (listed == 0 and open_now or before >= 10 and listed < before * 0.3) and not waited:
-        return f"only {listed} jobs listed after {max(before, open_now)} before. The old ones are kept until this has lasted {settings['staleness']['believe_drop_after_days']} days"
+        return f"only {listed} jobs listed after {max(before, open_now)} before. The old ones are kept until this has lasted {days} days"
     if listed == 0 and not before and not was.get("drop_since") and not company.get("investors"):
         return "the board is empty and never had a job, so its address may be out of date"
     return ""
@@ -202,7 +210,9 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
     raws, complete = listing
     recent_only = getattr(listing, "recent_only", False)
     was, partial = was or {}, getattr(listing, "partial", False)
-    doubt = "" if recent_only or partial else _doubt(company, len(raws), getattr(listing, "reported", None), was, sum(not j.get("closed_at") for j in store.jobs.values()), settings, now)
+    # Any other outcome, also an error, leaves this out of the entry, so the wait starts again.
+    empty_since = (was.get("empty_since") or iso(now)) if not raws and complete and source not in NO_PROOF_OF_EMPTY and not recent_only and not partial and not getattr(listing, "reported", None) else None
+    doubt = "" if recent_only or partial else _doubt(company, len(raws), getattr(listing, "reported", None), was, sum(not j.get("closed_at") for j in store.jobs.values()), settings, now, empty_since)
     seen = {r["ext_id"]: r for r in raws}
     waiting = []
     listed_only = {k: r for k, r in seen.items() if not r["description"] and not r.get("irrelevant")} if hasattr(adapter, "describe") else {}
@@ -239,6 +249,8 @@ def update_company(storage, company, http, settings, now, deadline, texts=None, 
              "open_jobs": sum(not j.get("closed_at") for j in store.jobs.values()), "new_jobs": len(store.jobs.keys() - before), "note": note}
     if doubt or not raws and was.get("drop_since"):  # a drop that is believed stays believed while the list is empty
         entry["drop_since"] = was.get("drop_since") or iso(now)
+    if empty_since:
+        entry["empty_since"] = empty_since
     return entry
 
 

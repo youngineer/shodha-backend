@@ -79,7 +79,9 @@
   },
   "careersgov": {"daily_while_refused": true, "close_after_closing_date": true},
   "close_after_missing_days": 3,
-  "staleness": {"warn_after_hours": 48, "local_warn_after_days": 5, "remind_every_days": 7, "believe_drop_after_days": 7},
+  "staleness": {"warn_after_hours": 48, "local_warn_after_days": 5, "remind_every_days": 7, "believe_drop_after_days": 7,
+    "small_board_below": 10,
+    "believe_empty_small_board_after_days": 2},
   "excerpt_chars": 1200,
   "for_me": {
     "tracks": ["FPGA/RTL", "Software"],

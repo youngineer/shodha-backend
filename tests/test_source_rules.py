@@ -7,7 +7,8 @@ import pytest
 
 from radar import pipeline, shards, summary
 from radar.http import FetchError
-from radar.sources import careersgov
+from radar.sources import ashby, careersgov, greenhouse, lever, smartrecruiters
+from radar.sources.listing import Listing
 from radar.util import iso, load_config
 from tests.test_shards import Lab
 
@@ -125,3 +126,96 @@ def test_a_job_leaves_the_page_after_its_closing_date_also_while_the_site_is_dow
     gov.answer = [listed("1", at("2027-02-06T23:59+08:00")), listed("2")]  # extended
     gov.run()
     assert f"{CID}:hrp-1" in gov.shown()
+
+
+# Small boards that turn empty
+
+RULES = REAL["staleness"]
+
+
+@pytest.fixture
+def board(gov):
+    """One ordinary board with `size` relevant jobs, checked every 6 hours."""
+    good = gov.feed["good"][0]
+    gov.companies = gov.companies[1:]
+    gov.fill = lambda size: gov.feed.update(good=[{**good, "ext_id": str(n), "url": f"https://x.example/{n}"} for n in range(size)])
+    gov.check = lambda hours=6: gov.run(hours)[0]["greenhouse-good"]
+    return gov
+
+
+def test_a_small_board_is_believed_to_be_empty_after_two_days(board):
+    board.fill(9)
+    board.check()
+    board.fill(0)
+    first = board.check()
+    assert first["status"] == "partial" and "lasted 2 days" in first["note"] and first["empty_since"] == iso(board.time)
+    assert [board.check(12)["status"] for _ in range(4)] == ["partial", "partial", "partial", "ok"]
+    for _ in range(3):
+        assert board.check(24)["status"] == "ok"  # it stays believed while the jobs wait for their three days
+    assert not board.shown()
+    board.fill(1)
+    assert "empty_since" not in board.check()
+
+
+def test_a_board_with_ten_jobs_still_waits_a_week(board):
+    board.fill(10)
+    board.check()
+    board.fill(0)
+    assert [board.check(24)["status"] for _ in range(8)] == ["partial"] * 8
+    jobs = board.storage().load_company("greenhouse-good")["jobs"].values()
+    assert len(jobs) == 10 and not any(j["closed_at"] or j["missing_days"] for j in jobs)
+    assert board.check(24)["status"] == "ok"
+
+
+@pytest.mark.parametrize("trouble", ["error", "cut off", "jobs"])
+def test_anything_but_an_empty_list_starts_the_two_days_again(board, trouble):
+    board.fill(3)
+    board.check()
+    board.fill(0)
+    board.check()
+    assert board.check(24)["status"] == "partial"
+    if trouble == "error":
+        del board.feed["good"]
+        assert board.check(12)["status"] == "failed"
+    elif trouble == "jobs":
+        board.fill(3)
+        assert board.check(12)["status"] == "ok"
+    else:  # the machine stopped before its answer was saved
+        board.time += timedelta(hours=12)
+        board.day += 1
+        board.prepare()
+        board.merge()
+        assert board.storage().load_doc("health")["sources"]["greenhouse-good"]["status"] == "deferred"
+    assert "empty_since" not in board.storage().load_doc("health")["sources"]["greenhouse-good"]
+    board.fill(0)
+    assert [board.check(24)["status"] for _ in range(3)] == ["partial", "partial", "ok"]
+
+
+def test_a_sitemap_without_jobs_still_waits_a_week(board, monkeypatch):
+    monkeypatch.setattr(pipeline, "NO_PROOF_OF_EMPTY", ("greenhouse",))
+    board.fill(3)
+    board.check()
+    board.fill(0)
+    assert [board.check(24)["status"] for _ in range(4)] == ["partial"] * 4
+
+
+@pytest.mark.parametrize("listing", [Listing([], False), Listing([], True, 2), Listing([], True, partial=True)])
+def test_an_empty_list_that_says_something_else_is_not_believed(board, monkeypatch, listing):
+    """The feed of an employer that may have left, a list that is short of its total, and a reading that was cut off."""
+    board.fill(3)
+    board.check()
+    monkeypatch.setitem(pipeline.ADAPTERS, "greenhouse", type("Odd", (), {"fetch": staticmethod(lambda *a: listing)}))
+    entries = [board.check(24) for _ in range(4)]
+    assert all("empty_since" not in e and e["status"] == "partial" for e in entries)
+
+
+@pytest.mark.parametrize("adapter, answers", [
+    (ashby, [{}, {"jobs": None}, {"jobs": {}}, [], None, {"error": "x"}]), (greenhouse, [{}, {"jobs": None}, {"jobs": {}}, [], None]),
+    (lever, [{}, {"ok": False, "error": "x"}, None, ""]), (smartrecruiters, [{}, {"content": None}, [], None])])
+def test_a_malformed_answer_is_an_error_and_not_an_empty_board(adapter, answers):
+    company = {"name": "X", "slug": "x"}
+    for answer in answers:
+        with pytest.raises(FetchError):
+            adapter.fetch(company, type("Http", (), {"get": lambda self, url, answer=answer: answer})(), {"max_pages": 2})
+    empty = [] if adapter is lever else {"jobs": [], "content": [], "totalFound": 0}
+    assert list(adapter.fetch(company, type("Http", (), {"get": lambda self, url: empty})(), {"max_pages": 2})[0]) == []
