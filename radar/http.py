@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from . import curl
+from . import curl, obscura
 from .robots import Rules
 from .util import redact
 
@@ -86,6 +86,11 @@ def _decode(response):
     return response.text
 
 
+def _is_non_html_content_type(content_type):
+    media = (content_type or "").split(";", 1)[0].strip().lower()
+    return bool(media) and media not in ("text/html", "application/xhtml+xml")
+
+
 class RobotsDenied(FetchError):
     """The site's robots.txt does not allow this address. There is no way around it here on purpose."""
 
@@ -112,6 +117,8 @@ class Http:
         self.tenant_limits = {"default": 4, **config.get("tenants_before_pause", {})}
         self.curl_lanes = set(config.get("curl_lanes", ()))
         self._curls = []
+        self._obscura_config = dict(config.get("obscura") or {})
+        self._obscura = obscura.ObscuraGuard(self._obscura_config)
         self.platforms = dict(platforms or {})
         self.rests = config.get("rest_between_employers", {})
         self._refused, self._in_a_row = {}, {}  # hosts that refused, and how many different ones in a row per lane
@@ -226,10 +233,26 @@ class Http:
         self.require_allowed(url)
         return self._request(method, url, lambda r: r.json(), **kwargs)
 
+    def _maybe_render_html(self, url, text, content_type):
+        if self._halted() or _is_non_html_content_type(content_type):
+            return text
+        if self.lane(url) in self.tenant_lanes:
+            return text
+        if not obscura.is_enabled(self._obscura_config) or not obscura.needs_js_fallback(text):
+            return text
+        rendered = self._obscura.render_html(url)
+        return rendered if rendered and rendered.strip() else text
+
     def get_text(self, url, headers=None):
         """A web page or XML file."""
         self.require_allowed(url)
-        return self._request("GET", url, _decode, headers={"Accept": "text/html, application/xml;q=0.9, */*;q=0.5", **(headers or {})})
+        text, content_type = self._request(
+            "GET",
+            url,
+            lambda r: (_decode(r), r.headers.get("Content-Type", "")),
+            headers={"Accept": "text/html, application/xml;q=0.9, */*;q=0.5", **(headers or {})},
+        )
+        return self._maybe_render_html(url, text, content_type)
 
     def _request(self, method, url, read, **kwargs):
         where = f"{method} {urlsplit(url).hostname}{urlsplit(url).path}"

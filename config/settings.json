@@ -23,7 +23,14 @@
     "tenant_lanes": ["myworkdayjobs.com", "eightfold"],
     "curl_lanes": ["myworkdayjobs.com"],
     "tenants_before_pause": {"default": 4, "eightfold": 2},
-    "rest_between_employers": {"eightfold": 30}
+    "rest_between_employers": {"eightfold": 30},
+    "obscura": {
+      "enabled": true,
+      "max_concurrency": 4,
+      "timeout_sec": 30,
+      "stealth": true,
+      "failures_before_stopping_host": 3
+    }
   },
   "workday": {
     "searches": ["FPGA", "RTL", "ASIC", "verification", "embedded", "firmware", "software engineer"],
