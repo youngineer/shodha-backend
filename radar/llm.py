@@ -16,6 +16,8 @@ import requests
 from .util import redact, secret
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+GATEWAY_URL = "https://gateway.ai.cloudflare.com/v1/{account}/{gateway}/google-ai-studio/v1beta/models/{model}:generateContent"
+GATEWAY_FALLBACK_STATUSES = (401, 403, 404, 500, 502, 503, 504)
 
 
 class LlmError(Exception):
@@ -39,10 +41,46 @@ def tokens(text):
 class Gemini:
     def __init__(self, config, storage, timeout, post=requests.post, sleep=time.sleep, clock=time.monotonic, today=quota_day):
         self.key, self.config, self.storage, self.timeout = secret("GEMINI_API_KEY"), config, storage, timeout
+        self.account_id, self.gateway_id, self.gateway_token = secret("CLOUDFLARE_ACCOUNT_ID"), secret("CF_AI_GATEWAY_ID"), secret("CF_AI_GATEWAY_TOKEN")
+        self.cache_ttl = secret("CF_AI_GATEWAY_CACHE_TTL") or "3600"
         self._post, self._sleep, self._clock, self._today = post, sleep, clock, today
         self._recent = {}  # model: requests of the last minute as (time, tokens)
         self.sent, self.peak = {}, {}  # this run, by model
         self.usage = storage.load_doc("llm_usage") if self.key else {}
+
+    @property
+    def uses_gateway(self):
+        return bool(self.account_id and self.gateway_id)
+
+    def _direct(self, model):
+        return URL.format(model), {"x-goog-api-key": self.key}
+
+    def _gateway(self, model):
+        headers = {"x-goog-api-key": self.key}
+        if self.gateway_token:
+            headers["cf-aig-authorization"] = f"Bearer {self.gateway_token}"
+        if self.cache_ttl and self.cache_ttl != "0":
+            headers["cf-aig-cache-ttl"] = self.cache_ttl
+        return GATEWAY_URL.format(account=self.account_id, gateway=self.gateway_id, model=model), headers
+
+    def _send(self, model, body):
+        """Send via Cloudflare AI Gateway when configured, falling back to direct Google AI Studio on gateway errors."""
+        if not self.uses_gateway:
+            url, headers = self._direct(model)
+            return self._post(url, timeout=self.timeout, headers=headers, json=body)
+        gw_url, gw_headers = self._gateway(model)
+        try:
+            response = self._post(gw_url, timeout=self.timeout, headers=gw_headers, json=body)
+        except requests.RequestException:
+            url, headers = self._direct(model)
+            return self._post(url, timeout=self.timeout, headers=headers, json=body)
+        if response.status_code in GATEWAY_FALLBACK_STATUSES:
+            url, headers = self._direct(model)
+            try:
+                return self._post(url, timeout=self.timeout, headers=headers, json=body)
+            except requests.RequestException:
+                return response
+        return response
 
     def name(self, role):
         return self.config[role]["model"]
@@ -96,7 +134,7 @@ class Gemini:
             self._wait_turn(role, tokens(prompt) + max_output // 4)
             self._count(role)
             try:
-                response = self._post(URL.format(model), timeout=self.timeout, headers={"x-goog-api-key": self.key}, json=body)
+                response = self._send(model, body)
             except requests.RequestException as exc:
                 problem = type(exc).__name__
                 continue

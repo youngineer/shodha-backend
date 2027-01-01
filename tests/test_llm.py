@@ -175,3 +175,52 @@ def test_scattered_failures_do_not_stop_the_reading_but_three_in_a_row_do(make):
     g, calls = make(Reply("busy", 503))
     done, note = enrich.run(queue, g, SETTINGS, NOW, log=lambda m: None)
     assert not done and len(calls) == 9 and "503" in note
+
+
+def test_ai_gateway_routes_and_sends_headers(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct-42")
+    monkeypatch.setenv("CF_AI_GATEWAY_ID", "shodha-gw")
+    monkeypatch.setenv("CF_AI_GATEWAY_TOKEN", "gw-secret-token")
+    seen = []
+
+    def post(url, headers=None, **kw):
+        seen.append((url, headers))
+        return Reply({"ok": 1})
+
+    g = Gemini(SETTINGS["gemini"], JsonStorage(tmp_path / "d", tmp_path / "c"), 5, post=post, sleep=lambda s: None, clock=lambda: 0.0, today=lambda: "2026-12-24")
+    assert g.uses_gateway and g.ask("jobs", "hi", {}) == {"ok": 1}
+    url, headers = seen[0]
+    assert url == "https://gateway.ai.cloudflare.com/v1/acct-42/shodha-gw/google-ai-studio/v1beta/models/gemini-3.5-flash-lite:generateContent"
+    assert headers["x-goog-api-key"] == "test-key-123"
+    assert headers["cf-aig-authorization"] == "Bearer gw-secret-token"
+    assert headers["cf-aig-cache-ttl"] == "3600"
+
+
+def test_ai_gateway_falls_back_to_direct_on_503_or_network_error(tmp_path, monkeypatch):
+    import requests
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct-42")
+    monkeypatch.setenv("CF_AI_GATEWAY_ID", "shodha-gw")
+    urls = []
+
+    def post_503(url, headers=None, **kw):
+        urls.append(url)
+        return Reply("unavailable", 503) if "gateway.ai.cloudflare.com" in url else Reply({"ok": "direct-503"})
+
+    g = Gemini(SETTINGS["gemini"], JsonStorage(tmp_path / "d1", tmp_path / "c1"), 5, post=post_503, sleep=lambda s: None, clock=lambda: 0.0, today=lambda: "2026-12-24")
+    assert g.ask("jobs", "hi", {}) == {"ok": "direct-503"}
+    assert len(urls) == 2 and "gateway.ai.cloudflare.com" in urls[0] and "generativelanguage.googleapis.com" in urls[1]
+    assert g.used_today("jobs") == 1  # fallback did not double-count quota
+
+    urls.clear()
+
+    def post_err(url, headers=None, **kw):
+        urls.append(url)
+        if "gateway.ai.cloudflare.com" in url:
+            raise requests.ConnectionError("gateway down")
+        return Reply({"ok": "direct-err"})
+
+    g2 = Gemini(SETTINGS["gemini"], JsonStorage(tmp_path / "d2", tmp_path / "c2"), 5, post=post_err, sleep=lambda s: None, clock=lambda: 0.0, today=lambda: "2026-12-24")
+    assert g2.ask("jobs", "hi", {}) == {"ok": "direct-err"}
+    assert len(urls) == 2 and "generativelanguage.googleapis.com" in urls[1]

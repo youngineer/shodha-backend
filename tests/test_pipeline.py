@@ -40,7 +40,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "ADAPTERS", {"greenhouse": Adapter})
     monkeypatch.setattr(pipeline, "load_config", lambda name: {"companies.json": {"companies": [GOOD, BAD]}, "startups.json": {"companies": [], "checked_hosts": []},
                                                                   "vc_boards.json": {"boards": BOARDS}}.get(name, SETTINGS))
-    for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI", "LOGIN_PASSWORD", "SITE_URL"):
+    for name in ("RAPIDAPI_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "GEMINI_MODEL", "DB_SERVICE_URI", "LOGIN_PASSWORD", "SITE_URL", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     return feed, tmp_path
 
@@ -52,14 +52,18 @@ def test_runs_with_no_keys_and_survives_a_broken_source(world):
     assert health["sources"]["greenhouse-good"]["status"] == "ok"
     assert health["sources"]["greenhouse-bad"]["status"] == "failed"
     assert {f["status"] for f in health["features"].values()} == {"skipped"}
-    jobs = json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]
+    jobs = list(published(root).values())
     assert len(jobs) == 1 and jobs[0]["for_me"]
+    # Reader-only fields live in details/<group>.json, not in the list chunks.
+    assert "points" not in jobs[0]
+    detail = json.loads((root / "_site" / "data" / "details" / "greenhouse-good.json").read_text())[jobs[0]["id"]]
+    assert "points" in detail
 
 
 def test_zero_years_is_published_as_zero(world):
     _, root = world
     pipeline.run()
-    assert json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"][0]["min_years"] == 0
+    assert list(published(root).values())[0]["min_years"] == 0
 
 
 def test_senior_jobs_are_kept_and_excerpt_is_capped(world):
@@ -77,7 +81,7 @@ def test_job_leaves_the_site_only_after_three_days(world, monkeypatch):
     for day in range(1, 4):
         monkeypatch.setattr(pipeline, "now_utc", lambda d=day: NOW + timedelta(days=d))
         pipeline.run()
-        ids = {j["id"] for j in json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]}
+        ids = set(published(root))
         assert ("greenhouse-good:1" in ids) == (day < 3)
 
 
@@ -131,7 +135,10 @@ def test_a_telegram_refusal_is_explained(monkeypatch):
 
 
 def published(root):
-    return {j["id"]: j for j in json.loads((root / "_site" / "data" / "jobs.json").read_text())["jobs"]}
+    data = root / "_site" / "data"
+    manifest = json.loads((data / "jobs-index.json").read_text())
+    rows = [j for chunk in manifest["chunks"] for j in json.loads((data / chunk["file"]).read_text())["jobs"]]
+    return {j["id"]: j for j in rows}
 
 
 def days_later(monkeypatch, days):
@@ -219,9 +226,12 @@ def test_a_board_copy_goes_together_with_the_employers_posting(world, monkeypatc
     assert "greenhouse-good:1" not in ids and "jsearch:copy" not in ids
 
 
-def test_a_full_page_leaves_out_the_last_rows_and_counts_them():
-    rows = [{"id": str(i), "title": "é" * 10} for i in range(10)]
-    size = len('{"id":"0","title":"éééééééééé"}'.encode()) + 1
-    assert pipeline.fit_page(rows, size * 4) == (rows[:4], 6)  # counted in bytes, not in letters
-    assert pipeline.fit_page(rows, size * 10) == (rows, 0)
-    assert pipeline.PAGE_BYTES < 25 * 1024 * 1024 - 500_000  # room for the rest of the file
+def test_jobs_are_priority_sharded_without_dropping_any_row():
+    rows = [{"id": str(i), "title": "é" * 10, **({"for_me": True} if i % 3 == 0 else {})} for i in range(10)]
+    size = len('{"id":"0","title":"éééééééééé","for_me":true}'.encode()) + 1
+    chunks = pipeline.chunk_jobs(rows, size * 3)
+    assert chunks[0][0] is True and all(r.get("for_me") for r in chunks[0][1])
+    flat = [r["id"] for _, batch in chunks for r in batch]
+    assert sorted(flat) == sorted(r["id"] for r in rows)
+    assert all(not r.get("for_me") for is_for_me, batch in chunks if not is_for_me for r in batch)
+    assert pipeline.CHUNK_BYTES < 5 * 1024 * 1024

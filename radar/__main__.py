@@ -97,6 +97,9 @@ def main():
     telegram_cmd.add_argument("--preview", action="store_true", help="print the messages for the saved jobs, without sending them")
     commands.add_parser("copy-to-db", help="copy the JSON files in data/ into the database, once")
     commands.add_parser("build", help="rebuild _site from saved data, no network")
+    sync_vec_cmd = commands.add_parser("sync-vectors", help="delta-sync open jobs into Cloudflare Vectorize")
+    sync_vec_cmd.add_argument("--limit", type=_count, metavar="N", help="embed and upsert at most N jobs in this run")
+    sync_vec_cmd.add_argument("--max-neurons", type=_count, metavar="N", help="stop once estimated Neurons reach N")
     check_cmd = commands.add_parser("check", help="test a company feed before adding it")
     check_cmd.add_argument("source", choices=USAGE)
     check_cmd.add_argument("parts", nargs="+")
@@ -130,6 +133,16 @@ def main():
         if args.command == "build":
             jobs = pipeline.publish(storage, load_config("settings.json"), now_utc())
             return print(f"Built _site with {len(jobs)} jobs")
+        if args.command == "sync-vectors":
+            from . import vectors
+            jobs = pipeline.open_jobs(storage, load_config("settings.json"), now_utc())
+            kwargs = {}
+            if args.limit is not None:
+                kwargs["max_upserts"] = args.limit
+            if args.max_neurons is not None:
+                kwargs["max_neurons"] = min(args.max_neurons, vectors.MAX_NEURONS_PER_RUN)
+            result = vectors.sync_vectors(storage, jobs, **kwargs)
+            return print(f"Vector sync ({result['status']}): {result['note']}")
         if storage.name != "Postgres":
             sys.exit("Set DB_SERVICE_URI first.")
         if storage.company_ids():

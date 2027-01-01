@@ -142,7 +142,7 @@ def test_a_failure_still_publishes_the_site(world, monkeypatch):
     monkeypatch.setattr(st.JsonStorage, "applications", fail)
     pipeline.run()
     assert read(world[1])["status"] == "unavailable"
-    assert {"jobs.json", "history.json", "health.json", "closed.json", "insights.json"} <= {p.name for p in (world[1] / "_site" / "data").iterdir()}
+    assert {"jobs-index.json", "jobs-0.json", "history.json", "health.json", "closed.json", "insights.json"} <= {p.name for p in (world[1] / "_site" / "data").iterdir()}
 
 
 def test_without_a_database_nothing_connects(world, monkeypatch, capfd):

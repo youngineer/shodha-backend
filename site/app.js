@@ -1,4 +1,4 @@
-import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showCard, showTip, store, timeText, wide } from "./lib.js";
+import { $, CURRENCIES, LEVELS, MODES, MODE_LABEL, REGIONS, REGION_LABEL, TRACKS, TYPES, VISAS, button, convert, countBy, currency, dateText, el, fillSelect, hideTip, link, money, onCurrency, plural, setCurrency, setRates, short, showCard, showTip, store, timeText, vectorId, wide } from "./lib.js";
 import { GREETINGS, nextLine } from "./lines.js";
 import { typewriter } from "./typewriter.js";
 import { openTrends, setupTrends } from "./trends.js";
@@ -37,10 +37,12 @@ const investorText = (j) => (j.investor_tags || []).map((tag) => (tag === "Y Com
 
 let jobs = [];
 let byId = new Map();
+let byVecId = new Map();
 let closedById = new Map(); // no longer in the list, only to name what was applied to
 let scoreMax = {};
 let living = {}; // how the living costs were worked out, for the reader
 let maxAge = 180; // older postings are not in "Fits me"
+let dataVersion = "";
 let marks = store.get("jr.marks", {});
 let unsent = store.get("jr.unsent", {}); // marks the server does not have yet, null for a removed one
 let account = null; // true: marks are kept on the server too. false: this copy of the page has no server part. null: not known yet
@@ -49,7 +51,14 @@ let view = null; // the open tab
 let pushed = false; // the phone reader was opened from the list, so Back can use the browser history
 const scrolls = {}; // where each tab was left, because they all scroll in the same place
 const state = { view: "todo", all: false, region: "", onlyNew: false, onlyPaid: false, sort: "score", dir: -1, shown: PAGE };
+const SEMANTIC_MIN = 3;
+const SEMANTIC_DEBOUNCE = 400;
+const SEMANTIC_LIMIT = 100;
+const semantic = { mode: "keyword", query: "", results: null, rank: null, loading: false, notice: "", manualSort: false, controller: null };
 const detailCache = new Map();
+let allChunksLoaded = false;
+let remainingChunksPromise = Promise.resolve();
+let trendsReady = Promise.resolve();
 
 // "Last visit" stays fixed for this browser session, so reloading does not clear the new jobs.
 function previousVisit() {
@@ -100,10 +109,97 @@ const MORE_FIELDS = ["company", "type", "investor", "level", "skill", "source"];
 const FIELDS = [...MAIN_FIELDS, ...MORE_FIELDS];
 const field = (name) => $(`f-${name}`).value;
 
+const semanticActive = () => semantic.mode === "meaning" && Boolean(semantic.rank?.size) && $("q").value.trim() === semantic.query;
+
+function rebuildSemanticRank() {
+  if (!semantic.results?.length) { semantic.rank = null; return; }
+  const rank = new Map();
+  let order = 0;
+  for (const hit of semantic.results) {
+    const job = byId.get(hit.id) ?? byVecId.get(hit.id);
+    if (job && !rank.has(job.id)) rank.set(job.id, order++);
+  }
+  semantic.rank = rank.size ? rank : null;
+}
+
+function renderSearchUi() {
+  pressed("search-keyword", semantic.mode === "keyword");
+  pressed("search-meaning", semantic.mode === "meaning");
+  $("q").placeholder = semantic.mode === "meaning" ? "Describe the role, skills or domain" : "Search title, company, city or skill";
+  const status = $("search-status");
+  status.textContent = semantic.notice;
+  status.hidden = !semantic.notice;
+}
+
+function resetSemanticState() {
+  semantic.controller?.abort();
+  semantic.controller = null;
+  semantic.query = "";
+  semantic.results = null;
+  semantic.rank = null;
+  semantic.loading = false;
+  semantic.notice = "";
+  semantic.manualSort = false;
+  renderSearchUi();
+}
+
+async function runSemanticSearch(raw) {
+  semantic.controller?.abort();
+  semantic.controller = null;
+  const query = raw.trim();
+  if (!query) { resetSemanticState(); refresh(); return; }
+  if (query.length < SEMANTIC_MIN) {
+    semantic.query = "";
+    semantic.results = null;
+    semantic.rank = null;
+    semantic.loading = false;
+    semantic.notice = "Type at least 3 characters to search by meaning.";
+    renderSearchUi();
+    refresh();
+    return;
+  }
+  const controller = new AbortController();
+  semantic.controller = controller;
+  semantic.loading = true;
+  semantic.notice = "Searching by meaning…";
+  renderSearchUi();
+  const params = new URLSearchParams({ q: query, limit: String(SEMANTIC_LIMIT) });
+  if (dataVersion) params.set("v", dataVersion);
+  try {
+    const response = await fetch(`api/search?${params.toString()}`, { signal: controller.signal });
+    if (controller.signal.aborted) return;
+    if (response.status === 401) { signIn(); return; }
+    if (!response.ok) throw new Error(String(response.status));
+    const payload = await response.json();
+    if (controller.signal.aborted) return;
+    semantic.loading = false;
+    semantic.query = query;
+    semantic.results = Array.isArray(payload.results) ? payload.results : [];
+    semantic.manualSort = false;
+    rebuildSemanticRank();
+    if (!semantic.results.length || (!semantic.rank && allChunksLoaded)) {
+      semantic.rank = null;
+      semantic.notice = "No meaning matches found yet. Showing keyword matches instead.";
+    } else {
+      semantic.notice = "";
+    }
+  } catch (error) {
+    if (controller.signal.aborted || error?.name === "AbortError") return;
+    semantic.loading = false;
+    semantic.query = "";
+    semantic.results = null;
+    semantic.rank = null;
+    semantic.notice = "Meaning search is unavailable right now. Showing keyword matches instead.";
+  }
+  renderSearchUi();
+  refresh();
+}
+
 function filteredJobs(change = {}) {
   const s = { ...state, ...change };
   const f = Object.fromEntries(FIELDS.map((name) => [name, field(name)]));
-  const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const useSemantic = semanticActive();
+  const words = useSemantic ? [] : $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
   return jobs.filter((j) => {
     const mark = marks[j.id];
     if (s.view === "todo" ? mark : mark !== s.view) return false;
@@ -122,11 +218,14 @@ function filteredJobs(change = {}) {
     if (f.visa && j.visa !== f.visa) return false;
     if (f.skill && !j.skills.includes(f.skill)) return false;
     if (f.source && !j.sources.includes(f.source)) return false;
-    return words.every((w) => j.text.includes(w));
+    return useSemantic ? semantic.rank.has(j.id) : words.every((w) => j.text.includes(w));
   });
 }
 
 function sortedJobs() {
+  if (semanticActive() && !semantic.manualSort) {
+    return filteredJobs().sort((a, b) => semantic.rank.get(a.id) - semantic.rank.get(b.id));
+  }
   const value = SORTS[state.sort][1];
   return filteredJobs().sort((a, b) => {
     const x = value(a), y = value(b);
@@ -143,6 +242,7 @@ function clearFilters() {
   state.region = "";
   state.onlyNew = false;
   state.onlyPaid = false;
+  resetSemanticState();
   refresh();
 }
 
@@ -223,6 +323,7 @@ function listItem(job) {
 }
 
 function sortBy(key) {
+  semantic.manualSort = true;
   state.dir = state.sort === key ? -state.dir : SORTS[key][2];
   state.sort = key;
   refresh();
@@ -294,8 +395,9 @@ function renderJobs() {
 function renderListEnd(list) {
   const closed = state.view === "todo" ? 0 : Object.entries(marks).filter(([id, m]) => m === state.view && !byId.has(id)).length;
   $("list-end").replaceChildren(
-    list.length ? "" : emptyMessage(),
+    list.length ? "" : (!allChunksLoaded && (state.all || state.view !== "todo")) ? el("p", { class: "empty" }, "Loading the rest of the jobs…") : emptyMessage(),
     list.length > state.shown ? button(`Show ${Math.min(PAGE, list.length - state.shown)} more`, () => showMore(list), "more") : "",
+    !allChunksLoaded && list.length ? el("p", { class: "muted closed" }, "Loading more jobs in the background…") : "",
     closed ? el("p", { class: "muted closed" }, `${plural(closed, "more job")} you marked ${closed === 1 ? "is" : "are"} no longer open.`) : "");
 }
 
@@ -331,12 +433,13 @@ async function loadDetail(job) {
 
 const linkedin = (kind, words) => `https://www.linkedin.com/search/results/${kind}/?keywords=${encodeURIComponent(words)}`;
 
-function scoreParts(job) {
+function scoreParts(job, points = job.points) {
   const names = { region: ["Place", REGION_LABEL[job.region]], experience: ["Experience", job.min_years === undefined ? `${job.level} level` : yearsText(job)], track: ["Track", job.track], visa: ["Visa", VISA_LABEL[job.visa]] };
-  return el("table", { class: "score-parts" }, el("tbody", {}, ...Object.entries(names).filter(([key]) => job.points && scoreMax[key]).map(([key, [name, why]]) => {
+  if (!points) return el("p", { class: "muted" }, "Loading score breakdown…");
+  return el("table", { class: "score-parts" }, el("tbody", {}, ...Object.entries(names).filter(([key]) => points && scoreMax[key]).map(([key, [name, why]]) => {
     const fill = el("span", { class: "meter-fill" });
-    fill.style.width = `${(100 * job.points[key]) / scoreMax[key]}%`;
-    return el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, why), el("td", { class: "meter-cell", "aria-hidden": "true" }, el("span", { class: "meter" }, fill)), el("td", { class: "num" }, `${job.points[key]} of ${scoreMax[key]}`));
+    fill.style.width = `${(100 * points[key]) / scoreMax[key]}%`;
+    return el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, why), el("td", { class: "meter-cell", "aria-hidden": "true" }, el("span", { class: "meter" }, fill)), el("td", { class: "num" }, `${points[key]} of ${scoreMax[key]}`));
   })));
 }
 
@@ -393,23 +496,28 @@ function renderReader() {
     return;
   }
   const level = job.level + ({ assumed: ", assumed because the posting does not say", years: ", from the years asked for", model: ", as Gemini reads the posting" }[job.level_basis] || "");
-  const byDegree = Object.entries(job.years_by_degree || {}).map(([k, v]) => `${v}+ with ${k}`).join(", ");
   const cautions = [
     job.unlisted ? "Missing from the latest list, so it has probably closed. It leaves this page after 3 days without it."
       : job.old && `Posted more than ${maxAge} days ago, so it is not in “Fits me”. It may be filled already.`,
     job.stale_since && `This source could not be checked in full since ${timeText(job.stale_since)}. The job may have closed.`].filter(Boolean);
   const known = el("dl", { class: "known" });
+  const fitNote = el("p", { class: "muted small", hidden: true }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.");
+  const scoreBox = el("div", {});
   const posting = el("div", { class: "posting" }, el("p", { class: "muted" }, "Loading the posting…"));
   const fill = (d) => {
+    const fit = job.fit ?? d.fit;
+    const byDegree = Object.entries(job.years_by_degree || d.years_by_degree || {}).map(([k, v]) => `${v}+ with ${k}`).join(", ");
     const mail = d.contact_email && el("a", { href: `mailto:${encodeURIComponent(d.contact_email).replace("%40", "@")}` }, d.contact_email);
     const places = (d.locations || []).join("; ");
     const paid = job.salary_raw && job.salary_raw + (job.salary_period && !/year|month|hour|annu|\/|per |lpa|p\.a/i.test(job.salary_raw) ? ` ${PERIOD_LABEL[job.salary_period]}` : "");
     const rough = job.salary_usd_annual_est && (job.salary_currency !== currency() || job.salary_period !== "yearly") ? `. Roughly ${payText(job)} a year` : "";
     const employer = [[job.company_type, investorText(job) && `backed by ${investorText(job)}`].filter(Boolean).join(", "), d.about].filter(Boolean).join(". ");
+    fitNote.hidden = !fit;
+    scoreBox.replaceChildren(scoreParts(job, job.points ?? d.points));
     // Pay, experience and visa are answered in the summary above. What follows is what those answers rest on.
     known.replaceChildren(
       ...fact("In short", d.summary),
-      ...fact("Your fit", job.fit && `${job.fit}. ${d.fit_reason || ""}`),
+      ...fact("Your fit", fit && `${fit}. ${d.fit_reason || ""}`),
       ...fact("Pay", paid && paid + rough),
       ...fact("Experience", byDegree, d.years_evidence),
       ...fact("Visa", d.visa_note && el("span", {}, d.visa_note, " ", link(d.visa_source, "Official rules") || ""), d.visa_evidence),
@@ -430,9 +538,9 @@ function renderReader() {
       cautions.length ? el("div", { class: "caution" }, ...cautions.map((text) => el("p", {}, text))) : ""),
     glance(job),
     known,
-    job.fit ? el("p", { class: "muted small" }, "“In short” and “Your fit” were written by Gemini from the posting. Check them before you apply.") : "",
+    fitNote,
     el("section", { id: "value" }, ...valuePart(job)),
-    el("section", {}, el("h3", {}, `Why it scores ${job.score}`), scoreParts(job)),
+    el("section", {}, el("h3", {}, `Why it scores ${job.score}`), scoreBox),
     el("section", {}, el("h3", {}, "From the posting"), posting),
     el("section", {}, el("h3", {}, "Find someone to ask"), el("p", { class: "links" },
       link(linkedin("people", `${job.company} technical recruiter ${job.city || job.country || ""}`.trim()), "Recruiters on LinkedIn"),
@@ -642,7 +750,11 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-function exportCsv() {
+async function exportCsv() {
+  if (!allChunksLoaded) {
+    $("data-message").textContent = "Finishing job load before exporting…";
+    await remainingChunksPromise;
+  }
   const cell = (value) => {
     let text = String(value ?? "");
     if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`; // stop spreadsheets running it as a formula
@@ -668,19 +780,28 @@ async function importMarks(file) {
   } catch { $("data-message").textContent = "That file has no Job Radar marks in it. Choose a file made with “Export marks”."; }
 }
 
-function setupJobs() {
+function populateDynamicFilters() {
   const values = (pick) => countBy(jobs, pick).map(([k, n]) => [k, `${k} (${n})`]);
+  const keep = (select, items, label) => {
+    const chosen = select.value;
+    fillSelect(select, items, label);
+    if (chosen && [...select.options].some((o) => o.value === chosen)) select.value = chosen;
+  };
+  keep($("f-company"), values((j) => j.company).sort((a, b) => a[0].localeCompare(b[0])), "Any company");
+  keep($("f-investor"), values((j) => j.investor_tags), "Any investor");
+  keep($("f-country"), values((j) => j.countries).sort((a, b) => a[0].localeCompare(b[0])), "Any country");
+  keep($("f-skill"), values((j) => j.skills), "Any skill");
+  keep($("f-source"), countBy(jobs, (j) => j.sources).map(([k, n]) => [k, `${SOURCE_LABEL[k] || k} (${n})`]), "Any source");
+}
+
+function setupJobs() {
   fillSelect($("f-track"), TRACKS.map((t) => [t]), "Any track");
   fillSelect($("f-years"), [...[0, 1, 2, 3, 5, 8].map((n) => [String(n), n ? `Up to ${plural(n, "year")}` : "No experience"]), ["unknown", "Years not stated"]], "Any experience");
   fillSelect($("f-mode"), MODES.map((m) => [m, MODE_LABEL[m]]), "Any work mode");
-  fillSelect($("f-company"), values((j) => j.company).sort((a, b) => a[0].localeCompare(b[0])), "Any company");
   fillSelect($("f-type"), TYPES.map((t) => [t]), "Any company type");
-  fillSelect($("f-investor"), values((j) => j.investor_tags), "Any investor");
   fillSelect($("f-visa"), VISAS.map((v) => [v, VISA_LABEL[v]]), "Any visa status");
-  fillSelect($("f-country"), values((j) => j.countries).sort((a, b) => a[0].localeCompare(b[0])), "Any country");
   fillSelect($("f-level"), LEVELS.map((l) => [l]), "Any level");
-  fillSelect($("f-skill"), values((j) => j.skills), "Any skill");
-  fillSelect($("f-source"), countBy(jobs, (j) => j.sources).map(([k, n]) => [k, `${SOURCE_LABEL[k] || k} (${n})`]), "Any source");
+  populateDynamicFilters();
   fillSelect($("sort-key"), Object.entries(SORTS).map(([k, [label]]) => [k, label]));
   for (const name of FIELDS) $(`f-${name}`).addEventListener("change", refresh);
   $("scope-fit").addEventListener("click", () => { state.all = false; refresh(); });
@@ -692,10 +813,31 @@ function setupJobs() {
     $("filters-button").setAttribute("aria-expanded", String(open));
   });
   $("clear").addEventListener("click", () => { clearFilters(); $("q").focus(); });
-  $("sort-key").addEventListener("change", (e) => { state.sort = e.target.value; state.dir = SORTS[state.sort][2]; refresh(); });
-  $("sort-dir").addEventListener("click", () => { state.dir = -state.dir; refresh(); });
+  $("sort-key").addEventListener("change", (e) => { semantic.manualSort = true; state.sort = e.target.value; state.dir = SORTS[state.sort][2]; refresh(); });
+  $("sort-dir").addEventListener("click", () => { semantic.manualSort = true; state.dir = -state.dir; refresh(); });
   let timer;
-  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
+  const setSearchMode = (mode) => {
+    if (semantic.mode === mode) return;
+    clearTimeout(timer);
+    semantic.mode = mode;
+    resetSemanticState();
+    if (mode === "meaning" && $("q").value.trim()) runSemanticSearch($("q").value);
+    else refresh();
+  };
+  $("search-keyword").addEventListener("click", () => setSearchMode("keyword"));
+  $("search-meaning").addEventListener("click", () => setSearchMode("meaning"));
+  renderSearchUi();
+  $("q").addEventListener("input", () => {
+    clearTimeout(timer);
+    if (semantic.mode === "meaning") {
+      semantic.controller?.abort();
+      semantic.controller = null;
+      const value = $("q").value;
+      timer = setTimeout(() => runSemanticSearch(value), SEMANTIC_DEBOUNCE);
+    } else {
+      timer = setTimeout(refresh, 120);
+    }
+  });
   $("list").addEventListener("keydown", onKey);
   document.addEventListener("scroll", () => { if (!cardByKeys) hideCard(); }, { capture: true, passive: true }); // the arrow keys scroll the list themselves
   $("reader").addEventListener("keydown", onKey);
@@ -740,7 +882,7 @@ function renderHealth(health, generated, leftOut) {
 
 function renderFeeds(health, sources, features) {
   const symbol = { ok: "✓ ok", failed: "✕ failed", partial: "◐ incomplete", deferred: "… waiting", skipped: "– skipped" };
-  const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium" };
+  const label = { database: "Database", jsearch: "JSearch", telegram: "Telegram alerts", enrichment: "Reading postings, Gemini 3.5 Flash Lite", gemini: "Market overview, Gemini Helium", vectors: "Semantic search index, Vectorize" };
   const table = (head, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))),
     el("tbody", {}, ...rows.map((r) => el("tr", { class: `is-${r[1]}` }, ...r.map((c, i) => el("td", { class: i === 1 ? "status" : "" }, i === 1 ? symbol[c] || c : c instanceof Node ? c : String(c ?? ""))))))));
   const note = (key, f) => (key === "jsearch" && f.used_today !== undefined
@@ -842,7 +984,14 @@ function showTab(tab) {
 // #jobs, #jobs/<job id>, #trends, #applications or #applications/<number, or job id when it is only marked here>
 function route() {
   const [tab, part] = location.hash.slice(1).split("/");
-  if (tab === "trends") { buildTrends(); openTrends(); }
+  if (tab === "trends") {
+    showTab("trends");
+    trendsReady.then(() => {
+      buildTrends();
+      if (view === "trends") openTrends();
+    });
+    return;
+  }
   showTab(TABS.includes(tab) ? tab : "jobs");
   let id = "";
   try { id = decodeURIComponent(part || ""); } catch { /* broken link: show the list */ }
@@ -853,6 +1002,12 @@ function route() {
   }
   const job = view === "jobs" ? byId.get(id) : undefined;
   if (!job) {
+    if (id && !allChunksLoaded) {
+      remainingChunksPromise.then(() => {
+        if (view === "jobs" && location.hash === `#jobs/${encodeURIComponent(id)}` && byId.has(id)) route();
+      });
+      return;
+    }
     pushed = false;
     setReading(false);
     if (view === "jobs" && wide.matches && !current) showJob(sortedJobs()[0] ?? null);
@@ -875,29 +1030,51 @@ async function getJson(name, fallback) {
   }
 }
 
+async function fetchChunk(chunk, isFirst = false) {
+  const suffix = !isFirst && chunk.hash ? `?v=${encodeURIComponent(chunk.hash)}` : "";
+  const response = await fetch(`data/${chunk.file}${suffix}`, { cache: "no-cache" });
+  if (response.status === 401) signIn();
+  if (!response.ok) throw new Error(response.status);
+  return (await response.json()).jobs || [];
+}
+
+const wholeJob = (j) => ({ ...j, countries: j.countries || [], skills: j.skills || [], investor_tags: j.investor_tags || [], work_mode: j.work_mode || "Unspecified", opened: Date.parse(j.opened_at || j.first_seen) });
+const indexJob = (j) => {
+  const w = wholeJob(j);
+  w.text = [w.title, w.company, w.city, ...w.countries, ...w.skills, w.track, ...w.investor_tags].join(" ").toLowerCase();
+  return w;
+};
+
 async function start() {
-  let data;
+  let manifest, firstRows;
   const synced = syncMarks();
-  const others = [getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", [])];
-  try { data = await getJson("jobs"); } catch {
+  const others = Promise.all([getJson("history", []), getJson("health", {}), getJson("insights", {}), getJson("closed", [])]);
+  const firstChunkFetch = fetchChunk({ file: "jobs-0.json" }, true);
+  try {
+    [manifest, firstRows] = await Promise.all([getJson("jobs-index"), firstChunkFetch]);
+  } catch {
     $("load-state").replaceChildren(el("p", { class: "empty-title" }, "The jobs could not be loaded"),
       el("p", {}, "Check your connection first. If it is fine, see whether the last run in GitHub Actions finished."),
       button("Try again", () => { $("load-state").replaceChildren(el("p", {}, "Loading jobs…")); start(); }));
     return;
   }
-  const [past, health, overview, gone] = await Promise.all([...others, synced]);
-  setRates(data.rates || {});
-  scoreMax = data.score_max || {};
-  maxAge = data.max_age_days ?? maxAge;
-  living = data.living || {};
-  const whole = (j) => ({ ...j, countries: j.countries || [], skills: j.skills || [], investor_tags: j.investor_tags || [], work_mode: j.work_mode || "Unspecified", opened: Date.parse(j.opened_at || j.first_seen) });
-  jobs = data.jobs.map(whole).map((j) => ({ ...j, text: [j.title, j.company, j.city, ...j.countries, ...j.skills, j.track, ...j.investor_tags].join(" ").toLowerCase() }));
+  const chunks = manifest.chunks || [];
+  const extraPriority = chunks.slice(1).filter((c) => c.for_me);
+  const priorityExtraRows = extraPriority.length ? (await Promise.all(extraPriority.map((c) => fetchChunk(c)))).flat() : [];
+  const restChunks = chunks.slice(1).filter((c) => !c.for_me);
+
+  setRates(manifest.rates || {});
+  scoreMax = manifest.score_max || {};
+  maxAge = manifest.max_age_days ?? maxAge;
+  living = manifest.living || {};
+  dataVersion = manifest.generated_at || "";
+  jobs = [...firstRows, ...priorityExtraRows].map(indexJob);
   byId = new Map(jobs.map((j) => [j.id, j]));
-  closedById = new Map(gone.map((j) => [j.id, j]));
+  byVecId = new Map(jobs.map((j) => [vectorId(j.id), j]));
+  allChunksLoaded = restChunks.length === 0;
+
   setupJobs();
   renderJobs();
-  buildTrends = whenIdle(() => setupTrends({ jobs, closed: gone.map(whole), snapshots: past, insights: overview, generatedAt: data.generated_at, now: Date.parse(data.generated_at) }));
-  renderHealth(health, data.generated_at, data.left_out);
   $("load-state").hidden = true;
   $("tools").hidden = $("tools-button").hidden = false;
   window.history.scrollRestoration = "manual"; // otherwise going back jumps to the element called "jobs"
@@ -906,6 +1083,45 @@ async function start() {
   addEventListener("online", syncMarks);
   document.addEventListener("visibilitychange", () => { if (account !== false && !document.hidden) syncMarks(); }); // marks made on another device
   route();
+
+  let aux = null;
+  const auxDataPromise = others.then(([past, health, overview, gone]) => {
+    aux = { past, health, overview, gone };
+    closedById = new Map(gone.map((j) => [j.id, j]));
+    renderHealth(health, manifest.generated_at, manifest.left_out);
+  });
+
+  remainingChunksPromise = restChunks.length
+    ? Promise.all(restChunks.map((c) => fetchChunk(c))).then((batches) => {
+      const added = batches.flat().map(indexJob);
+      for (const j of added) {
+        if (!byId.has(j.id)) {
+          jobs.push(j);
+          byId.set(j.id, j);
+          byVecId.set(vectorId(j.id), j);
+        }
+      }
+      allChunksLoaded = true;
+      if (semantic.mode === "meaning" && semantic.results?.length) {
+        rebuildSemanticRank();
+        if (!semantic.rank) semantic.notice = "No meaning matches found yet. Showing keyword matches instead.";
+        renderSearchUi();
+      }
+      populateDynamicFilters();
+      renderJobs();
+      if (wide.matches && !current) showJob(sortedJobs()[0] ?? null);
+      applications.refresh();
+    }).catch(() => {
+      allChunksLoaded = true;
+      renderJobs();
+    })
+    : Promise.resolve();
+
+  trendsReady = Promise.all([remainingChunksPromise, auxDataPromise]).then(() => {
+    if (!aux) return;
+    buildTrends = whenIdle(() => setupTrends({ jobs, closed: aux.gone.map(wholeJob), snapshots: aux.past, insights: aux.overview, generatedAt: manifest.generated_at, now: Date.parse(manifest.generated_at) }));
+  });
+  void synced;
 }
 
 setupPage();

@@ -294,7 +294,7 @@ def test_with_no_shard_at_all_the_saved_jobs_are_still_published(lab):
     lab.day = 1
     lab.prepare()
     lab.merge()
-    assert "greenhouse-good:1" in (lab.root / "stages" / "_site" / "data" / "jobs.json").read_text()
+    assert "greenhouse-good:1" in (lab.root / "stages" / "_site" / "data" / "jobs-0.json").read_text()
 
 
 def test_a_shard_that_stops_halfway_keeps_the_finished_employers(lab):
@@ -395,7 +395,7 @@ def test_a_board_that_cannot_be_saved_does_not_stop_the_merge(lab, monkeypatch):
     lab.stages()
     entry, = lab.storage().load_doc("health")["boards"]
     assert entry["status"] == "failed" and entry["last_success"] is None and lab.storage().load_doc("boards") == {}
-    assert "greenhouse-good:1" in (lab.root / "stages" / "_site" / "data" / "jobs.json").read_text()
+    assert "greenhouse-good:1" in (lab.root / "stages" / "_site" / "data" / "jobs-0.json").read_text()
 
 
 def test_the_time_budget_ends_a_shard_cleanly(lab):
@@ -450,7 +450,7 @@ def test_what_a_local_workday_run_saves_in_between_is_kept(lab):
     lab.merge()
     assert lab.storage().load_doc("health")["sources"][cid]["last_success"] == iso(NOW)
     assert lab.storage().load_doc("workday")["hosts"]["slow.wd1.myworkdayjobs.com"] == {"challenges": 2}
-    assert f"{cid}:w" in (lab.root / "stages" / "_site" / "data" / "jobs.json").read_text()
+    assert f"{cid}:w" in (lab.root / "stages" / "_site" / "data" / "jobs-0.json").read_text()
 
 
 def test_merging_twice_changes_nothing(lab):
@@ -604,12 +604,15 @@ def test_merge_counts_gemini_requests_once_and_stops_at_the_limit(lab, monkeypat
     assert usage[REAL["gemini"]["jobs"]["model"]] == 4 and "FPGA Engineer" in json.dumps(calls[0])
 
 
-def test_merge_keeps_the_page_under_the_size_limit(lab, monkeypatch, capsys):
+def test_merge_shards_jobs_under_the_chunk_limit_without_dropping_any(lab, monkeypatch):
     lab.feed["good"] = [raw(str(n)) for n in range(30)]
-    monkeypatch.setattr(pipeline.fit_page, "__defaults__", (5_000,))
+    monkeypatch.setattr(pipeline.chunk_jobs, "__defaults__", (3_000,))
     lab.stages()
-    page = json.loads((lab.root / "stages" / "_site" / "data" / "jobs.json").read_text())
-    assert page["left_out"] > 0 and page["jobs"][0]["score"] >= page["jobs"][-1]["score"] and f"The page is full: {page['left_out']} jobs" in capsys.readouterr().out
+    data = lab.root / "stages" / "_site" / "data"
+    manifest = json.loads((data / "jobs-index.json").read_text())
+    assert manifest["left_out"] == 0 and manifest["total"] >= 30 and len(manifest["chunks"]) > 1
+    rows = [j for c in manifest["chunks"] for j in json.loads((data / c["file"]).read_text())["jobs"]]
+    assert len(rows) == manifest["total"] and all(len(c["hash"]) == 12 for c in manifest["chunks"])
 
 
 def test_the_summary_names_every_shard_and_its_problems(lab, monkeypatch, tmp_path):
