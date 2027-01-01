@@ -587,6 +587,30 @@ def fetch_boards(storage, settings, now, companies, enabled=True, before=(), rea
     return entries
 
 
+def retire(storage, now, configured):
+    """Close the listings named in config/retired_listings.json, whose feed is no longer read. They are kept, and marked, so nothing counts them as closed jobs.
+
+    A listing that is taken out of the file, or whose feed is read again, is opened again. Returns how many changed.
+    """
+    changed = 0
+    for cid, feed in load_config("retired_listings.json").get("feeds", {}).items():
+        names = {} if cid in configured else feed["listings"]
+        saved, before = storage.load_company(cid), changed
+        for ext_id, job in saved.get("jobs", {}).items():
+            if ext_id in names and not job.get("closed_at"):
+                job["closed_at"], job["retired"] = iso(now), True
+            elif ext_id not in names and job.pop("retired", None):
+                job["closed_at"] = None
+            else:
+                continue
+            changed += 1
+        if changed > before:
+            storage.save_company(cid, saved)
+    if changed:
+        log(f"{changed} listings of feeds that are no longer read were closed or opened again")
+    return changed
+
+
 def close_by_date(storage, settings, now):
     """Close the jobs whose closing date has passed, for sources with `close_after_closing_date`. The date alone decides, so it works while the site is down."""
     if not settings.get("careersgov", {}).get("close_after_closing_date"):
@@ -967,6 +991,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     with timing.phase("list the jobs", storage):
         close_unseen(storage, settings, (features.get("jsearch") or {}).get("last_success"))
         close_by_date(storage, settings, now)
+        retire(storage, now, sources)
         jobs = open_jobs(storage, settings, now)
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:

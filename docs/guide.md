@@ -423,6 +423,7 @@ To read one employer from your own computer, run `python -m radar run --only eig
 - **A job board's copy** (a16z, TokyoDev, Hacker News, JSearch) is merged on the same posting number or address, or when company, title and place are the same and both were up at the same time.
 - **Addresses** are compared with everything that may tell jobs apart, such as `?id=` or `#:~:text=`. Only known tracking, such as `utm_source`, is left out. An email address never counts. Two job boards with one address must also name the same company and title, because forms and careers pages serve several jobs. Two Hacker News posts of one company with one address are its monthly post.
 - The page shows one entry, and the employer's own listing wins. Every copy stays in the database.
+- **Feeds that are no longer read:** `config/retired_listings.json` names their listings, each with the one that replaced it. They are closed but kept, and count neither as closed jobs nor in Market trends. To undo it, take a listing out of the file.
 
 ## When a source cannot be read
 

@@ -1,5 +1,4 @@
 """Rules for sources that refuse us, close their jobs on a date, empty out or are no longer read."""
-import copy
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -7,10 +6,10 @@ import pytest
 
 from radar import pipeline, shards, summary
 from radar.http import FetchError
-from radar.sources import ashby, careersgov, greenhouse, lever, smartrecruiters
+from radar.sources import ashby, careersgov, company_id, greenhouse, lever, smartrecruiters
 from radar.sources.listing import Listing
 from radar.util import iso, load_config
-from tests.test_shards import Lab
+from tests.test_shards import Lab, both, lab  # noqa: F401 (fixtures)
 
 REAL = load_config("settings.json")
 NOW = datetime(2027, 1, 5, 6, tzinfo=timezone.utc)
@@ -219,3 +218,74 @@ def test_a_malformed_answer_is_an_error_and_not_an_empty_board(adapter, answers)
             adapter.fetch(company, type("Http", (), {"get": lambda self, url, answer=answer: answer})(), {"max_pages": 2})
     empty = [] if adapter is lever else {"jobs": [], "content": [], "totalFound": 0}
     assert list(adapter.fetch(company, type("Http", (), {"get": lambda self, url: empty})(), {"max_pages": 2})[0]) == []
+
+
+# Feeds that are no longer read
+
+OLD = "workday-nvidia-nvidiaexternalcareersite"
+
+
+@pytest.fixture
+def old_feed(both, monkeypatch):
+    """Two old listings that wait to be closed and one that does not, next to the feed that replaced them."""
+    lab, listings = both, {"JR1": "greenhouse-good:1", "JR2": None}
+    config = pipeline.load_config
+    monkeypatch.setattr(pipeline, "load_config", lambda name: {"feeds": {OLD: {"why": "x", "listings": listings}}} if name == "retired_listings.json" else config(name))
+    lab.stages()
+    storage = lab.storage()
+    job = storage.load_company("greenhouse-good")["jobs"]["1"]
+    olds = {k: {**job, "id": f"{OLD}:{k}", "source": "workday", "url": f"https://nvidia.example/job/{k}"} for k in ("JR1", "JR2", "JR3")}
+    storage.save_company(OLD, {"jobs": olds})
+    storage.close()
+    lab.listings, lab.olds = listings, olds
+    return lab
+
+
+def test_old_listings_are_closed_and_kept_and_can_come_back(old_feed):
+    lab = old_feed
+    lab.day = 1
+    lab.stages()
+    storage = lab.storage()
+    jobs = storage.load_company(OLD)["jobs"]
+    now = jobs["JR1"]["closed_at"]
+    assert now and jobs == {k: {**j, **({"closed_at": now, "retired": True} if k != "JR3" else {})} for k, j in lab.olds.items()}  # nothing else changed
+    assert storage.closed_jobs("2000-01-01T00:00:00Z") == [] and OLD not in {j["id"].split(":")[0] for j in storage.open_jobs() if not j["id"].endswith("JR3")}
+    assert json.loads((lab.root / "stages" / "_site" / "data" / "closed.json").read_text()) == []
+    assert pipeline.retire(storage, pipeline.now_utc(), {}) == 0  # once is enough
+    lab.listings.clear()
+    assert pipeline.retire(storage, pipeline.now_utc(), {}) == 2
+    assert lab.storage().load_company(OLD)["jobs"] == lab.olds
+    storage.close()
+
+
+def test_old_listings_change_no_page_trend_or_alert(old_feed, monkeypatch):
+    lab, seen = old_feed, []
+    storage = lab.storage()
+    for lab.day, retire in ((1, False), (2, True)):
+        with monkeypatch.context() as patch:
+            if not retire:
+                patch.setattr(pipeline, "retire", lambda *a: 0)
+            lab.stages()
+        jobs = pipeline.open_jobs(storage, lab.settings, pipeline.now_utc())
+        figures = storage.load_runs(1)[0]["windows"]
+        seen.append(({j["id"] for j in jobs}, {k: (w["closed"], w["open_now"]) for k, w in figures.items() if "open_now" in w} or {k: w["closed"] for k, w in figures.items()}))
+    assert seen[0] == seen[1] and "greenhouse-good:1" in seen[0][0]
+    last = {"version": summary.VERSION, "run_at": iso(pipeline.now_utc()), "entries": summary.entries(jobs)}
+    found = summary.compare(last, jobs, [j["id"] for j in storage.closed_jobs("2000-01-01T00:00:00Z")])
+    assert found["closed"] == found["removed"] == found["new"] == 0
+    assert OLD not in json.dumps(storage.load_doc("alerts"))
+    storage.close()
+
+
+def test_a_feed_that_is_read_again_gets_its_listings_back(old_feed):
+    storage = old_feed.storage()
+    assert pipeline.retire(storage, pipeline.now_utc(), {}) == 2
+    assert pipeline.retire(storage, pipeline.now_utc(), {OLD: {}}) == 2
+    assert storage.load_company(OLD)["jobs"] == old_feed.olds
+    storage.close()
+
+
+def test_the_list_of_old_nvidia_listings():
+    feed = load_config("retired_listings.json")["feeds"][OLD]["listings"]
+    assert len(feed) == 302 and sum(v is not None for v in feed.values()) == 276 and not {"JR2023239", "JR2027488", "JR2030860"} & set(feed)
+    assert OLD not in {company_id(x) for x in load_config("companies.json")["companies"]}

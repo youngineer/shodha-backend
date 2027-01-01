@@ -61,8 +61,8 @@ class JsonStorage:
         return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if not j.get("closed_at")]
 
     def closed_jobs(self, since):
-        """Jobs closed at or after a time, for the trends."""
-        return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if (j.get("closed_at") or "") >= since]
+        """Jobs closed at or after a time, for the trends. Without those that only left with their feed, see pipeline.retire."""
+        return [j for cid in self.company_ids() for j in self.load_company(cid)["jobs"].values() if (j.get("closed_at") or "") >= since and not j.get("retired")]
 
     def index(self):
         """Every job, open or closed, with only the fields needed to find one."""
@@ -320,7 +320,7 @@ class PostgresStorage:
         return [r[0] for r in self._query("select record from {s}.jobs where closed_at is null order by company_id, ext_id")]
 
     def closed_jobs(self, since):
-        return [r[0] for r in self._query("select record from {s}.jobs where closed_at >= %s order by company_id, ext_id", (since,))]
+        return [r[0] for r in self._query("select record from {s}.jobs where closed_at >= %s and not record ? 'retired' order by company_id, ext_id", (since,))]
 
     def index(self):
         rows = self._query(f"select company_id || ':' || ext_id, {', '.join(INDEX)} from {{s}}.jobs order by company_id, ext_id")
