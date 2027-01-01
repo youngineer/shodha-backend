@@ -400,6 +400,13 @@ NVIDIA, Micron, Infineon and other large employers run their careers site on Eig
 
 To read one employer from your own computer, run `python -m radar run --only eightfold-nvidia.com`.
 
+## When two listings are one job
+
+- **Two feeds of one employer** are merged on the same requisition number or address. Two postings in one feed are never merged.
+- **A job board's copy** (a16z, TokyoDev, Hacker News, JSearch) is merged on the same posting number or address, or when company, title and place are the same and both were up at the same time.
+- **Addresses** are compared with everything that may tell jobs apart, such as `?id=` or `#:~:text=`. Only known tracking, such as `utm_source`, is left out. An email address never counts. Two job boards with one address must also name the same company and title, because forms and careers pages serve several jobs. Two Hacker News posts of one company with one address are its monthly post.
+- The page shows one entry, and the employer's own listing wins. Every copy stays in the database.
+
 ## When a source cannot be read
 
 - A failed, waiting or incomplete check never closes a job and never counts as zero jobs. The last known jobs stay, and the page shows the last complete check.

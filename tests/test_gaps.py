@@ -240,3 +240,25 @@ def test_only_a_missing_page_is_proof_that_a_job_is_gone(world, monkeypatch):  #
         monkeypatch.setattr(pipeline.ADAPTERS["greenhouse"], "describe", staticmethod(describe), raising=False)
         pipeline._handle_missing(GOOD, store, {}, False, None, {**SETTINGS, "greenhouse": {"max_missing_checks_per_company": 5}}, NOW)
         assert len(store.jobs["1"]["missing_days"]) == missing
+
+
+def hn(n, **kw):
+    return {"id": f"hackernews:{n}", "source": "hackernews", "company": f"Company {n}", "title": "Engineer", "url": f"https://news.ycombinator.com/item?id={n}", "for_me": True, **kw}
+
+
+def test_jobs_that_a_wrong_merge_hid_are_no_news_but_later_ones_are(tmp_path):
+    storage = pipeline.JsonStorage(tmp_path / "data", tmp_path / "cache")
+    before, last, later = iso(NOW - timedelta(days=2)), iso(NOW), NOW + timedelta(hours=6)
+    storage.save_doc("state", {"last_run_at": last})
+    storage.save_doc("alerts", {"seen": {"greenhouse-x:1": "2026-12-23"}})
+    waiting = {**hn(5, first_seen=before), "url": "https://x.example/jobs/5"}  # did not fit in the messages of an earlier run
+    jobs = [hn(1, first_seen=before), hn(2, first_seen=before), hn(3, first_seen=last), hn(4, first_seen=iso(later)), waiting]
+    ids = lambda box: [j["id"] for j in box.pending()]  # noqa: E731
+    due = ["hackernews:1", "hackernews:4", "hackernews:5"]  # the first was on the page all along
+    box = alerts.Outbox(storage, jobs, later)
+    assert ids(box) == due
+    assert ids(alerts.Outbox(storage, jobs, later)) == due  # the run stopped before it saved
+    box.save()
+    assert ids(alerts.Outbox(storage, jobs, later)) == due  # the merge is repeated
+    storage.save_doc("state", {"last_run_at": iso(later)})
+    assert ids(alerts.Outbox(storage, jobs, later + timedelta(hours=6))) == due  # once only: what still waits is sent

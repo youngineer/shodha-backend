@@ -1,6 +1,6 @@
 """Merge the same job seen through different sources."""
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 _SUFFIX = re.compile(
     r"\b(?:inc|incorporated|llc|ltd|limited|corp|corporation|co|company|pte|pty|plc|gmbh|ag|bv|b v|nv|sa|kk|k k|sdn bhd|sdn|bhd|holdings?|group|"
@@ -20,19 +20,52 @@ def norm_title(title):
     return " ".join(sorted(re.sub(r"[^\w+#]+", " ", text).split()))
 
 
-def norm_url(url):
+# Parameters that say where a visitor came from or how the page opens. Every other one may be what tells two jobs apart.
+_TRACKING = re.compile(r"utm_\w+|gh_src|lever-(?:source|origin)|gclid|fbclid|source|src|usp|apply|_pc", re.I)
+_SECTION = re.compile(r"(?:[\W_]|apply|application|form|open|current|all|our|jobs?|roles?|positions?|openings?|vacanc(?:y|ies)|careers?|hiring|join|us|top|main|content)*", re.I)
+
+
+def _address(url):
+    """(parts, query, fragment) of a web address without tracking and page sections, or None for an email address and the like."""
     parts = urlsplit(url or "")
-    greenhouse = re.search(r"\bgh_jid=(\d+)", parts.query)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return None
+    query = sorted((k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not _TRACKING.fullmatch(k) and (k != "ref" or re.search(r"\d", v)))  # ref=JR-12 is a job
+    return parts, query, "" if _SECTION.fullmatch(parts.fragment) else parts.fragment
+
+
+def norm_url(url):
+    """The address in one spelling, with everything that may identify the job. Empty when it is no web address."""
+    if not (address := _address(url)):
+        return ""
+    parts, query, fragment = address
+    greenhouse = next((v for k, v in query if k == "gh_jid" and v.isdigit()), None)
     if greenhouse:
-        return f"gh_jid={greenhouse[1]}"  # employers show every Greenhouse job on one page, told apart by this number
-    host = (parts.hostname or "").removeprefix("www.")
+        return f"gh_jid={greenhouse}"  # employers show every Greenhouse job on one page, told apart by this number
     path = re.sub(r"/(?:apply|application|job-boards|en-US)\b", "", parts.path, flags=re.I).rstrip("/").lower()
-    return f"{host}{path}" if path else ""
+    return parts.hostname.removeprefix("www.") + path + (f"?{urlencode(query)}" if query else "") + (f"#{fragment}" if fragment else "")
 
 
 def _posting_ids(url):
     """Long ids that identify a posting on any host, such as Greenhouse numbers and UUIDs."""
-    return set(re.findall(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|(?<!\d)\d{7,}(?!\d)", (url or "").lower()))
+    if not (address := _address(url)):
+        return set()
+    parts, query, fragment = address
+    text = " ".join([parts.hostname, parts.path, *(f"{k}={v}" for k, v in query if "department" not in k.lower()), fragment]).lower()
+    return set(re.findall(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|(?<!\d)\d{7,}(?!\d)", text))
+
+
+def _same_posting(job, other):
+    """Whether two listings with one address are one posting. Job boards also link to a form or a careers page that is for every job.
+
+    An employer's own feed has an address for each job. Two job boards have to agree on the job too, except for two posts on
+    Hacker News: there one post names all roles of an employer, in other words each month.
+    """
+    if job["source"] not in AGGREGATORS or other["source"] not in AGGREGATORS:
+        return True
+    if norm_company(job["company"]) != norm_company(other["company"]):
+        return False
+    return (job["source"] == other["source"] == "hackernews" and job["company"] != UNKNOWN_EMPLOYER) or norm_title(job["title"]) == norm_title(other["title"])
 
 
 def _same_place(a, b):
@@ -96,11 +129,13 @@ def _overlap(a, b):
     return a["first_seen"] <= _last_up(b) and b["first_seen"] <= _last_up(a)
 
 
-class _Listings:
+class Listings:
     """Jobs that can be looked up by URL, posting id, or company and title."""
 
-    def __init__(self):
+    def __init__(self, jobs=()):
         self.by_url, self.by_posting, self.by_name, self.by_number = {}, {}, {}, {}
+        for job in jobs:
+            self.add(job)
 
     @staticmethod
     def _name(job):
@@ -118,13 +153,22 @@ class _Listings:
     def same_opening(self, job):
         """The same opening in another feed of the same employer: the same requisition number or address, never just a like title."""
         company = norm_company(job["company"])
-        same = [*self.by_number.get((company, requisition(job)), []), *(k for k in self.by_url.get(norm_url(job["url"]), []) if norm_company(k["company"]) == company)]
+        there = [k for k in self.by_url.get(norm_url(job["url"]), []) if norm_company(k["company"]) == company]
+        if len({norm_title(k["title"]) for k in there}) > 1:  # a page for several jobs
+            there = [k for k in there if norm_title(k["title"]) == norm_title(job["title"])]
+        same = [*self.by_number.get((company, requisition(job)), []), *there]
         return next((k for k in same if _feed(k) != _feed(job) and k["source"] not in AGGREGATORS and _overlap(k, job)), None)
 
     def linked(self, job):
-        """A listing with the same URL or posting id, or None."""
-        same = [*self.by_url.get(norm_url(job["url"]), []), *(k for p in _posting_ids(job["url"]) for k in self.by_posting.get(p, []))]
-        return same[0] if same else None
+        """A listing of the same posting: the same posting id, or an address that stands for one job. Or None."""
+        same = next((k for p in sorted(_posting_ids(job["url"])) for k in self.by_posting.get(p, [])), None)
+        if same:
+            return same
+        there = [k for k in self.by_url.get(norm_url(job["url"]), []) if _same_posting(job, k)]
+        titles = {norm_title(k["title"]) for k in there if k["source"] not in AGGREGATORS}
+        if len(titles) > 1:  # an employer that gives one address for several jobs
+            there = [k for k in there if norm_title(k["title"]) == norm_title(job["title"])]
+        return there[0] if there else None
 
     def named(self, job, used=()):
         """A listing with the same company, title and place at the same time, or None. Ids in `used` are passed over."""
@@ -132,6 +176,11 @@ class _Listings:
             return None
         return next((k for k in self.by_name.get(self._name(job), []) if k["id"] not in used and _same_place(k, job) and _overlap(k, job)
                      and (job["source"] != "a16z" or k["source"] != "a16z")), None)
+
+
+def _ranked(jobs):
+    """The order of merging: a listing can only be folded into one before it."""
+    return sorted(jobs, key=lambda j: (_RANK.get(j["source"], 0), not j.get("direct_link", True), j["first_seen"], j["id"]))
 
 
 def merge(jobs):
@@ -142,9 +191,8 @@ def merge(jobs):
     Two postings from the same employer feed are never merged: they are separate openings. Two feeds of one employer are
     merged only on the requisition number or the address.
     """
-    ranked = sorted(jobs, key=lambda j: (_RANK.get(j["source"], 0), not j.get("direct_link", True), j["first_seen"], j["id"]))
-    kept, listings = [], _Listings()
-    for job in ranked:
+    kept, listings = [], Listings()
+    for job in _ranked(jobs):
         match = (listings.linked(job) or listings.named(job)) if job["source"] in AGGREGATORS else listings.same_opening(job)
         if match:
             _fold(match, job)
@@ -161,9 +209,7 @@ def merge_closed(closed, still_open):
     `still_open` is the merged list of open jobs. A job the employer has closed always stays: an aggregator that still lists
     it is only late.
     """
-    listings, used, kept = _Listings(), set(), []
-    for job in still_open:
-        listings.add(job)
+    listings, used, kept = Listings(still_open), set(), []
     # Copies that link to an open job go first, or they could be folded into another closed opening with the same title.
     for job in merge([j for j in closed if j["source"] not in AGGREGATORS or not listings.linked(j)]):
         # a16z lists each opening once, so there an open job stands for one closed copy and not for all with its title.
@@ -173,3 +219,20 @@ def merge_closed(closed, still_open):
         elif job["source"] == "a16z":
             used.add(twin["id"])
     return kept
+
+
+def once_hidden(jobs):
+    """Ids of the listings on job boards that were hidden behind another one until January 2027, when addresses were compared
+    without their query and email addresses counted too. `jobs` is the merged list. Used once, see alerts.Outbox."""
+    shown, hidden = set(), set()
+    for job in _ranked(jobs):
+        parts = urlsplit(job["url"] or "")
+        if re.search(r"\bgh_jid=\d", parts.query):
+            continue
+        path = re.sub(r"/(?:apply|application|job-boards|en-US)\b", "", parts.path, flags=re.I).rstrip("/").lower()
+        address = (parts.hostname or "").removeprefix("www.") + path
+        if path and address in shown and job["source"] in AGGREGATORS:
+            hidden.add(job["id"])
+        elif path:
+            shown.add(address)
+    return hidden
