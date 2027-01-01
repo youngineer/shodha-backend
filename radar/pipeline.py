@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from . import classify as c
-from . import alerts, boards, curl, enrich, notify, pay, stats, trends, vectors, workmode, worth
+from . import alerts, boards, curl, enrich, notify, pay, stats, timing, trends, vectors, workmode, worth
 from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, listing_keys, merge, merge_closed, norm_company
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
@@ -614,9 +614,9 @@ def _save_board(storage, cid, investor, raws, read, settings, now, last_success=
 
 
 def read_with_model(storage, gemini, jobs, texts, settings, now):
-    """Let the small model read new postings and save what it found with the jobs. Returns a health entry."""
+    """Let the small model read new postings and save what it found with the jobs. Returns (health entry, whether any job was saved)."""
     if not gemini.key:
-        return {"status": "skipped", "note": "GEMINI_API_KEY is not set"}
+        return {"status": "skipped", "note": "GEMINI_API_KEY is not set"}, False
     readings, note = enrich.run([(j, texts[j["id"]]) for j in jobs if j["id"] in texts], gemini, settings, now, log)
     by_company = {}
     for job_id, reading in readings.items():
@@ -628,7 +628,7 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
                 job["ai"] = items[job["id"]]
                 enrich.apply(job)
         store.save(c.CLASSIFIER_VERSION)
-    return {"status": "failed" if texts and not readings and "HTTP" in note else "ok", "note": note}
+    return {"status": "failed" if texts and not readings and "HTTP" in note else "ok", "note": note}, bool(readings)
 
 
 def keep_unread(storage, jobs, texts):
@@ -724,8 +724,9 @@ def publish_applications(storage, out, now):
     """Write the applications for the page. They are personal, so they go into _site only, which is served behind the sign-in.
 
     A problem here never stops the site. The page then says "unavailable", which is not the same as "no applications".
+    Returns False after a problem.
     """
-    status, table = "unavailable", []
+    status, table, worked = "unavailable", [], True
     try:
         rows = storage.applications()
         if rows is not None:
@@ -742,14 +743,19 @@ def publish_applications(storage, out, now):
     except Exception as exc:
         # Only the type: the message can hold application data or the database address.
         log(f"Applications are unavailable ({type(exc).__name__}).")
-        table = []
+        table, worked = [], False
         shutil.rmtree(out / "applications", ignore_errors=True)
     save_json(out / "applications.json", {"status": status, "generated_at": iso(now), "applications": table}, compact=True)
+    return worked
 
 
-def publish(storage, settings, now, jobs=None):
-    """Build the static site from site/ and the saved data."""
+def publish(storage, settings, now, jobs=None, failed=None, closed=None):
+    """Build the static site from site/ and the saved data. Only reads the storage. Adds to the list `failed` what could not be shown.
+
+    `closed` is the result of closed_jobs for the same `jobs`.
+    """
     jobs = open_jobs(storage, settings, now) if jobs is None else jobs
+    closed = closed_jobs(storage, jobs, now) if closed is None else closed
     if SITE_OUT.exists():
         shutil.rmtree(SITE_OUT)
     shutil.copytree(SITE_SRC, SITE_OUT)
@@ -775,12 +781,13 @@ def publish(storage, settings, now, jobs=None):
     save_json(out / "history.json", stats.load_history(storage), compact=True)
     save_json(out / "health.json", storage.load_doc("health"), compact=True)
     # The trends need no id, title or link. The Applications tab does, to name a job that has closed.
-    closed = [{k: j[k] for k in ("id", "title", "url", *trends.CLOSED_FIELDS) if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed_jobs(storage, jobs, now))]
+    closed = [{k: j[k] for k in ("id", "title", "url", *trends.CLOSED_FIELDS) if j.get(k) not in (None, "", [])} | {"opened_at": trends.opened_at(j)} for j in map(worth.add, closed)]
     save_json(out / "closed.json", closed, compact=True)
     insights = storage.load_doc("insights")
     save_json(out / "insights.json", {**{k: insights.get(k) for k in ("overviews", "model", "generated_at", "collected_days")},
                                       "started": storage.load_doc("state").get("first_run_at"), "runs": [r["headline"] for r in storage.load_runs(RUNS_SHOWN)]}, compact=True)
-    publish_applications(storage, out, now)  # last, so a broken connection cannot affect the other files
+    if not publish_applications(storage, out, now) and failed is not None:  # last, so a broken connection cannot affect the other files
+        failed.append("applications")
     return jobs
 
 
@@ -810,6 +817,7 @@ def run(only=None, use_jsearch=True, use_notify=True, use_gemini=True, use_workd
             _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workday, everything, only_workday, use_boards, force_overview, dry_run)
     finally:
         storage.close()
+        timing.report("the run", log)
 
 
 class Books:
@@ -886,30 +894,37 @@ def _run(storage, settings, only, use_jsearch, use_notify, use_gemini, use_workd
 
 
 def finish(storage, settings, now, books, board_health, texts, use_notify=True, use_gemini=True, only_workday=False, force_overview=False, dry_run=False):
-    """Everything after the reading: the model, the trends, the messages and the page."""
+    """Everything after the reading: the model, the trends, the messages and the page. Returns the names of the parts that failed."""
     saved, sources, features, state, first_run = books.saved, books.sources, books.features, books.state, books.first_run
     storage.save_doc("health", {**saved, "sources": sources, "features": features, "boards": board_health})  # what was checked counts even if the rest fails
 
     timeout = (settings["http"]["timeout_connect"], 120)
     gemini = Gemini(settings["gemini"], storage, timeout)
-    close_unseen(storage, settings, (features.get("jsearch") or {}).get("last_success"))
-    jobs = open_jobs(storage, settings, now)
+    with timing.phase("list the jobs", storage):
+        close_unseen(storage, settings, (features.get("jsearch") or {}).get("last_success"))
+        jobs = open_jobs(storage, settings, now)
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:
-        features["enrichment"] = read_with_model(storage, gemini, jobs, texts, settings, now)
-        jobs = open_jobs(storage, settings, now)
+        with timing.phase("Gemini", storage) as notes:
+            features["enrichment"], saved_readings = read_with_model(storage, gemini, jobs, texts, settings, now)
+            notes += [f"{sum(gemini.sent.values())} requests", f"{sum(j['id'] in texts for j in jobs)} postings queued"]
+        if saved_readings:
+            with timing.phase("list the jobs again", storage):
+                jobs = open_jobs(storage, settings, now)
     else:
         features["enrichment"] = skipped
     keep_unread(storage, jobs, texts)
 
-    stats.save_snapshot(storage, jobs, now.date().isoformat())
-    closed = closed_jobs(storage, jobs, now)
-    figures = trends.compute(jobs + closed, now, state["first_run_at"])
+    with timing.phase("trends", storage):
+        stats.save_snapshot(storage, jobs, now.date().isoformat())
+        closed = closed_jobs(storage, jobs, now)
+        figures = trends.compute(jobs + closed, now, state["first_run_at"])
     added = sum(j["first_seen"] == iso(now) for j in jobs)
     insights = storage.load_doc("insights")
     if use_gemini:
-        insights, features["gemini"] = trends.write_overview(gemini, figures, insights, now, added, force_overview, log)
-        storage.save_doc("insights", insights)
+        with timing.phase("overview", storage):
+            insights, features["gemini"] = trends.write_overview(gemini, figures, insights, now, added, force_overview, log)
+            storage.save_doc("insights", insights)
         if gemini.key:
             log(f"Gemini use. {gemini.report()}")
             features["gemini"]["use"] = gemini.report()
@@ -919,12 +934,17 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
                                 "overview_from": insights.get("generated_at"), "model": insights.get("model"),
                                 **({"overviews": insights["overviews"]} if insights.get("generated_at") == iso(now) else {})})
     stale = alerts.flag_stale(sources, settings, now)
-    features["telegram"], fresh = _tell(storage, jobs, stale, settings, first_run, timeout, now) if use_notify and not dry_run else (skipped, [])
-    features["vectors"] = vectors.sync_vectors(storage, jobs, log=log) if not dry_run else skipped
+    with timing.phase("Telegram", storage):
+        features["telegram"], fresh = _tell(storage, jobs, stale, settings, first_run, timeout, now) if use_notify and not dry_run else (skipped, [])
+    with timing.phase("vectors", storage) as notes:
+        features["vectors"] = vectors.sync_vectors(storage, jobs, log=log) if not dry_run else skipped
+        notes.append(f"{features['vectors'].get('upserted', 0)} jobs sent")
 
     storage.save_doc("health", {"updated_at": iso(now), "sources": sources, "features": features, "boards": board_health})
     storage.save_doc("state", state)
-    publish(storage, settings, now, jobs)
+    failed = [name for name in ("jsearch", "enrichment", "gemini", "telegram", "vectors") if (features.get(name) or {}).get("status") == "failed"]
+    with timing.phase("build the page", storage):
+        publish(storage, settings, now, jobs, failed, closed)
     if storage.name == "Postgres" and os.environ.get("GITHUB_ACTIONS"):
         # The data is in the database. This small file gives each scheduled run something to commit, which keeps the schedule
         # alive. Local runs leave it alone, so they never get in the way of git pull.
@@ -935,3 +955,4 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
         log("Workday sources are due for a local run.")
     log(f"Done: {len(jobs)} open jobs, {added} new, {sum(j['for_me'] for j in jobs)} for you, {len(fresh)} not sent before. Telegram: {features['telegram']['note']}. "
         f"Postings read: {features['enrichment']['note']}. Overview: {features['gemini']['note']}. Not ok: {', '.join(bad) or 'none'}")
+    return failed

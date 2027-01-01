@@ -117,6 +117,15 @@ def test_without_telegram_the_jobs_stay_unsent(world):
     assert not world.storage.load_doc("alerts")
 
 
+def test_jobs_are_listed_once_when_the_model_saved_nothing(world, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setattr(pipeline.enrich, "run", lambda *a: ({}, "no answer"))
+    listed, open_jobs = [], pipeline.open_jobs
+    monkeypatch.setattr(pipeline, "open_jobs", lambda *a: listed.append(1) or open_jobs(*a))
+    assert "Gemini: no answer." in world(Site(), limit=1)
+    assert len(listed) == 1 and len(world.sent) == 1
+
+
 def test_a_reminder_that_was_sent_is_not_forgotten_by_a_local_run(world):
     world.storage.save_doc("stale_alerts", {"warned": {"workday-local": iso(NOW)}})
     world(Site(), limit=1)

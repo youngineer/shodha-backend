@@ -12,13 +12,14 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from radar import __main__ as main_module
 from radar import notify, pipeline, shards
 from radar.http import Http
 from radar.sources import ADAPTERS, api_url, company_id, eightfold
 from radar.sources.listing import Listing
 from radar.storage import JsonStorage, PostgresStorage, StorageError
 from radar.tenants import Tenants
-from radar.util import SECRET_NAMES, iso, load_config
+from radar.util import SECRET_NAMES, iso, load_config, save_json
 from tests.test_eightfold import COMPANIES as EIGHTFOLD, WAF, Reply, Site
 from tests.test_gaps import telegram  # noqa: F401
 from tests.test_pipeline import BAD, GOOD, NOW, raw
@@ -588,6 +589,130 @@ def test_merge_sends_the_alerts_once_and_keeps_a_first_load_quiet(lab, telegram)
     assert not any('x.example/fresh"' in x and "Top of your list" not in x and "to apply to next" not in x and "without an application" not in x for x in sent[count:])
 
 
+def test_the_first_half_closes_nothing_by_itself_asks_no_service_and_sends_nothing(lab, monkeypatch):
+    lab.stages()
+    storage = lab.storage()
+    old = (NOW - timedelta(days=90)).date().isoformat()
+    jobs = {"jobs": {"a": {**storage.load_company("greenhouse-good")["jobs"]["1"], "id": "jsearch:a", "source": "jsearch", "last_seen": old}}}
+    storage.save_company("jsearch", jobs)  # due to be closed, which only the second half may do
+    health = storage.load_doc("health")
+    health["features"]["jsearch"] = {"status": "ok", "last_success": iso(NOW)}
+    storage.save_doc("health", health)
+    lab.day = 1
+    lab.prepare()
+    lab.scrape("greenhouse")  # the other shards are missing
+
+    def never(*a, **kw):
+        raise AssertionError("not in the first half")
+    with monkeypatch.context() as patch:
+        for owner, name in ((notify, "_send"), (notify, "telegram"), (pipeline, "_tell"), (pipeline, "Gemini"), (pipeline, "fetch_jsearch"), (pipeline, "close_unseen"),
+                            (pipeline.vectors, "sync_vectors"), (pipeline.alerts, "warn_stale"), (pipeline.alerts, "tell_first_load")):
+            patch.setattr(owner, name, never)
+        build = pipeline.publish
+
+        def read_only(storage, *a, **kw):  # building the page writes nothing at all
+            for name in [x for x in dir(storage) if x.startswith("save_")]:
+                setattr(storage, name, never)
+            return build(storage, *a, **kw)
+        patch.setattr(pipeline, "publish", read_only)
+        shards.merge_page(lab.state, lab.results)
+    still = lambda cid: [j for j in lab.storage().load_company(cid)["jobs"].values() if not j.get("closed_at")]  # noqa: E731
+    assert len(still("jsearch")) == 1 and still(company_id(STEPS)) and still("greenhouse-good")
+    assert "greenhouse-good:1" in (lab.root / "stages" / "_site" / "data" / "jobs-0.json").read_text()
+    shards.merge_rest(lab.state)
+    assert still("jsearch") == []
+
+
+@pytest.mark.parametrize("part", ["jsearch", "enrichment", "gemini", "telegram", "vectors", "applications"])
+def test_an_outside_service_that_fails_only_warns_and_the_rest_is_saved(lab, monkeypatch, tmp_path, capsys, part):
+    lab.companies = [GOOD]
+    lab.stages()
+    lab.day, lab.feed["good"] = 1, [raw(), raw("2")]
+    lab.prepare()
+    lab.scrape()
+    shards.merge_page(lab.state, lab.results)
+    bad = {"status": "failed", "note": "HTTP 500"}
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setattr(pipeline, "read_with_model", lambda *a: (bad if part == "enrichment" else {"status": "ok", "note": ""}, False))
+    monkeypatch.setattr(pipeline.trends, "write_overview", lambda *a: ({}, bad if part == "gemini" else {"status": "ok", "note": ""}))
+    if part == "jsearch":
+        monkeypatch.setattr(pipeline, "fetch_jsearch", lambda *a: dict(bad))
+    if part == "telegram":
+        monkeypatch.setattr(pipeline, "_tell", lambda *a: (bad, []))
+    if part == "vectors":
+        monkeypatch.setattr(pipeline.vectors, "sync_vectors", lambda *a, **kw: bad)
+    if part == "applications":
+        monkeypatch.setattr(JsonStorage, "applications", lambda self: 1 / 0)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    page = lab.root / "stages" / "_site" / "data" / "jobs-index.json"
+    page.unlink()
+    shards.merge_rest(lab.state)
+    assert page.exists()  # the final page was built
+    warnings = [line for line in capsys.readouterr().out.splitlines() if line.startswith("::warning ")]
+    assert len(warnings) == 1 and f"::{shards.PARTS[part]}. The log says why" in warnings[0]
+    assert f"**Warning, these parts failed:** {shards.PARTS[part]}." in (tmp_path / "summary.md").read_text()
+    assert lab.storage().load_doc("state")["last_run_at"] == iso(NOW + timedelta(days=1)) and len(lab.storage().load_company("greenhouse-good")["jobs"]) == 2
+
+
+def test_no_warning_when_nothing_failed(lab, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    lab.stages()
+    assert "::warning" not in capsys.readouterr().out and "these parts failed" not in (tmp_path / "summary.md").read_text()
+
+
+@pytest.mark.parametrize("error", [StorageError("Lost the database connection."), RuntimeError("a bug")])
+@pytest.mark.parametrize("step", ["save_snapshot", "save_run"])
+def test_any_other_error_in_the_second_half_fails_the_run(lab, monkeypatch, step, error):
+    lab.stages()
+    lab.day = 1
+    lab.prepare()
+    lab.scrape()
+    shards.merge_page(lab.state, lab.results)
+
+    def broken(*a, **kw):
+        raise error
+    monkeypatch.setattr(JsonStorage, step, broken)
+    monkeypatch.setattr(main_module, "load_dotenv", lambda *a: None)
+    monkeypatch.setattr("sys.argv", ["radar", "merge", "--part", "rest", "--state", str(lab.state)])
+    with pytest.raises((SystemExit, RuntimeError)) as stopped:
+        main_module.main()
+    assert str(error) in str(stopped.value)  # SystemExit with a text, or the error itself: both end with exit code 1
+
+
+def test_a_local_run_between_the_halves_is_kept(lab):
+    lab.stages()
+    lab.day = 1
+    lab.prepare()
+    lab.scrape()
+    shards.merge_page(lab.state, lab.results)
+    storage, cid = lab.storage(), company_id(WORKDAY)
+    health = storage.load_doc("health")
+    health["sources"][cid] = {**health["sources"][cid], "status": "ok", "note": "read at home"}
+    storage.save_doc("health", health)
+    shards.merge_rest(lab.state)
+    assert lab.storage().load_doc("health")["sources"][cid]["note"] == "read at home"
+
+
+def test_the_second_half_needs_the_first(lab):
+    lab.prepare()
+    with pytest.raises(shards.BadFile):
+        shards.merge_rest(lab.state)
+
+
+def test_the_times_are_reported_without_secrets(lab, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    monkeypatch.setenv("LOGIN_PASSWORD", "a-long-password")
+    monkeypatch.setattr(pipeline, "save_json", lambda path, *a, **kw: None if path.name == "last_run.json" else save_json(path, *a, **kw))
+    lab.stages()
+    notices = [x for x in capsys.readouterr().out.splitlines() if x.startswith("::notice title=")]
+    assert len(notices) == 2 and "save eightfold" in notices[0] and "Gemini" in notices[1] and "vectors" in notices[1]
+    assert all("," not in x.split("::")[1] for x in notices) and "a-long-password" not in "".join(notices)
+    assert "### Time of the second half of the merge" in (tmp_path / "summary.md").read_text()
+
+
 def test_merge_counts_gemini_requests_once_and_stops_at_the_limit(lab, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
     calls = []
@@ -600,6 +725,7 @@ def test_merge_counts_gemini_requests_once_and_stops_at_the_limit(lab, monkeypat
     lab.companies = [GOOD]
     lab.storage().save_doc("llm_usage", {"2026-12-24": {REAL["gemini"]["jobs"]["model"]: 2}})
     lab.stages()
+    assert lab.storage().load_doc("health")["features"]["gemini"]["status"] == "failed"  # the overview got no answer either
     usage = lab.storage().load_doc("llm_usage")["2026-12-24"]
     assert usage[REAL["gemini"]["jobs"]["model"]] == 4 and "FPGA Engineer" in json.dumps(calls[0])
 
@@ -641,6 +767,36 @@ def test_only_prepare_and_merge_see_secrets():
     assert set(re.findall(r"secrets\.(\w+)", job("prepare"))) == {"DB_SERVICE_URI"}
     assert set(re.findall(r"secrets\.(\w+)", text.split("jobs:")[0])) == set()
     assert "contents: write" in job("merge") and ": write" not in re.sub("#.*", "", job("scrape") + job("prepare"))
+
+
+def steps(name):
+    return re.split(r"^      - ", job(name), flags=re.M)[1:]
+
+
+def test_the_first_page_is_online_before_the_slow_half_and_survives_it():
+    order = ["--part page", "name: Publish the first page", "--part rest", "git push", "name: Publish the final page"]
+    found = [next(i for i, step in enumerate(steps("merge")) if text in step) for text in order]
+    assert found == sorted(found)
+    save, first, rest, _, final = (steps("merge")[i] for i in found)
+    assert set(re.findall(r"secrets\.(\w+)", save)) == {"DB_SERVICE_URI"}  # cannot reach the model, the searches or Telegram
+    assert "steps.save.outcome == 'success'" in rest and "steps.rest.outcome == 'success'" in final
+    assert "continue-on-error" not in save + first + rest + final  # an error that is not only a warning marks the run
+
+
+def test_the_command_line_accepts_what_the_workflow_runs(monkeypatch):
+    called = []
+    monkeypatch.setattr(main_module, "load_dotenv", lambda *a: None)
+    for name in ("prepare", "merge_page", "merge_rest"):
+        monkeypatch.setattr(shards, name, lambda *a, _name=name: called.append((_name, a[0])))
+    for command in re.findall(r"run: python -m radar ((?:prepare|merge) .*)", RUN_FILE.read_text()):
+        monkeypatch.setattr("sys.argv", ["radar", *command.replace("$RUNNER_TEMP", "/tmp").replace('"', "").split()])
+        main_module.main()
+    assert called == [("prepare", "state"), ("merge_page", "/tmp/state"), ("merge_rest", "/tmp/state")]
+
+
+def test_no_job_waits_for_the_tests():
+    assert "pytest" in job("test") and "secrets." not in job("test") and ": write" not in job("test")
+    assert not re.search(r"needs:.*test", RUN_FILE.read_text()) and "pytest" not in job("prepare")
 
 
 def test_the_matrix_has_every_shard_and_enough_time_to_upload():
