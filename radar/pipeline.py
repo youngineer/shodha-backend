@@ -18,7 +18,7 @@ from .dedupe import AGGREGATORS, UNKNOWN_EMPLOYER, Listings, merge, merge_closed
 from .geo import locate
 from .http import FetchError, Http, LaneStopped
 from .llm import Gemini
-from .sources import ADAPTERS, LISTED_IN_STEPS, a16z, api_url, company_id, jsearch, platforms
+from .sources import ADAPTERS, LISTED_IN_STEPS, a16z, api_url, careersgov, company_id, jsearch, platforms
 from .startups import belongs, feeds_in, find_feeds
 from .storage import JsonStorage, StorageError, open_storage
 from .lease import only_run
@@ -381,12 +381,23 @@ def _run_company(storage, company, http, settings, now, deadline, health, texts=
                  "last_success": previous.get("last_success"), "listed": previous.get("listed"), "reported": previous.get("reported"),
                  "open_jobs": previous.get("open_jobs") if previous.get("last_success") or previous.get("open_jobs") else None,
                  **({"drop_since": previous["drop_since"]} if previous.get("drop_since") else {})}
+        if refused := previous.get("refused_since") or (iso(now) if getattr(exc, "status", None) in REFUSED else None):
+            entry["refused_since"] = refused  # until the site answers again, whatever goes wrong in between
     entry["tried_at"], entry["tracked_since"] = iso(now), previous.get("tracked_since") or iso(now)
     # A postponed company keeps its old date, so it stays at the front of the queue.
     checked = previous.get("checked_at") if entry["status"] == "deferred" else iso(now)
     entry.update(name=company["name"], source=company["source"], checked_at=checked, seconds=round(time.monotonic() - started, 1))
     log(f"{entry['status']:9}{company['name']} ({company['source']}): {_known(entry)}, {entry['seconds']}s {entry['note']}")
     return cid, entry
+
+
+def resting(company, settings, now, health):
+    """When a site that refuses us is asked again, or None when it may be asked now. Only for sources with `daily_while_refused`."""
+    entry = health.get(company_id(company), {})
+    if not entry.get("refused_since") or not settings.get(company["source"], {}).get("daily_while_refused"):
+        return None
+    until = iso(parse_time(entry["tried_at"]) + timedelta(hours=settings["schedule"]["min_hours_daily"]))
+    return until if until > iso(now) else None
 
 
 def due_companies(companies, settings, now, health):
@@ -562,6 +573,20 @@ def fetch_boards(storage, settings, now, companies, enabled=True, before=(), rea
         except Exception as exc:  # it is an extra, the next run tries again
             log(f"Employers met on job boards were not looked up ({type(exc).__name__}).")
     return entries
+
+
+def close_by_date(storage, settings, now):
+    """Close the jobs whose closing date has passed, for sources with `close_after_closing_date`. The date alone decides, so it works while the site is down."""
+    if not settings.get("careersgov", {}).get("close_after_closing_date"):
+        return 0
+    store = CompanyStore(storage, "careersgov-careersgov")
+    over = [j for j in store.jobs.values() if not j.get("closed_at") and careersgov.closed_by_date(j, now)]
+    for job in over:  # a job the site still lists keeps the time at which it was first closed
+        job["closed_at"] = job["date_passed_at"] = job.get("date_passed_at") or iso(now)
+    if over:
+        store.save(store.skipped_version)
+        log(f"Careers@Gov: {len(over)} jobs are past their closing date")
+    return len(over)
 
 
 def discover_employers(storage, settings, now, known):
@@ -851,8 +876,10 @@ class Books:
         """Note which employers are left alone until a later time. cooling: {company id: that time}."""
         for company in self.known:
             if until := cooling.get(cid := company_id(company)):
+                since = self.sources.get(cid, {}).get("refused_since")
+                why = f"has refused us since {since}, asked once a day" if since else "asked us to wait with a bot challenge"
                 self.sources[cid] = {**self.sources.get(cid, {}), "name": company["name"], "source": company["source"], "status": "deferred", "seconds": 0,
-                                     "note": f"asked us to wait with a bot challenge, next try after {until}"}
+                                     "note": f"{why}, next try after {until}"}
                 log(f"waiting  {company['name']}: next try after {until}")
 
     def save_sources(self, storage):
@@ -867,6 +894,7 @@ def choose(companies, settings, now, sources, tenants, only=None, everything=Fal
     companies = [x for x in companies if x["source"] != "workday"]
     due, cooling = workday_due(slow, settings, now, sources, tenants, everything or only is not None)
     if only is None and not everything:
+        cooling.update({company_id(x): until for x in companies if (until := resting(x, settings, now, sources))})
         companies = due_companies(companies, settings, now, sources)
     for company in companies:
         if company["source"] in LISTED_IN_STEPS and (until := tenants.next_try(urlsplit(api_url(company)).hostname)):
@@ -926,6 +954,7 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     gemini = Gemini(settings["gemini"], storage, timeout)
     with timing.phase("list the jobs", storage):
         close_unseen(storage, settings, (features.get("jsearch") or {}).get("last_success"))
+        close_by_date(storage, settings, now)
         jobs = open_jobs(storage, settings, now)
     skipped = {"status": "skipped", "note": "turned off for this run"}
     if use_gemini:

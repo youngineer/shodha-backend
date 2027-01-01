@@ -77,6 +77,7 @@
     "software_query": "software engineer in {country}",
     "close_after_unseen_days": 21
   },
+  "careersgov": {"daily_while_refused": true, "close_after_closing_date": true},
   "close_after_missing_days": 3,
   "staleness": {"warn_after_hours": 48, "local_warn_after_days": 5, "remind_every_days": 7, "believe_drop_after_days": 7},
   "excerpt_chars": 1200,

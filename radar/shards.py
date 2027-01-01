@@ -51,7 +51,7 @@ GRACE_SECONDS = 180  # after the time budget a company that was started may go o
 # The only fields that leave the database. "ai", "fit" and everything about applications stay there.
 JOB_FIELDS = ("title", "list_title", "url", "path", "posted_at", "first_seen", "last_seen", "closed_at", "desc_complete", "version", "text_hash")
 COMPANY_FIELDS = ("jobs", "skipped", "skipped_version")
-HEALTH_FIELDS = ("name", "source", "status", "listed", "reported", "open_jobs", "drop_since", "last_success", "checked_at", "tried_at", "tracked_since")
+HEALTH_FIELDS = ("name", "source", "status", "listed", "reported", "open_jobs", "drop_since", "refused_since", "last_success", "checked_at", "tried_at", "tracked_since")
 HOST_FIELDS = ("challenges", "next_try", "last_challenge", "robots", "robots_at")
 FEED_FIELDS = ("checked", "name", "source", "slug", "instance", "investors", "batch", "about", "company_type")
 
@@ -662,6 +662,7 @@ def merge_page(state_dir, results_dir, dry_run=False):
         storage.save_doc("health", {**books.saved, "sources": books.sources, "features": books.features, "boards": board_health})
         (Path(state_dir) / TEXTS).write_bytes(gzip.compress(json.dumps({"version": VERSION, "run_at": plan["run_at"], "texts": texts}).encode(), 1))
         with timing.phase("build the page", storage):
+            pipeline.close_by_date(storage, settings, now)
             jobs = pipeline.publish(storage, settings, now)
         pipeline.log(f"First page: {len(jobs)} open jobs. The model, the searches and the messages come next.")
 
