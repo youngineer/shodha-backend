@@ -22,7 +22,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import classify as c
-from . import pipeline, timing
+from . import pipeline, summary as run_summary, timing
 from .http import FetchError, Http, LaneStopped
 from .lease import only_run
 from .sources import LISTED_IN_STEPS, a16z, api_url, company_id
@@ -561,6 +561,12 @@ def report_parts(failed, out_of_quota):
             pipeline.log(f"::warning title=Out of quota::{text}")
 
 
+def part_warnings(failed, out_of_quota, features):
+    """The same for the message about the run, with the reasons. It is private."""
+    reason = lambda name: (features.get(name) or {}).get("note") or "the log says why"  # noqa: E731
+    return [f"{PARTS[name]} failed: {reason(name)}" for name in failed] + [f"{PARTS[name]} is out of quota. What is left waits for a later run" for name in out_of_quota]
+
+
 @contextmanager
 def _merging(title, state_dir, dry_run):
     """The storage, settings, plan and run time for one half of a merge, while no other run writes."""
@@ -631,7 +637,11 @@ def merge_rest(state_dir, use_jsearch=True, use_notify=True, use_gemini=True, fo
         texts = {**storage.load_doc("unread").get("texts", {}), **handed["texts"]}
         with timing.phase("JSearch", storage):
             pipeline.note_jsearch(books.features, pipeline.fetch_jsearch(storage, settings, now, use_jsearch and not dry_run, texts), now)
-        failed, out_of_quota = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run)
+        facts = {}
+        failed, out_of_quota = pipeline.finish(storage, settings, now, books, books.saved.get("boards", []), texts, use_notify, use_gemini, force_overview=force_overview, dry_run=dry_run, facts=facts)
+        if not dry_run:
+            planned = {cid for roster in plan["shards"].values() for cid in roster}
+            run_summary.keep(storage, settings, now, planned, facts, part_warnings(failed, out_of_quota, facts["features"]), pipeline.log)
     report_parts(failed, out_of_quota)
 
 

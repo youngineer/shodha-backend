@@ -185,3 +185,31 @@ jobs:
         run: |
           echo "::error title=Parts of the run failed::$FAILED. The log of the second half says why. Everything else is saved."
           exit 1
+
+  # Last of all, also when something above failed. It alone knows how the other jobs ended. The numbers come from the database, because logs,
+  # outputs and artifacts are public.
+  tell:
+    needs: [prepare, scrape, merge]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # how the steps of this run ended
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Send the summary of the run
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DB_SERVICE_URI: ${{ secrets.DB_SERVICE_URI }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m radar summary

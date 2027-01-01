@@ -8,6 +8,7 @@ Stays strictly inside Cloudflare's $0/month free tier:
 """
 import hashlib
 import json
+from datetime import datetime, timezone
 
 import requests
 
@@ -18,6 +19,8 @@ INDEX_NAME = "shodha-jobs"
 DIMENSIONS = 384
 MAX_INDEXED_JOBS = 10_000
 MAX_NEURONS_PER_RUN = 2_000
+FREE_NEURONS_PER_DAY = 10_000  # starts again at midnight UTC
+FREE_STORED_DIMENSIONS = 5_000_000
 # Cloudflare bills bge-small-en-v1.5 at 1,841 Neurons per 1M input tokens; 2.0 plus len//3 tokens adds ~45% headroom.
 NEURONS_PER_1K_TOKENS = 2.0
 EMBED_BATCH = 50
@@ -197,12 +200,16 @@ def sync_vectors(
     neurons_used = 0.0
     capped = False
     dirty = not same_index and bool(saved_doc)
+    day = datetime.now(timezone.utc).date().isoformat()
+    spent = saved_doc.get("spent") or {}
+    spent_before = spent.get("neurons", 0) if spent.get("day") == day else 0  # by the runs before this one, also by hand
 
     def persist():
         if dirty:
             storage.save_doc(
                 STATE_DOC,
-                {"version": STATE_VERSION, "model": MODEL, "index": index_name, "items": synced},
+                {"version": STATE_VERSION, "model": MODEL, "index": index_name, "items": synced,
+                 "spent": {"day": day, "neurons": round(spent_before + neurons_used, 2)}},
             )
 
     try:
@@ -254,6 +261,7 @@ def sync_vectors(
             "deleted": deleted,
             "indexed": len(synced),
             "neurons": round(neurons_used, 2),
+            "neurons_today": round(spent_before + neurons_used, 2),
         }
 
     remaining = sum(1 for vid in order if synced.get(vid) != desired[vid])
@@ -270,4 +278,5 @@ def sync_vectors(
         "indexed": len(synced),
         "remaining": remaining,
         "neurons": round(neurons_used, 2),
+        "neurons_today": round(spent_before + neurons_used, 2),
     }

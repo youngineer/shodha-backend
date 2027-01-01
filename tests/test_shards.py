@@ -14,7 +14,7 @@ import psycopg
 import pytest
 
 from radar import __main__ as main_module
-from radar import notify, pipeline, shards
+from radar import notify, pipeline, shards, summary as run_summary
 from radar.http import Http
 from radar.sources import ADAPTERS, api_url, company_id, eightfold
 from radar.sources.listing import Listing
@@ -855,12 +855,13 @@ def job(name):
     return re.search(rf"^  {name}:\n(.*?)(?=^  \w+:\n|\Z)", text, re.S | re.M)[1]
 
 
-def test_only_prepare_and_merge_see_secrets():
+def test_only_prepare_merge_and_tell_see_secrets():
     text = RUN_FILE.read_text()
     assert not re.search(r"secrets|github\.token|GITHUB_TOKEN", job("scrape")) and "inherit" not in text
     assert set(re.findall(r"secrets\.(\w+)", job("prepare"))) == {"DB_SERVICE_URI"}
     assert set(re.findall(r"secrets\.(\w+)", text.split("jobs:")[0])) == set()
-    assert "contents: write" in job("merge") and ": write" not in re.sub("#.*", "", job("scrape") + job("prepare"))
+    assert set(re.findall(r"secrets\.(\w+)", job("tell"))) == {"DB_SERVICE_URI", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"}
+    assert "contents: write" in job("merge") and ": write" not in job("tell") and ": write" not in re.sub("#.*", "", job("scrape") + job("prepare"))
 
 
 def steps(name):
@@ -906,6 +907,15 @@ def test_which_steps_run_after_a_failure():
     assert COMMIT in broken and FINAL not in broken
     unsaved = merge_steps(save__outcome="failure", rest__outcome="skipped")
     assert COMMIT in unsaved and FINAL not in unsaved and "Publish the first page" not in unsaved
+
+
+def test_the_summary_comes_last_and_knows_every_step_by_name():
+    tell = job("tell")
+    assert "needs: [prepare, scrape, merge]" in tell and "if: ${{ !cancelled() }}" in tell and "actions: read" in tell
+    assert RUN_FILE.read_text().rstrip().endswith("run: python -m radar summary") and not re.search(r"needs:.*tell", RUN_FILE.read_text())
+    assert "GITHUB_OUTPUT" not in tell and "upload-artifact" not in tell
+    names = [re.search(r"name: (.+)", step)[1] for step in steps("merge") if "name: " in step]
+    assert all(names.count(x) == 1 for x in (run_summary.STEP_FIRST, run_summary.STEP_REST, run_summary.STEP_FINAL, run_summary.STEP_MARK))
 
 
 def script(text, name):

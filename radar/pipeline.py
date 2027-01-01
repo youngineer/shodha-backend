@@ -631,7 +631,7 @@ def read_with_model(storage, gemini, jobs, texts, settings, now):
                 job["ai"] = items[job["id"]]
                 enrich.apply(job)
         store.save(c.CLASSIFIER_VERSION)
-    return {"status": "failed" if outcome.get("failed") else "ok", "note": note, **({"out_of_quota": True} if outcome.get("out_of_quota") else {})}, bool(readings)
+    return {"status": "failed" if outcome.get("failed") else "ok", "note": note, "read": len(readings), "queued": sum(j["id"] in texts for j in jobs), **({"out_of_quota": True} if outcome.get("out_of_quota") else {})}, bool(readings)
 
 
 def keep_unread(storage, jobs, texts):
@@ -913,11 +913,11 @@ def _attempt(name, work, otherwise):
         return otherwise({"status": "failed", "note": type(exc).__name__})
 
 
-def finish(storage, settings, now, books, board_health, texts, use_notify=True, use_gemini=True, only_workday=False, force_overview=False, dry_run=False):
+def finish(storage, settings, now, books, board_health, texts, use_notify=True, use_gemini=True, only_workday=False, force_overview=False, dry_run=False, facts=None):
     """Everything after the reading: the model, the trends, the messages and the page.
 
     Returns the names of the parts that failed, and of those that only ran out of quota. Neither stops the others. A database that
-    fails is raised.
+    fails is raised. The dict `facts` gets what the summary of the run needs.
     """
     saved, sources, features, state, first_run = books.saved, books.sources, books.features, books.state, books.first_run
     storage.save_doc("health", {**saved, "sources": sources, "features": features, "boards": board_health})  # what was checked counts even if the rest fails
@@ -972,6 +972,8 @@ def finish(storage, settings, now, books, board_health, texts, use_notify=True, 
     failed = [name for name in failed if name not in out_of_quota or name == "enrichment"]  # its status is "failed" only after real errors
     with timing.phase("build the page", storage):
         publish(storage, settings, now, jobs, failed, closed)
+    if facts is not None:
+        facts.update(jobs=jobs, features=features, sources=sources, boards=board_health, stale=stale, gemini=gemini)
     if storage.name == "Postgres" and os.environ.get("GITHUB_ACTIONS"):
         # The data is in the database. This small file gives each scheduled run something to commit, which keeps the schedule
         # alive. Local runs leave it alone, so they never get in the way of git pull.

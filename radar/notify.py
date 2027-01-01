@@ -81,13 +81,13 @@ def compose(fresh, pick, marked, last, settings, now):
     return texts
 
 
-def _send(texts, token, chat, timeout, pause, post, sleep):
-    """Send in order and stop at the first refusal. Returns how many arrived and why it stopped."""
+def _send(texts, token, chat, timeout, pause, post, sleep, silent=False):
+    """Send in order and stop at the first refusal. Only the first makes a sound, and not even that with `silent`. Returns how many arrived and why it stopped."""
     may_wait = True
     for n, text in enumerate(texts):
         if n:
             sleep(pause)  # Telegram allows about one message a second in a chat
-        body = {"chat_id": chat, "text": text, "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}, "disable_notification": n > 0}
+        body = {"chat_id": chat, "text": text, "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}, "disable_notification": silent or n > 0}
         try:
             response = post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=timeout, json=body)
             wait = _retry_after(response) if response.status_code == 429 and may_wait else None
@@ -111,12 +111,12 @@ def _retry_after(response):
     return seconds if 0 <= seconds <= 30 else None
 
 
-def send_text(text, settings, timeout=(10, 40), post=requests.post, sleep=time.sleep):
+def send_text(text, settings, timeout=(10, 40), post=requests.post, sleep=time.sleep, silent=False):
     """Send one message. Returns why it did not arrive, or an empty text."""
     token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set"
-    return _send([text], token, chat, timeout, settings["telegram"]["pause_seconds"], post, sleep)[1]
+    return _send([text], token, chat, timeout, settings["telegram"]["pause_seconds"], post, sleep, silent)[1]
 
 
 def _carried(job, texts):

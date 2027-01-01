@@ -67,6 +67,7 @@ npx wrangler dev                                             # http://localhost:
 | `python -m radar run --dry-run --only greenhouse-imc` | Uses temporary files in `.cache/dry-run`: no database and no alerts. It still makes real requests and replaces `_site/` |
 | `python -m radar telegram` | Checks the Telegram settings without sending a message, and prints the chat ids the bot can write to |
 | `python -m radar telegram --preview` | Prints the alerts for the saved jobs without sending them |
+| `python -m radar summary` | Sends the summary of a run. Only the last job of Job Radar on GitHub uses it |
 | `python -m radar copy-to-db` | Copies existing JSON data into an empty database, once |
 | `python -m radar build` | Rebuilds the page from saved data, without the network |
 | `python -m radar sync-vectors` | Delta-syncs up to 10,000 priority open jobs into Cloudflare Vectorize (`shodha-jobs`) for Meaning search, capped at 2,000 estimated Neurons per run |
@@ -118,6 +119,7 @@ The page is at `https://shodha.YOUR-SUBDOMAIN.workers.dev`, and the **Publish** 
 | `scrape` | 6 side by side | None | Each reads one shard and records what the sites answered. No database, no Gemini, no messages |
 | `merge`, first half | 1 | All | Plays the recordings back through the code of a normal run and publishes the page |
 | `merge`, second half | The same one | All | Does the slow rest: JSearch, Gemini, Telegram, semantic search. Then publishes the page again |
+| `tell` | 1 | Database, Telegram | Sends the [summary of the run](#the-summary-of-a-run), also when a stage before it failed |
 
 A `test` job runs beside them. Nothing waits for it.
 
@@ -179,6 +181,20 @@ The old public page stays online until you remove it, and its marks exist only i
 - **How it knows:** the run signs in to your page with `LOGIN_PASSWORD` and reads your marks. If it can't, you still get the new jobs, but no pick, because it could be one you applied to already.
 - **New sources:** jobs that were already up when a source is read for the first time go to the page without an alert each. One message says how many. Jobs posted in the 7 days before that reading are still sent, see `first_load_days`.
 - **Settings:** the limits are under `telegram` in `config/settings.json`. `site_url` there is the address of your page, change it if you use your own copy.
+
+### The summary of a run
+
+After each **Job Radar** run, once the final page is online and the data is committed, one more message sums it up. It makes a sound only when GitHub shows the run as failed.
+
+- **Jobs:** the same number as on the page, where a posting and its copies count once. The lines always add up: before, plus new and reopened, minus closed, is now. More lines appear when they are needed: jobs no longer followed, such as those of an employer you removed, and repeats that were merged into one or are now shown apart.
+- **Before** is the last page that a Job Radar run finished. What a local Workday run saved since then is counted too, and so is what a run that failed halfway had saved. The first summary has nothing to compare with and shows only the total.
+- **Reopened** are jobs that were first seen earlier and were not on the last page.
+- **Sources:** the employers this run was due to read. A failed one is tried again in the next run.
+- **Gemini:** the postings it read and the requests left today for each model.
+- **Free limits:** Workers AI and Vectorize appear from 80% of the daily Neurons or the stored dimensions. The Neurons are our estimate and do not include searches on the page. Vectorize's monthly limit on queries is not checked.
+- **When a run stops early,** the message is short. It names the failed step and links to the run. A run you cancel sends nothing.
+- **When the summary can't be sent,** its job fails, so GitHub shows the run as failed.
+- **Where the numbers are:** in the documents `run_summary` and `summary_page` in the database. The logs of the repo are public and say only whether the message was sent. Without `DB_SERVICE_URI` the message has no numbers. Runs on your computer send no summary.
 
 ## Add a company
 
