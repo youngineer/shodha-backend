@@ -38,6 +38,7 @@ export function link(href, text, cls = "") {
 export const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+  remove(key) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } },
 };
 
 export function fillSelect(select, options, all) {

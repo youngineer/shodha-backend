@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="applications.css">
 <script src="theme.js"></script>
 <link rel="modulepreload" href="lib.js">
+<link rel="modulepreload" href="marks.js">
 <link rel="modulepreload" href="lines.js">
 <link rel="modulepreload" href="typewriter.js">
 <link rel="modulepreload" href="trends.js">
@@ -213,6 +214,7 @@
     <span id="updated"></span>
     <button type="button" id="health-button"></button>
     <button type="button" id="data-button">Export</button>
+    <button type="button" id="marks-export-foot">Export marks</button>
   </div>
 </footer>
 
@@ -232,6 +234,20 @@
   <div class="buttons"><button type="button" id="marks-export">Export marks</button><button type="button" id="marks-import">Import marks</button></div>
   <input type="file" id="marks-file" accept="application/json,.json" aria-label="Marks file" hidden>
   <p id="data-message" role="status"></p>
+</dialog>
+
+<dialog id="missing-dialog" class="ask" aria-labelledby="missing-title">
+  <div class="dialog-head"><h2 id="missing-title">Marks only in this browser</h2><button type="button" class="quiet" data-close>Decide later</button></div>
+  <p id="missing-text"></p>
+  <p>Upload them to see them on every device, or discard them here. Export a copy first if you are not sure.</p>
+  <div class="buttons"><button type="button" id="missing-upload">Upload to my account</button><button type="button" id="missing-export">Export marks</button><button type="button" id="missing-discard">Discard</button></div>
+  <p id="missing-message" role="status"></p>
+</dialog>
+
+<dialog id="leave-dialog" class="ask" aria-labelledby="leave-title">
+  <div class="dialog-head"><h2 id="leave-title">Some marks may be lost</h2><button type="button" class="quiet" data-close>Stay signed in</button></div>
+  <p id="leave-text"></p>
+  <div class="buttons"><button type="button" id="leave-retry">Try again</button><button type="button" id="leave-export">Export marks</button><button type="button" id="leave-anyway">Sign out anyway</button></div>
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>

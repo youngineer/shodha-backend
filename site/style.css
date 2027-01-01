@@ -258,17 +258,20 @@ input[type="search"] { min-height: 40px; width: 100%; border: 1px solid var(--ed
 .typed, #sync { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 15px; font-weight: 650; }
 .tools { display: flex; align-items: center; gap: 0 20px; white-space: nowrap; }
 #tools-button { display: none; }
+#sync { display: flex; align-items: center; gap: 12px; }
+#sync span { overflow: hidden; text-overflow: ellipsis; }
+#sync button { flex: none; }
 #sync:empty, #sync:not(:empty) + .typed { display: none; } /* marks that are not synced take the place of the line */
 
 /* floating things: the only shadows on the page */
 dialog { width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; border: 0; border-radius: 4px; padding: 24px 28px 28px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 48px rgb(0 0 0 / .35); }
 dialog::backdrop { background: rgb(8 16 12 / .55); }
-#data-dialog { width: min(520px, calc(100vw - 32px)); }
+#data-dialog, .ask { width: min(520px, calc(100vw - 32px)); }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
 .dialog-head h2 { font-size: 22px; font-stretch: 112%; font-weight: 700; }
 dialog h3 { margin: 24px 0 6px; }
 dialog p { max-width: 68ch; margin-bottom: 12px; }
-#data-message { margin: 16px 0 0; font-weight: 600; }
+#data-message, #missing-message { margin: 16px 0 0; font-weight: 600; }
 .find { display: grid; gap: 6px; max-width: 360px; margin: 12px 0 8px; font-weight: 600; }
 .find input { font-weight: 400; }
 .scroll { overflow-x: auto; }
